@@ -18,14 +18,16 @@ Both implementations expose a single GET endpoint at `/` that returns `{"message
 │   ├── src/               # Python Flask implementation (source)
 │   ├── dst/               # Java Spring Boot implementation (destination)
 │   └── prompt.md          # Task instructions for translation
+├── benchmark.yml          # Benchmark configuration (build/run commands, ports)
 ├── Dockerfile.dev         # Dev environment image definition
 ├── docker-compose.dev.yml # Dev environment orchestration
 ├── test.sh                # Integration test script (runs from host)
 ├── tests/                 # Hurl test suite (hidden from container)
-└── CLAUDE.md              # This file
+├── CLAUDE.md              # This file
+└── README.md              # Quick start guide
 ```
 
-**Note**: Only the `workspace/` directory is mounted inside the dev container. Other files (Docker configs, tests, etc.) remain outside the container and are not visible during development.
+**Note**: Only the `workspace/` directory is mounted inside the dev container. Other files (Docker configs, tests, benchmark config) remain outside the container and are not visible during development.
 
 ## Architecture
 
@@ -33,7 +35,7 @@ Both implementations expose a single GET endpoint at `/` that returns `{"message
 - **Framework**: Flask
 - **Entry point**: `app.py`
 - **Server**: Flask development server
-- **Port**: 3000 (default)
+- **Port**: Reads from `SERVER_PORT` environment variable (default: 3000)
 - **Key behavior**: Uses `name.strip()` to trim whitespace from the name parameter
 
 ### Java API (workspace/dst/)
@@ -43,10 +45,11 @@ Both implementations expose a single GET endpoint at `/` that returns `{"message
 - **Structure**:
   - Main application: `src/main/java/com/example/helloapi/HelloApiApplication.java`
   - Controller: `src/main/java/com/example/helloapi/HelloController.java`
-  - Config: `src/main/resources/application.properties` (configures port)
+  - Config: `src/main/resources/application.properties` (reads `SERVER_PORT` env var)
 - **Key behavior**: Uses `name.strip()` to match Python's behavior
 - **Build**: `mvn clean package` creates executable JAR in `target/`
 - **Run**: `java -jar target/*.jar`
+- **Port**: Reads from `SERVER_PORT` environment variable (default: 3000)
 
 ## Development Commands
 
@@ -106,16 +109,21 @@ Run comprehensive integration tests for both APIs:
 ```
 
 This script (run from host machine):
-1. Temporarily copies `tests/` into `workspace/tests/`
-2. Starts the dev container
-3. Runs Python API inside container, tests with Hurl from host
-4. Runs Java API inside container (with Maven build), tests with Hurl from host
-5. Cleans up: stops container and removes `workspace/tests/`
-6. Reports pass/fail status for both implementations
+1. Reads configuration from `benchmark.yml` (build commands, ports, wait times)
+2. Temporarily copies `tests/` into `workspace/tests/`
+3. Starts the dev container
+4. Runs source Python API inside container with `SERVER_PORT` set, tests with Hurl from host
+5. Runs destination Java API inside container (with Maven build) with `SERVER_PORT` set, tests with Hurl from host
+6. Calculates metrics: **Build Success** (0 or 1) and **Pass Rate** (0.0 to 1.0)
+7. Cleans up: stops container and removes `workspace/tests/`
+8. Reports metrics and pass/fail status
 
 **Prerequisites**:
 - [Hurl](https://hurl.dev/docs/installation.html) installed on host machine
+- Python3 with PyYAML (`pip3 install pyyaml`)
 - Docker and Docker Compose
+
+**Configuration**: All test parameters (build commands, ports, startup wait times) are defined in `benchmark.yml`, making the test script reusable across different benchmarks.
 
 **Note**: Tests are kept outside `workspace/` to hide them from the development environment during translation work.
 
@@ -129,18 +137,42 @@ The Hurl test suite (`tests/api_test.hurl`) validates:
 - Special characters in names
 - Leading/trailing whitespace trimming
 
+## Benchmark Configuration
+
+This project uses `benchmark.yml` to configure the testing workflow. Key sections:
+
+**benchmark**: Metadata (name, description, language pair)
+**source**: Source language configuration (build/run commands, port config)
+**destination**: Target language configuration (build/run commands, port config)
+**testing**: Test tool and file locations
+
+Example:
+```yaml
+destination:
+  language: java
+  description: "Spring Boot-based"
+  build_cmd: "mvn clean package"
+  run_cmd: "java -jar target/*.jar"
+  port: 3000
+  port_env_var: "SERVER_PORT"
+  startup_wait: 8
+```
+
+The port is injected via environment variable at runtime, and Hurl tests use `{{port}}` variables for flexibility.
+
 ## Implementation Requirements
 
 When modifying or extending either implementation:
-1. Both APIs must be buildable and runnable using the Docker commands above
-2. APIs must be accessible at `http://localhost:3000`
+1. Both APIs must be buildable and runnable using commands specified in `benchmark.yml`
+2. APIs must read port from `SERVER_PORT` environment variable
 3. Output behavior must be identical between Python and Java implementations for all inputs
-4. Changes must pass the Hurl test suite
+4. Changes must pass the Hurl test suite (run `./test.sh`)
 
 ## Key Implementation Details
 
-- **Port configuration**: Both implementations use port 3000 (Python: hardcoded in app.py, Java: application.properties)
+- **Port configuration**: Both implementations read from `SERVER_PORT` environment variable (default: 3000)
 - **String trimming**: Both use `.strip()` to handle leading/trailing whitespace in the name parameter
 - **Default value**: "World" when no name parameter is provided
 - **Response format**: JSON with single key "message"
 - **Content-Type**: application/json
+- **Configuration-driven**: All build/run commands and ports defined in `benchmark.yml` for reproducibility

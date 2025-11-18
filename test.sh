@@ -24,6 +24,21 @@ print_warning() {
     echo -e "${YELLOW}[WARNING]${NC} $1"
 }
 
+# Function to read YAML config using Python
+read_config() {
+    python3 -c "
+import yaml
+import sys
+with open('benchmark.yml') as f:
+    config = yaml.safe_load(f)
+keys = '$1'.split('.')
+value = config
+for key in keys:
+    value = value[key]
+print(value)
+"
+}
+
 # Function to cleanup
 cleanup() {
     print_info "Cleaning up..."
@@ -41,6 +56,23 @@ cleanup() {
 # Set up trap to cleanup on exit
 trap cleanup EXIT
 
+# Check if benchmark.yml exists
+if [ ! -f "benchmark.yml" ]; then
+    print_error "benchmark.yml not found!"
+    exit 1
+fi
+
+# Check if Python3 and PyYAML are available
+if ! command -v python3 &> /dev/null; then
+    print_error "Python3 is not installed. Please install it first."
+    exit 1
+fi
+
+if ! python3 -c "import yaml" &> /dev/null; then
+    print_error "PyYAML is not installed. Please install it: pip3 install pyyaml"
+    exit 1
+fi
+
 # Check if Hurl is installed
 if ! command -v hurl &> /dev/null; then
     print_error "Hurl is not installed. Please install it first."
@@ -48,12 +80,36 @@ if ! command -v hurl &> /dev/null; then
     exit 1
 fi
 
+# Read configuration from benchmark.yml
+print_info "Reading benchmark configuration..."
+BENCHMARK_NAME=$(read_config "benchmark.name")
+SOURCE_LANG=$(read_config "source.language")
+TARGET_LANG=$(read_config "destination.language")
+
+SRC_BUILD_CMD=$(read_config "source.build_cmd")
+SRC_RUN_CMD=$(read_config "source.run_cmd")
+SRC_PORT=$(read_config "source.port")
+SRC_PORT_ENV=$(read_config "source.port_env_var")
+SRC_WAIT=$(read_config "source.startup_wait")
+
+DST_BUILD_CMD=$(read_config "destination.build_cmd")
+DST_RUN_CMD=$(read_config "destination.run_cmd")
+DST_PORT=$(read_config "destination.port")
+DST_PORT_ENV=$(read_config "destination.port_env_var")
+DST_WAIT=$(read_config "destination.startup_wait")
+
+TEST_TOOL=$(read_config "testing.tool")
+TEST_DIR=$(read_config "testing.test_dir")
+
+print_success "Configuration loaded: $BENCHMARK_NAME ($SOURCE_LANG → $TARGET_LANG)"
+echo ""
+
 print_info "Starting API testing workflow..."
 echo ""
 
 # Copy tests into workspace temporarily
 print_info "Copying tests to workspace..."
-cp -r tests workspace/tests
+cp -r $TEST_DIR workspace/tests
 
 # Start dev container
 print_info "Starting dev container..."
@@ -67,60 +123,60 @@ JAVA_BUILD_SUCCESS=0
 JAVA_PASS_RATE=0.0
 
 # ============================================
-# Test Python API
+# Test Source API
 # ============================================
 print_info "================================================"
-print_info "Testing Python (Flask) API"
+print_info "Testing Source ($SOURCE_LANG) API"
 print_info "================================================"
 
-print_info "Starting Python API on port 3000..."
-docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd src && python app.py"
+print_info "Starting $SOURCE_LANG API on port $SRC_PORT..."
+docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd src && $SRC_PORT_ENV=$SRC_PORT $SRC_RUN_CMD"
 
-print_info "Waiting for Python API to be ready..."
-sleep 3
+print_info "Waiting for $SOURCE_LANG API to be ready..."
+sleep $SRC_WAIT
 
-print_info "Running Hurl tests against Python API..."
-if hurl tests/api_test.hurl --test; then
-    print_success "Python API tests passed!"
+print_info "Running Hurl tests against $SOURCE_LANG API..."
+if hurl --variable port=$SRC_PORT tests/api_test.hurl --test; then
+    print_success "$SOURCE_LANG API tests passed!"
     PYTHON_TEST_RESULT=0
 else
-    print_error "Python API tests failed!"
+    print_error "$SOURCE_LANG API tests failed!"
     PYTHON_TEST_RESULT=1
 fi
 
-print_info "Stopping Python API..."
-docker-compose -f docker-compose.dev.yml exec dev pkill -f "python app.py" > /dev/null 2>&1 || true
+print_info "Stopping $SOURCE_LANG API..."
+docker-compose -f docker-compose.dev.yml exec dev pkill -f "$SRC_RUN_CMD" > /dev/null 2>&1 || true
 
 echo ""
 
 # ============================================
-# Test Java API
+# Test Destination API
 # ============================================
 print_info "================================================"
-print_info "Testing Java (Spring Boot) API"
+print_info "Testing Destination ($TARGET_LANG) API"
 print_info "================================================"
 
-print_info "Building Java application..."
-if docker-compose -f docker-compose.dev.yml exec dev bash -c "cd dst && mvn clean package -q"; then
-    print_success "Java build succeeded!"
+print_info "Building $TARGET_LANG application..."
+if docker-compose -f docker-compose.dev.yml exec dev bash -c "cd dst && $DST_BUILD_CMD"; then
+    print_success "$TARGET_LANG build succeeded!"
     JAVA_BUILD_SUCCESS=1
 else
-    print_error "Java build failed!"
+    print_error "$TARGET_LANG build failed!"
     JAVA_BUILD_SUCCESS=0
 fi
 
 # Only run tests if build succeeded
 if [ $JAVA_BUILD_SUCCESS -eq 1 ]; then
-    print_info "Starting Java API on port 3000..."
-    docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd dst && java -jar target/*.jar"
+    print_info "Starting $TARGET_LANG API on port $DST_PORT..."
+    docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd dst && $DST_PORT_ENV=$DST_PORT $DST_RUN_CMD"
 
-    print_info "Waiting for Java API to be ready..."
-    sleep 8
+    print_info "Waiting for $TARGET_LANG API to be ready..."
+    sleep $DST_WAIT
 
-    print_info "Running Hurl tests against Java API..."
+    print_info "Running Hurl tests against $TARGET_LANG API..."
 
     # Capture Hurl output to calculate pass rate
-    HURL_OUTPUT=$(hurl tests/api_test.hurl --test 2>&1)
+    HURL_OUTPUT=$(hurl --variable port=$DST_PORT tests/api_test.hurl --test 2>&1)
     HURL_EXIT_CODE=$?
 
     echo "$HURL_OUTPUT"
@@ -155,20 +211,20 @@ if [ $JAVA_BUILD_SUCCESS -eq 1 ]; then
     fi
 
     if [ $HURL_EXIT_CODE -eq 0 ]; then
-        print_success "Java API tests passed!"
+        print_success "$TARGET_LANG API tests passed!"
         JAVA_TEST_RESULT=0
     else
-        print_error "Java API tests failed!"
+        print_error "$TARGET_LANG API tests failed!"
         JAVA_TEST_RESULT=1
     fi
 else
-    print_warning "Skipping Java API tests due to build failure"
+    print_warning "Skipping $TARGET_LANG API tests due to build failure"
     JAVA_TEST_RESULT=1
     JAVA_PASS_RATE=0.0
 fi
 
-print_info "Stopping Java API..."
-docker-compose -f docker-compose.dev.yml exec dev pkill -f "java -jar" > /dev/null 2>&1 || true
+print_info "Stopping $TARGET_LANG API..."
+docker-compose -f docker-compose.dev.yml exec dev pkill -f "$DST_RUN_CMD" > /dev/null 2>&1 || true
 
 # ============================================
 # Summary
@@ -179,24 +235,24 @@ print_info "Test Summary"
 print_info "================================================"
 
 if [ $PYTHON_TEST_RESULT -eq 0 ]; then
-    print_success "Python API: PASSED ✓"
+    print_success "Source ($SOURCE_LANG) API: PASSED ✓"
 else
-    print_error "Python API: FAILED ✗"
+    print_error "Source ($SOURCE_LANG) API: FAILED ✗"
 fi
 
 if [ $JAVA_TEST_RESULT -eq 0 ]; then
-    print_success "Java API: PASSED ✓"
+    print_success "Destination ($TARGET_LANG) API: PASSED ✓"
 else
-    print_error "Java API: FAILED ✗"
+    print_error "Destination ($TARGET_LANG) API: FAILED ✗"
 fi
 
 echo ""
 
 # ============================================
-# Metrics Output (for dst/Java app)
+# Metrics Output (for dst app)
 # ============================================
 print_info "================================================"
-print_info "Metrics (Java/dst app)"
+print_info "Metrics (Destination/$TARGET_LANG app)"
 print_info "================================================"
 echo "Build Success: $JAVA_BUILD_SUCCESS"
 echo "Pass Rate: $JAVA_PASS_RATE"

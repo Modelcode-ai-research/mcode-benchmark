@@ -1,0 +1,29 @@
+benchmark:
+  name: "hello-api-translation"
+  description: "A simple REST API that returns personalized Hello messages"
+  source_language: python
+  target_language: java
+
+source:
+  language: python
+  description: "Flask-based"
+  build_cmd: "pip install -r requirements.txt"
+  run_cmd: "python app.py"
+  port: 3000
+  port_env_var: "SERVER_PORT"
+  startup_wait: 3
+
+destination:
+  language: java
+  description: "Spring Boot-based"
+  build_cmd: "mvn clean package"
+  run_cmd: "java -jar target/*.jar"
+  port: 3000
+  port_env_var: "SERVER_PORT"
+  startup_wait: 8
+
+testing:
+  tool: hurl
+  test_files:
+    - "api_test.hurl"
+  test_dir: "tests"

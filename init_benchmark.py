@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+import argparse
+import shutil
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--name', required=True)
+parser.add_argument('--source', required=True)
+parser.add_argument('--target', required=True)
+parser.add_argument('--description', required=True)
+parser.add_argument('--source-desc', default='')
+parser.add_argument('--target-desc', default='')
+parser.add_argument('--source-build', default='')
+parser.add_argument('--source-run', default='')
+parser.add_argument('--target-build', default='')
+parser.add_argument('--target-run', default='')
+args = parser.parse_args()
+
+dest = Path(f'dataset/{args.name}')
+shutil.copytree('benchmark-skeleton', dest)
+
+replacements = {
+    '{{BENCHMARK_NAME}}': args.name,
+    '{{DESCRIPTION}}': args.description,
+    '{{SOURCE_LANG}}': args.source,
+    '{{TARGET_LANG}}': args.target,
+    '{{SOURCE_DESC}}': args.source_desc,
+    '{{TARGET_DESC}}': args.target_desc,
+    '{{SOURCE_BUILD}}': args.source_build,
+    '{{SOURCE_RUN}}': args.source_run,
+    '{{TARGET_BUILD}}': args.target_build,
+    '{{TARGET_RUN}}': args.target_run,
+    '{{CONTAINER_NAME}}': f'{args.name}-dev',
+}
+
+for file_path in dest.rglob('*'):
+    if file_path.is_file() and file_path.suffix in ['.yml', '.yaml']:
+        content = file_path.read_text()
+        for placeholder, value in replacements.items():
+            content = content.replace(placeholder, value)
+        file_path.write_text(content)
+
+print(f'Created benchmark: {dest}')

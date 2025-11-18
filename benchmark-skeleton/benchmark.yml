@@ -1,0 +1,29 @@
+benchmark:
+  name: "{{BENCHMARK_NAME}}"
+  description: "{{DESCRIPTION}}"
+  source_language: {{SOURCE_LANG}}
+  target_language: {{TARGET_LANG}}
+
+source:
+  language: {{SOURCE_LANG}}
+  description: "{{SOURCE_DESC}}"
+  build_cmd: "{{SOURCE_BUILD}}"
+  run_cmd: "{{SOURCE_RUN}}"
+  port: 3000
+  port_env_var: "SERVER_PORT"
+  startup_wait: 3
+
+destination:
+  language: {{TARGET_LANG}}
+  description: "{{TARGET_DESC}}"
+  build_cmd: "{{TARGET_BUILD}}"
+  run_cmd: "{{TARGET_RUN}}"
+  port: 3000
+  port_env_var: "SERVER_PORT"
+  startup_wait: 8
+
+testing:
+  tool: hurl
+  test_files:
+    - "api_test.hurl"
+  test_dir: "tests"
