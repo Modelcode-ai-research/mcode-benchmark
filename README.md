@@ -17,13 +17,17 @@ Inside the container, develop both APIs at `/workspace`.
 
 ### Testing
 
-Run integration tests for both implementations:
+Run integration tests for both implementations from host machine:
 
 ```bash
 ./test.sh
 ```
 
-Requires [Hurl](https://hurl.dev/docs/installation.html) installed.
+**Prerequisites:**
+- [Hurl](https://hurl.dev/docs/installation.html) installed on host
+- Docker and Docker Compose
+
+The test script runs both Python and Java APIs inside the dev container and validates them with Hurl from the host.
 
 ## API Endpoint
 
@@ -36,8 +40,9 @@ Both implementations expose:
 
 ```
 workspace/
-├── python_api/   # Flask implementation
-└── java_api/     # Spring Boot implementation
+├── src/        # Python Flask implementation (source)
+├── dst/        # Java Spring Boot implementation (destination)
+└── prompt.md   # Translation task instructions
 ```
 
 See [CLAUDE.md](CLAUDE.md) for detailed documentation.

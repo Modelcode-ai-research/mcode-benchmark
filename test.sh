@@ -7,9 +7,6 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Exit on error
-set -e
-
 # Function to print colored output
 print_info() {
     echo -e "${BLUE}[INFO]${NC} $1"
@@ -27,15 +24,22 @@ print_warning() {
     echo -e "${YELLOW}[WARNING]${NC} $1"
 }
 
-# Function to cleanup containers
-cleanup_container() {
-    local container_name=$1
-    if docker ps -a --format '{{.Names}}' | grep -q "^${container_name}$"; then
-        print_info "Stopping and removing container: ${container_name}"
-        docker stop ${container_name} > /dev/null 2>&1 || true
-        docker rm ${container_name} > /dev/null 2>&1 || true
+# Function to cleanup
+cleanup() {
+    print_info "Cleaning up..."
+
+    # Stop dev container
+    docker-compose -f docker-compose.dev.yml down > /dev/null 2>&1 || true
+
+    # Remove copied tests from workspace
+    if [ -d "workspace/tests" ]; then
+        rm -rf workspace/tests
+        print_info "Removed workspace/tests/"
     fi
 }
+
+# Set up trap to cleanup on exit
+trap cleanup EXIT
 
 # Check if Hurl is installed
 if ! command -v hurl &> /dev/null; then
@@ -47,13 +51,20 @@ fi
 print_info "Starting API testing workflow..."
 echo ""
 
-# Cleanup any existing containers
-cleanup_container "py-api"
-cleanup_container "java-api"
+# Copy tests into workspace temporarily
+print_info "Copying tests to workspace..."
+cp -r tests workspace/tests
+
+# Start dev container
+print_info "Starting dev container..."
+docker-compose -f docker-compose.dev.yml up -d
+sleep 2
 
 # Test results tracking
 PYTHON_TEST_RESULT=0
 JAVA_TEST_RESULT=0
+JAVA_BUILD_SUCCESS=0
+JAVA_PASS_RATE=0.0
 
 # ============================================
 # Test Python API
@@ -62,11 +73,8 @@ print_info "================================================"
 print_info "Testing Python (Flask) API"
 print_info "================================================"
 
-print_info "Building Python Docker image..."
-docker build -t py-api -f workspace/python_api/Dockerfile workspace/python_api
-
-print_info "Starting Python API container on port 3000..."
-docker run -p 3000:3000 --name py-api -d py-api
+print_info "Starting Python API on port 3000..."
+docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd src && python app.py"
 
 print_info "Waiting for Python API to be ready..."
 sleep 3
@@ -80,8 +88,8 @@ else
     PYTHON_TEST_RESULT=1
 fi
 
-print_info "Stopping Python API container..."
-cleanup_container "py-api"
+print_info "Stopping Python API..."
+docker-compose -f docker-compose.dev.yml exec dev pkill -f "python app.py" > /dev/null 2>&1 || true
 
 echo ""
 
@@ -92,26 +100,75 @@ print_info "================================================"
 print_info "Testing Java (Spring Boot) API"
 print_info "================================================"
 
-print_info "Building Java Docker image (this may take a while)..."
-docker build -t java-api -f workspace/java_api/Dockerfile workspace/java_api
-
-print_info "Starting Java API container on port 3000..."
-docker run -p 3000:3000 --name java-api -d java-api
-
-print_info "Waiting for Java API to be ready..."
-sleep 10
-
-print_info "Running Hurl tests against Java API..."
-if hurl tests/api_test.hurl --test; then
-    print_success "Java API tests passed!"
-    JAVA_TEST_RESULT=0
+print_info "Building Java application..."
+if docker-compose -f docker-compose.dev.yml exec dev bash -c "cd dst && mvn clean package -q"; then
+    print_success "Java build succeeded!"
+    JAVA_BUILD_SUCCESS=1
 else
-    print_error "Java API tests failed!"
-    JAVA_TEST_RESULT=1
+    print_error "Java build failed!"
+    JAVA_BUILD_SUCCESS=0
 fi
 
-print_info "Stopping Java API container..."
-cleanup_container "java-api"
+# Only run tests if build succeeded
+if [ $JAVA_BUILD_SUCCESS -eq 1 ]; then
+    print_info "Starting Java API on port 3000..."
+    docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd dst && java -jar target/*.jar"
+
+    print_info "Waiting for Java API to be ready..."
+    sleep 8
+
+    print_info "Running Hurl tests against Java API..."
+
+    # Capture Hurl output to calculate pass rate
+    HURL_OUTPUT=$(hurl tests/api_test.hurl --test 2>&1)
+    HURL_EXIT_CODE=$?
+
+    echo "$HURL_OUTPUT"
+
+    # Parse test results to calculate pass rate
+    if echo "$HURL_OUTPUT" | grep -q "Executed"; then
+        # Extract total tests (macOS-compatible grep)
+        TOTAL_TESTS=$(echo "$HURL_OUTPUT" | grep -o "Executed [0-9]*" | grep -o "[0-9]*$" | head -1)
+        TOTAL_TESTS=${TOTAL_TESTS:-0}
+
+        # Hurl output doesn't directly show passed count, so we infer from exit code and output
+        # If exit code is 0, all tests passed
+        if [ $HURL_EXIT_CODE -eq 0 ]; then
+            PASSED_TESTS=$TOTAL_TESTS
+        else
+            # Try to count failures
+            FAILED_TESTS=$(echo "$HURL_OUTPUT" | grep -c "error:" || echo "0")
+            PASSED_TESTS=$((TOTAL_TESTS - FAILED_TESTS))
+            # Ensure passed tests is not negative
+            if [ $PASSED_TESTS -lt 0 ]; then
+                PASSED_TESTS=0
+            fi
+        fi
+
+        if [ $TOTAL_TESTS -gt 0 ]; then
+            JAVA_PASS_RATE=$(awk "BEGIN {printf \"%.2f\", $PASSED_TESTS / $TOTAL_TESTS}")
+        else
+            JAVA_PASS_RATE=0.0
+        fi
+    else
+        JAVA_PASS_RATE=0.0
+    fi
+
+    if [ $HURL_EXIT_CODE -eq 0 ]; then
+        print_success "Java API tests passed!"
+        JAVA_TEST_RESULT=0
+    else
+        print_error "Java API tests failed!"
+        JAVA_TEST_RESULT=1
+    fi
+else
+    print_warning "Skipping Java API tests due to build failure"
+    JAVA_TEST_RESULT=1
+    JAVA_PASS_RATE=0.0
+fi
+
+print_info "Stopping Java API..."
+docker-compose -f docker-compose.dev.yml exec dev pkill -f "java -jar" > /dev/null 2>&1 || true
 
 # ============================================
 # Summary
@@ -133,6 +190,16 @@ else
     print_error "Java API: FAILED ✗"
 fi
 
+echo ""
+
+# ============================================
+# Metrics Output (for dst/Java app)
+# ============================================
+print_info "================================================"
+print_info "Metrics (Java/dst app)"
+print_info "================================================"
+echo "Build Success: $JAVA_BUILD_SUCCESS"
+echo "Pass Rate: $JAVA_PASS_RATE"
 echo ""
 
 # Exit with error if any tests failed

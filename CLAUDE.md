@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 This repository contains dual implementations of a simple "Hello" REST API:
-- **Python implementation**: Flask-based API in `workspace/python_api/`
-- **Java implementation**: Spring Boot-based API in `workspace/java_api/`
+- **Python implementation**: Flask-based API in `workspace/src/`
+- **Java implementation**: Spring Boot-based API in `workspace/dst/`
 
 Both implementations expose a single GET endpoint at `/` that returns `{"message": "Hello {name}!"}`, where `{name}` defaults to "World" if not provided. The implementations must produce identical outputs for the same inputs.
 
@@ -15,35 +15,38 @@ Both implementations expose a single GET endpoint at `/` that returns `{"message
 ```
 .
 ├── workspace/              # Mounted in dev container at /workspace
-│   ├── python_api/        # Flask implementation
-│   └── java_api/          # Spring Boot implementation
+│   ├── src/               # Python Flask implementation (source)
+│   ├── dst/               # Java Spring Boot implementation (destination)
+│   └── prompt.md          # Task instructions for translation
 ├── Dockerfile.dev         # Dev environment image definition
 ├── docker-compose.dev.yml # Dev environment orchestration
-├── test.sh                # Integration test script
-├── tests/                 # Hurl test suite
+├── test.sh                # Integration test script (runs from host)
+├── tests/                 # Hurl test suite (hidden from container)
 └── CLAUDE.md              # This file
 ```
 
-**Note**: Only the `workspace/` directory is mounted inside the dev container. Other files (Docker configs, tests, etc.) remain outside the container.
+**Note**: Only the `workspace/` directory is mounted inside the dev container. Other files (Docker configs, tests, etc.) remain outside the container and are not visible during development.
 
 ## Architecture
 
-### Python API (workspace/python_api/)
+### Python API (workspace/src/)
 - **Framework**: Flask
 - **Entry point**: `app.py`
 - **Server**: Flask development server
-- **Port**: 3000
+- **Port**: 3000 (default)
 - **Key behavior**: Uses `name.strip()` to trim whitespace from the name parameter
 
-### Java API (workspace/java_api/)
+### Java API (workspace/dst/)
 - **Framework**: Spring Boot 3.2.0
 - **Java version**: 17
 - **Build tool**: Maven
 - **Structure**:
   - Main application: `src/main/java/com/example/helloapi/HelloApiApplication.java`
   - Controller: `src/main/java/com/example/helloapi/HelloController.java`
-  - Config: `src/main/resources/application.properties` (sets `server.port=3000`)
+  - Config: `src/main/resources/application.properties` (configures port)
 - **Key behavior**: Uses `name.strip()` to match Python's behavior
+- **Build**: `mvn clean package` creates executable JAR in `target/`
+- **Run**: `java -jar target/*.jar`
 
 ## Development Commands
 
@@ -76,45 +79,45 @@ docker-compose -f docker-compose.dev.yml down
 
 The dev environment includes both runtimes and all necessary tools pre-installed. Your local files are mounted into the container, so changes made inside persist to your host machine.
 
-### Building Docker Images
+### Running APIs Manually
 
-Python API:
+**Python API:**
 ```bash
-docker build -t py-api -f workspace/python_api/Dockerfile workspace/python_api
+# Inside dev container
+cd src
+python app.py
 ```
 
-Java API:
+**Java API:**
 ```bash
-docker build -t java-api -f workspace/java_api/Dockerfile workspace/java_api
+# Inside dev container
+cd dst
+mvn clean package
+java -jar target/*.jar
 ```
 
-### Running APIs Locally
-
-Python API:
-```bash
-docker run -p 3000:3000 --name py-api py-api
-```
-
-Java API:
-```bash
-docker run -p 3000:3000 --name java-api java-api
-```
+Both APIs run on port 3000 by default.
 
 ### Testing
 
-Run comprehensive tests for both APIs:
+Run comprehensive integration tests for both APIs:
 ```bash
 ./test.sh
 ```
 
-This script:
-1. Builds both Docker images
-2. Runs each API container on port 3000
-3. Executes Hurl test suite (`tests/api_test.hurl`) against each API
-4. Cleans up containers after testing
-5. Reports pass/fail status for both implementations
+This script (run from host machine):
+1. Temporarily copies `tests/` into `workspace/tests/`
+2. Starts the dev container
+3. Runs Python API inside container, tests with Hurl from host
+4. Runs Java API inside container (with Maven build), tests with Hurl from host
+5. Cleans up: stops container and removes `workspace/tests/`
+6. Reports pass/fail status for both implementations
 
-**Prerequisites**: Requires [Hurl](https://hurl.dev/docs/installation.html) to be installed.
+**Prerequisites**:
+- [Hurl](https://hurl.dev/docs/installation.html) installed on host machine
+- Docker and Docker Compose
+
+**Note**: Tests are kept outside `workspace/` to hide them from the development environment during translation work.
 
 ### Test Suite Coverage
 
