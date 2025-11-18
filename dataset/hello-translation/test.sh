@@ -182,9 +182,9 @@ if [ $JAVA_BUILD_SUCCESS -eq 1 ]; then
     echo "$HURL_OUTPUT"
 
     # Parse test results to calculate pass rate
-    if echo "$HURL_OUTPUT" | grep -q "Executed"; then
-        # Extract total tests (macOS-compatible grep)
-        TOTAL_TESTS=$(echo "$HURL_OUTPUT" | grep -o "Executed [0-9]*" | grep -o "[0-9]*$" | head -1)
+    if echo "$HURL_OUTPUT" | grep -q "Executed requests:"; then
+        # Extract total tests from "Executed requests: 6"
+        TOTAL_TESTS=$(echo "$HURL_OUTPUT" | grep "Executed requests:" | grep -o "[0-9]\+" | head -1)
         TOTAL_TESTS=${TOTAL_TESTS:-0}
 
         # Hurl output doesn't directly show passed count, so we infer from exit code and output

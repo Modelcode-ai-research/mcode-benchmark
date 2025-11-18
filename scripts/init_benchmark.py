@@ -2,6 +2,7 @@
 import argparse
 import shutil
 from pathlib import Path
+import os
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--name', required=True)
@@ -16,8 +17,13 @@ parser.add_argument('--target-build', default='')
 parser.add_argument('--target-run', default='')
 args = parser.parse_args()
 
-dest = Path(f'dataset/{args.name}')
-shutil.copytree('benchmark-skeleton', dest)
+# Get script directory and root
+script_dir = Path(__file__).parent
+root_dir = script_dir.parent
+
+dest = root_dir / 'dataset' / args.name
+template = root_dir / 'benchmark-skeleton'
+shutil.copytree(template, dest)
 
 replacements = {
     '{{BENCHMARK_NAME}}': args.name,
