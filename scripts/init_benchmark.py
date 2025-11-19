@@ -13,8 +13,10 @@ parser.add_argument('--source-desc', default='')
 parser.add_argument('--target-desc', default='')
 parser.add_argument('--source-build', default='')
 parser.add_argument('--source-run', default='')
+parser.add_argument('--source-port-env', default='SERVER_PORT', help='Environment variable name for source port (default: SERVER_PORT)')
 parser.add_argument('--target-build', default='')
 parser.add_argument('--target-run', default='')
+parser.add_argument('--target-port-env', default='SERVER_PORT', help='Environment variable name for target port (default: SERVER_PORT)')
 args = parser.parse_args()
 
 # Get script directory and root
@@ -34,8 +36,10 @@ replacements = {
     '{{TARGET_DESC}}': args.target_desc,
     '{{SOURCE_BUILD}}': args.source_build,
     '{{SOURCE_RUN}}': args.source_run,
+    '{{SOURCE_PORT_ENV}}': args.source_port_env,
     '{{TARGET_BUILD}}': args.target_build,
     '{{TARGET_RUN}}': args.target_run,
+    '{{TARGET_PORT_ENV}}': args.target_port_env,
     '{{CONTAINER_NAME}}': f'{args.name}-dev',
 }
 

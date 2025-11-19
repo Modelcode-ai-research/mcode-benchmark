@@ -27,8 +27,10 @@ python3 scripts/init_benchmark.py \
   --target-desc "Gin-based" \
   --source-build "pip install -r requirements.txt" \
   --source-run "python app.py" \
+  --source-port-env "PORT" \
   --target-build "go build -o app" \
-  --target-run "./app"
+  --target-run "./app" \
+  --target-port-env "SERVER_PORT"
 ```
 
 **Run tests on a benchmark:**

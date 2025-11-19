@@ -8,10 +8,10 @@ source:
   language: go
   description: "Gin-based"
   build_cmd: "go mod download"
-  run_cmd: "go run cmd/rest-server/main.go"
+  run_cmd: "CGO_ENABLED=0 go run cmd/rest-server/main.go"
   port: 3000
   port_env_var: "PORT"
-  startup_wait: 3
+  startup_wait: 30
 
 destination:
   language: python

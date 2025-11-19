@@ -52,9 +52,19 @@ python3 init_benchmark.py \
   --target-desc "Gin-based" \
   --source-build "pip install -r requirements.txt" \
   --source-run "python app.py" \
+  --source-port-env "PORT" \
   --target-build "go build -o app" \
-  --target-run "./app"
+  --target-run "./app" \
+  --target-port-env "SERVER_PORT"
 ```
+
+**Note:** Use `--source-port-env` and `--target-port-env` to specify the environment variable names your applications use for the port. Common conventions:
+- Flask/Django: `PORT`
+- Spring Boot: `SERVER_PORT`
+- Go (varies): `PORT` or `SERVER_PORT`
+- Node.js/Express: `PORT`
+
+The default is `SERVER_PORT` if not specified.
 
 This creates `../your-benchmark-name/` with the complete structure and configured files.
 

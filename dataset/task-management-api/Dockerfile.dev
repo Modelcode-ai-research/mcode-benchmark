@@ -15,15 +15,20 @@ RUN apt-get update && apt-get install -y \
     lsb-release \
     && rm -rf /var/lib/apt/lists/*
 
-# TODO: Install source language runtime
-# Python: apt-get install -y python3.10 python3-pip
-# Java: apt-get install -y openjdk-17-jdk maven
-# Node.js: curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
-# Go: wget https://go.dev/dl/go1.20.linux-amd64.tar.gz && tar -C /usr/local -xzf go1.20.linux-amd64.tar.gz
-# Ruby: apt-get install -y ruby-full
+# Install Go (source language)
+RUN wget https://go.dev/dl/go1.21.13.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.21.13.linux-amd64.tar.gz && \
+    rm go1.21.13.linux-amd64.tar.gz
+ENV PATH="/usr/local/go/bin:${PATH}"
+ENV GOPATH="/root/go"
+ENV PATH="${GOPATH}/bin:${PATH}"
 
-# TODO: Install target language runtime
-# (Same options as above)
+# Install Python (target language)
+RUN apt-get update && apt-get install -y \
+    python3.10 \
+    python3-pip \
+    python3.10-venv \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install Node.js and Claude Code
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \

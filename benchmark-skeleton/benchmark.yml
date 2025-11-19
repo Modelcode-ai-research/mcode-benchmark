@@ -10,7 +10,7 @@ source:
   build_cmd: "{{SOURCE_BUILD}}"
   run_cmd: "{{SOURCE_RUN}}"
   port: 3000
-  port_env_var: "SERVER_PORT"
+  port_env_var: "{{SOURCE_PORT_ENV}}"
   startup_wait: 3
 
 destination:
@@ -19,7 +19,7 @@ destination:
   build_cmd: "{{TARGET_BUILD}}"
   run_cmd: "{{TARGET_RUN}}"
   port: 3000
-  port_env_var: "SERVER_PORT"
+  port_env_var: "{{TARGET_PORT_ENV}}"
   startup_wait: 8
 
 testing:
