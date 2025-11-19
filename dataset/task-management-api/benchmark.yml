@@ -1,0 +1,29 @@
+benchmark:
+  name: "task-management-api"
+  description: "Task Management REST API with CRUD operations, pagination, filtering, and status management"
+  source_language: go
+  target_language: python
+
+source:
+  language: go
+  description: "Gin-based"
+  build_cmd: "go mod download"
+  run_cmd: "go run cmd/rest-server/main.go"
+  port: 3000
+  port_env_var: "PORT"
+  startup_wait: 3
+
+destination:
+  language: python
+  description: "Flask-based"
+  build_cmd: "pip install -r requirements.txt"
+  run_cmd: "python app.py"
+  port: 3000
+  port_env_var: "PORT"
+  startup_wait: 8
+
+testing:
+  tool: hurl
+  test_files:
+    - "api_test.hurl"
+  test_dir: "tests"

@@ -1,0 +1,37 @@
+# Development environment with both source and target language runtimes
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install basic tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    vim \
+    nano \
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    && rm -rf /var/lib/apt/lists/*
+
+# TODO: Install source language runtime
+# Python: apt-get install -y python3.10 python3-pip
+# Java: apt-get install -y openjdk-17-jdk maven
+# Node.js: curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
+# Go: wget https://go.dev/dl/go1.20.linux-amd64.tar.gz && tar -C /usr/local -xzf go1.20.linux-amd64.tar.gz
+# Ruby: apt-get install -y ruby-full
+
+# TODO: Install target language runtime
+# (Same options as above)
+
+# Install Node.js and Claude Code
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g @anthropic-ai/claude-code
+
+WORKDIR /workspace
+
+CMD ["/bin/bash"]
