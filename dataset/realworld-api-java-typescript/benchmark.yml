@@ -1,0 +1,29 @@
+benchmark:
+  name: "realworld-api-java-typescript"
+  description: "RealWorld API - Medium.com clone with authentication, articles, comments, tags, and user profiles"
+  source_language: java
+  target_language: typescript
+
+source:
+  language: java
+  description: "Spring Boot with Gradle, MyBatis, SQLite, JWT auth, GraphQL support"
+  build_cmd: "./gradlew build -x test -x spotlessJavaCheck"
+  run_cmd: "java -jar build/libs/src-0.0.1-SNAPSHOT.jar"
+  port: 3000
+  port_env_var: "PORT"
+  startup_wait: 15
+
+destination:
+  language: typescript
+  description: "NestJS with TypeORM, SQLite, JWT auth"
+  build_cmd: "npm install"
+  run_cmd: "npm start"
+  port: 3000
+  port_env_var: "PORT"
+  startup_wait: 8
+
+testing:
+  tool: hurl
+  test_files:
+    - "api_test.hurl"
+  test_dir: "tests"
