@@ -138,7 +138,7 @@ else
 fi
 
 print_info "Starting $SOURCE_LANG API on port $SRC_PORT..."
-docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd src && $SRC_PORT_ENV=$SRC_PORT $SRC_RUN_CMD > /tmp/src.log 2>&1 &"
+docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd src && nohup sh -c '$SRC_PORT_ENV=$SRC_PORT $SRC_RUN_CMD' > /tmp/src.log 2>&1 < /dev/null &"
 
 print_info "Waiting for $SOURCE_LANG API to be ready..."
 sleep $SRC_WAIT
@@ -176,7 +176,7 @@ fi
 # Only run tests if build succeeded
 if [ $JAVA_BUILD_SUCCESS -eq 1 ]; then
     print_info "Starting $TARGET_LANG API on port $DST_PORT..."
-    docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd dst && $DST_PORT_ENV=$DST_PORT $DST_RUN_CMD > /tmp/dst.log 2>&1 &"
+    docker-compose -f docker-compose.dev.yml exec -d dev bash -c "cd dst && nohup sh -c '$DST_PORT_ENV=$DST_PORT $DST_RUN_CMD' > /tmp/dst.log 2>&1 < /dev/null &"
 
     print_info "Waiting for $TARGET_LANG API to be ready..."
     sleep $DST_WAIT
