@@ -23,7 +23,7 @@ destination:
   startup_wait: 8
 
 testing:
-  tool: hurl
+  tool: pytest
   test_files:
-    - "api_test.hurl"
+    - "test_api.py"
   test_dir: "tests"
