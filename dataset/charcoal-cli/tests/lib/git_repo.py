@@ -112,9 +112,17 @@ class GitRepo:
         }
         # Remove GRAPHITE_PROFILE if set
         env.pop("GRAPHITE_PROFILE", None)
-        
+
+        # Determine how to invoke the CLI based on the path
+        if self._cli_path.endswith(".js"):
+            # TypeScript/Node.js CLI
+            cmd = ["node", self._cli_path] + command
+        else:
+            # Python CLI - run the __main__.py file directly
+            cmd = ["python3", f"{self._cli_path}/__main__.py"] + command
+
         result = subprocess.run(
-            ["node", self._cli_path] + command,
+            cmd,
             cwd=cwd or self.dir,
             capture_output=True,
             text=True,
