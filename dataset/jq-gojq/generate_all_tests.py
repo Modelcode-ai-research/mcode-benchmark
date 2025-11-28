@@ -134,6 +134,120 @@ def escape_for_python(s: str) -> str:
     return r
 
 
+BASIC_TESTS = '''
+class TestBasicFeatures:
+    """Basic jq functionality tests - 17 cases."""
+
+    def test_identity_filter(self, jq_binary, tmp_path):
+        """Test identity filter '.' - returns input unchanged."""
+        import json
+        result = subprocess.run([str(jq_binary), '.'], input='{"name": "John", "age": 30}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert json.loads(result.stdout) == {"name": "John", "age": 30}
+
+    def test_field_access(self, jq_binary):
+        """Test accessing a specific field."""
+        result = subprocess.run([str(jq_binary), '.name'], input='{"name": "Alice", "age": 25}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == '"Alice"'
+
+    def test_nested_field_access(self, jq_binary):
+        """Test accessing nested fields."""
+        result = subprocess.run([str(jq_binary), '.person.address.city'], input='{"person": {"name": "Bob", "address": {"city": "NYC"}}}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == '"NYC"'
+
+    def test_array_index(self, jq_binary):
+        """Test accessing array elements by index."""
+        result = subprocess.run([str(jq_binary), '.[1]'], input='["apple", "banana", "cherry"]', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == '"banana"'
+
+    def test_array_iteration(self, jq_binary):
+        """Test iterating over array elements."""
+        result = subprocess.run([str(jq_binary), '.[]'], input='[1, 2, 3]', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip().split('\\n') == ['1', '2', '3']
+
+    def test_array_length(self, jq_binary):
+        """Test getting array length."""
+        result = subprocess.run([str(jq_binary), 'length'], input='[1, 2, 3, 4, 5]', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == '5'
+
+    def test_map_function(self, jq_binary):
+        """Test map function to transform array elements."""
+        import json
+        result = subprocess.run([str(jq_binary), 'map(. * 2)'], input='[1, 2, 3]', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert json.loads(result.stdout) == [2, 4, 6]
+
+    def test_select_filter(self, jq_binary):
+        """Test select to filter array elements."""
+        result = subprocess.run([str(jq_binary), '.[] | select(. > 3)'], input='[1, 2, 3, 4, 5]', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip().split('\\n') == ['4', '5']
+
+    def test_keys_function(self, jq_binary):
+        """Test keys function to get object keys."""
+        import json
+        result = subprocess.run([str(jq_binary), 'keys'], input='{"z": 1, "a": 2, "m": 3}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert json.loads(result.stdout) == ["a", "m", "z"]
+
+    def test_type_function(self, jq_binary):
+        """Test type function to get value type."""
+        for input_json, expected_type in [('123', 'number'), ('"hello"', 'string'), ('true', 'boolean'), ('null', 'null'), ('[1,2]', 'array'), ('{"a":1}', 'object')]:
+            result = subprocess.run([str(jq_binary), 'type'], input=input_json, capture_output=True, text=True)
+            assert result.returncode == 0
+            assert result.stdout.strip() == f'"{expected_type}"'
+
+    def test_pipe_operator(self, jq_binary):
+        """Test pipe operator to chain filters."""
+        import json
+        result = subprocess.run([str(jq_binary), '.users | map(.name)'], input='{"users": [{"name": "Alice", "age": 30}, {"name": "Bob", "age": 25}]}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert json.loads(result.stdout) == ["Alice", "Bob"]
+
+    def test_comma_operator(self, jq_binary):
+        """Test comma operator to produce multiple outputs."""
+        result = subprocess.run([str(jq_binary), '.a, .b'], input='{"a": 1, "b": 2}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip().split('\\n') == ['1', '2']
+
+    def test_file_input(self, jq_binary, tmp_path):
+        """Test reading JSON from a file."""
+        json_file = tmp_path / "test.json"
+        json_file.write_text('{"message": "hello from file"}')
+        result = subprocess.run([str(jq_binary), '.message', str(json_file)], capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == '"hello from file"'
+
+    def test_invalid_json(self, jq_binary):
+        """Test that invalid JSON produces an error."""
+        result = subprocess.run([str(jq_binary), '.'], input='{invalid json}', capture_output=True, text=True)
+        assert result.returncode != 0
+
+    def test_compact_output(self, jq_binary):
+        """Test compact output format with -c flag."""
+        result = subprocess.run([str(jq_binary), '-c', '.'], input='{"a": 1, "b": 2}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() in ['{"a":1,"b":2}', '{"b":2,"a":1}']
+
+    def test_has_function(self, jq_binary):
+        """Test has() function to check for key existence."""
+        result = subprocess.run([str(jq_binary), 'has("name")'], input='{"name": "Alice", "age": 30}', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == 'true'
+
+    def test_add_function(self, jq_binary):
+        """Test add function to sum array elements."""
+        result = subprocess.run([str(jq_binary), 'add'], input='[1, 2, 3, 4, 5]', capture_output=True, text=True)
+        assert result.returncode == 0
+        assert result.stdout.strip() == '15'
+'''
+
+
 def generate_pytest_file(tests: List[Dict], output_file: str):
     """Generate pytest file from all tests."""
 
@@ -145,20 +259,21 @@ def generate_pytest_file(tests: List[Dict], output_file: str):
             by_category[cat] = []
         by_category[cat].append(test)
 
+    # Count total including basic tests
+    total_tests = len(tests) + 17  # 17 basic tests
+
     # Generate pytest file
     with open(output_file, 'w') as f:
         f.write('"""\n')
-        f.write('Comprehensive integration tests for jq/gojq JSON processor.\n')
+        f.write('Integration tests for jq/gojq JSON processor.\n')
         f.write('\n')
-        f.write(f'Auto-generated from jq test suite. {len(tests)} tests total.\n')
-        f.write('All tests from jq.test included without filtering.\n')
+        f.write(f'Total: {total_tests} tests (17 basic + {len(tests)} from jq.test)\n')
         f.write('Tests use -c (compact) flag and parse outputs as JSON for semantic comparison.\n')
-        f.write('Some tests may fail due to implementation differences between jq and gojq.\n')
         f.write('"""\n\n')
         f.write('import subprocess\n')
         f.write('import pytest\n')
         f.write('import json\n')
-        f.write('from pathlib import Path\n\n\n')
+        f.write('from pathlib import Path\n\n')
 
         for category, cat_tests in sorted(by_category.items()):
             class_name = ''.join(word.capitalize() for word in category.split('_'))
@@ -199,8 +314,12 @@ def generate_pytest_file(tests: List[Dict], output_file: str):
                 f.write(f'        expected_parsed = [json.loads(line.strip()) for line in expected_outputs]\n')
                 f.write(f'        assert actual_parsed == expected_parsed, f"Expected {{expected_parsed}}, got {{actual_parsed}}"\n\n')
 
+        # Append basic tests
+        f.write('\n')
+        f.write(BASIC_TESTS)
+
     print(f"Generated pytest file: {output_file}")
-    print(f"Total tests: {len(tests)}")
+    print(f"Total tests: {total_tests} (17 basic + {len(tests)} from jq.test)")
     print(f"\nBreakdown by category:")
     for cat, cat_tests in sorted(by_category.items()):
         print(f"  {cat}: {len(cat_tests)}")
@@ -208,7 +327,7 @@ def generate_pytest_file(tests: List[Dict], output_file: str):
 
 def main():
     jq_test_file = "workspace/src/tests/jq.test"
-    output_file = "tests/test_jq_comprehensive.py"
+    output_file = "tests/test_jq.py"
 
     if not Path(jq_test_file).exists():
         print(f"Error: {jq_test_file} not found")

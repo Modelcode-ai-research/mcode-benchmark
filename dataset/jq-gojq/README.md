@@ -4,9 +4,9 @@ Evaluates translation of the jq JSON processor from C to Go.
 
 ## Test Suite
 
-**430 total tests** (17 basic + 413 comprehensive)
-
-Tests are derived from jq's official test suite (`workspace/src/tests/jq.test`).
+**430 tests** in `tests/test_jq.py`:
+- 17 basic feature tests (identity, field access, map, select, etc.)
+- 413 tests from jq's official test suite (`workspace/src/tests/jq.test`)
 
 ## Test Generation
 
@@ -14,7 +14,7 @@ Tests are derived from jq's official test suite (`workspace/src/tests/jq.test`).
 python3 generate_all_tests.py
 ```
 
-This parses `jq.test` and generates `tests/test_jq_comprehensive.py`.
+This parses `jq.test` and generates `tests/test_jq.py`.
 
 ### jq.test Format
 

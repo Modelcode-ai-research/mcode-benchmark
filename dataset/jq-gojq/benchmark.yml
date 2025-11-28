@@ -22,7 +22,4 @@ testing:
   tool: pytest
   test_files:
     - "test_jq.py"
-    # Comprehensive suite available but commented out by default
-    # Uncomment to run all 427 tests from jq's official test suite
-    # - "test_jq_comprehensive.py"
   test_dir: "tests"
