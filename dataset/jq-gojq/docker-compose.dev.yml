@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  dev:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: jq-gojq-dev
+    volumes:
+      - ./workspace:/workspace
+    working_dir: /workspace
+    ports:
+      - "3000:3000"
+    stdin_open: true
+    tty: true
+    command: /bin/bash

@@ -1,0 +1,1330 @@
+time="2025-11-28T12:23:51+11:00" level=warning msg="/Users/xli/Desktop/repos/mcode-benchmark/dataset/jq-gojq/docker-compose-20251128_122351_377510.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+#1 [internal] load local bake definitions
+#1 reading from stdin 609B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.dev
+#2 transferring dockerfile: 1.28kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/ubuntu:22.04
+#3 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/ubuntu:22.04@sha256:104ae83764a5119017b8e8d6218fa0832b09df65aae7d5a6de29a85d813da2fb
+#5 resolve docker.io/library/ubuntu:22.04@sha256:104ae83764a5119017b8e8d6218fa0832b09df65aae7d5a6de29a85d813da2fb done
+#5 DONE 0.0s
+
+#6 [6/9] RUN pip3 install pytest
+#6 CACHED
+
+#7 [8/9] RUN npm install -g @anthropic-ai/claude-code
+#7 CACHED
+
+#8 [2/9] RUN apt-get update && apt-get install -y     curl     wget     git     vim     nano     ca-certificates     gnupg     lsb-release     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [5/9] RUN apt-get update && apt-get install -y     python3     python3-pip     && rm -rf /var/lib/apt/lists/*
+#9 CACHED
+
+#10 [3/9] RUN apt-get update && apt-get install -y     build-essential     gcc     g++     make     autoconf     automake     libtool     && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [7/9] RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - &&     apt-get install -y nodejs &&     rm -rf /var/lib/apt/lists/*
+#11 CACHED
+
+#12 [4/9] RUN wget https://go.dev/dl/go1.20.14.linux-amd64.tar.gz &&     tar -C /usr/local -xzf go1.20.14.linux-amd64.tar.gz &&     rm go1.20.14.linux-amd64.tar.gz
+#12 CACHED
+
+#13 [9/9] WORKDIR /workspace
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:ed52a40084fafb91b8511a26d4469bfdbd8fa751def471544806e3af10015978 done
+#14 exporting config sha256:51c9f848189b8d8742ba83825be528ea78fc1caf8eb7bec55d9f9f9d82180d61 done
+#14 exporting attestation manifest sha256:0ab4fcc9b0e341dad2bc54b4000bf4e285343a08ea3ada26fd039dfc3831af76 done
+#14 exporting manifest list sha256:8b7193d0a42a42502817c604b3b1698c21b77fd05743360224077ae9b83673e3 done
+#14 naming to docker.io/library/jq-gojq-dev:latest done
+#14 DONE 0.0s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+ jq-gojq-dev  Built
+ Network jq-gojq_default  Creating
+ Network jq-gojq_default  Created
+ Container jq-gojq-dev  Creating
+ Container jq-gojq-dev  Created
+ Container jq-gojq-dev  Starting
+ Container jq-gojq-dev  Started
+time="2025-11-28T12:23:55+11:00" level=warning msg="/Users/xli/Desktop/repos/mcode-benchmark/dataset/jq-gojq/docker-compose-20251128_122351_377510.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2025-11-28T12:24:04+11:00" level=warning msg="/Users/xli/Desktop/repos/mcode-benchmark/dataset/jq-gojq/docker-compose-20251128_122351_377510.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.0.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace/tests
+plugins: timeout-2.4.0
+collecting ... collected 444 items
+
+test_jq.py::TestJQ::test_identity_filter PASSED                          [  0%]
+test_jq.py::TestJQ::test_field_access PASSED                             [  0%]
+test_jq.py::TestJQ::test_nested_field_access PASSED                      [  0%]
+test_jq.py::TestJQ::test_array_index PASSED                              [  0%]
+test_jq.py::TestJQ::test_array_iteration PASSED                          [  1%]
+test_jq.py::TestJQ::test_array_length PASSED                             [  1%]
+test_jq.py::TestJQ::test_map_function PASSED                             [  1%]
+test_jq.py::TestJQ::test_select_filter PASSED                            [  1%]
+test_jq.py::TestJQ::test_keys_function PASSED                            [  2%]
+test_jq.py::TestJQ::test_type_function PASSED                            [  2%]
+test_jq.py::TestJQ::test_pipe_operator PASSED                            [  2%]
+test_jq.py::TestJQ::test_comma_operator PASSED                           [  2%]
+test_jq.py::TestJQ::test_file_input PASSED                               [  2%]
+test_jq.py::TestJQ::test_invalid_json PASSED                             [  3%]
+test_jq.py::TestJQ::test_compact_output PASSED                           [  3%]
+test_jq.py::TestJQ::test_has_function PASSED                             [  3%]
+test_jq.py::TestJQ::test_add_function PASSED                             [  3%]
+test_jq_comprehensive.py::TestArray::test_array_7 PASSED                 [  4%]
+test_jq_comprehensive.py::TestArray::test_array_18 PASSED                [  4%]
+test_jq_comprehensive.py::TestArray::test_array_29 PASSED                [  4%]
+test_jq_comprehensive.py::TestArray::test_array_30 PASSED                [  4%]
+test_jq_comprehensive.py::TestArray::test_array_31 PASSED                [  4%]
+test_jq_comprehensive.py::TestArray::test_array_32 PASSED                [  5%]
+test_jq_comprehensive.py::TestArray::test_array_33 PASSED                [  5%]
+test_jq_comprehensive.py::TestArray::test_array_34 FAILED                [  5%]
+test_jq_comprehensive.py::TestArray::test_array_39 PASSED                [  5%]
+test_jq_comprehensive.py::TestArray::test_array_42 PASSED                [  6%]
+test_jq_comprehensive.py::TestArray::test_array_43 PASSED                [  6%]
+test_jq_comprehensive.py::TestArray::test_array_44 PASSED                [  6%]
+test_jq_comprehensive.py::TestArray::test_array_45 PASSED                [  6%]
+test_jq_comprehensive.py::TestArray::test_array_46 PASSED                [  6%]
+test_jq_comprehensive.py::TestArray::test_array_47 PASSED                [  7%]
+test_jq_comprehensive.py::TestArray::test_array_49 PASSED                [  7%]
+test_jq_comprehensive.py::TestArray::test_array_50 PASSED                [  7%]
+test_jq_comprehensive.py::TestArray::test_array_51 PASSED                [  7%]
+test_jq_comprehensive.py::TestArray::test_array_52 PASSED                [  8%]
+test_jq_comprehensive.py::TestArray::test_array_53 PASSED                [  8%]
+test_jq_comprehensive.py::TestArray::test_array_54 PASSED                [  8%]
+test_jq_comprehensive.py::TestArray::test_array_55 PASSED                [  8%]
+test_jq_comprehensive.py::TestArray::test_array_56 PASSED                [  9%]
+test_jq_comprehensive.py::TestArray::test_array_57 PASSED                [  9%]
+test_jq_comprehensive.py::TestArray::test_array_58 PASSED                [  9%]
+test_jq_comprehensive.py::TestArray::test_array_59 PASSED                [  9%]
+test_jq_comprehensive.py::TestArray::test_array_60 PASSED                [  9%]
+test_jq_comprehensive.py::TestArray::test_array_61 PASSED                [ 10%]
+test_jq_comprehensive.py::TestArray::test_array_62 PASSED                [ 10%]
+test_jq_comprehensive.py::TestArray::test_array_63 PASSED                [ 10%]
+test_jq_comprehensive.py::TestArray::test_array_64 PASSED                [ 10%]
+test_jq_comprehensive.py::TestArray::test_array_65 PASSED                [ 11%]
+test_jq_comprehensive.py::TestArray::test_array_66 PASSED                [ 11%]
+test_jq_comprehensive.py::TestArray::test_array_67 PASSED                [ 11%]
+test_jq_comprehensive.py::TestArray::test_array_68 PASSED                [ 11%]
+test_jq_comprehensive.py::TestArray::test_array_70 PASSED                [ 11%]
+test_jq_comprehensive.py::TestArray::test_array_71 PASSED                [ 12%]
+test_jq_comprehensive.py::TestArray::test_array_72 PASSED                [ 12%]
+test_jq_comprehensive.py::TestArray::test_array_73 PASSED                [ 12%]
+test_jq_comprehensive.py::TestArray::test_array_74 PASSED                [ 12%]
+test_jq_comprehensive.py::TestArray::test_array_76 PASSED                [ 13%]
+test_jq_comprehensive.py::TestArray::test_array_78 PASSED                [ 13%]
+test_jq_comprehensive.py::TestArray::test_array_79 PASSED                [ 13%]
+test_jq_comprehensive.py::TestArray::test_array_84 PASSED                [ 13%]
+test_jq_comprehensive.py::TestArray::test_array_87 PASSED                [ 13%]
+test_jq_comprehensive.py::TestArray::test_array_89 PASSED                [ 14%]
+test_jq_comprehensive.py::TestArray::test_array_101 PASSED               [ 14%]
+test_jq_comprehensive.py::TestArray::test_array_106 PASSED               [ 14%]
+test_jq_comprehensive.py::TestArray::test_array_107 PASSED               [ 14%]
+test_jq_comprehensive.py::TestArray::test_array_109 PASSED               [ 15%]
+test_jq_comprehensive.py::TestArray::test_array_117 PASSED               [ 15%]
+test_jq_comprehensive.py::TestArray::test_array_118 PASSED               [ 15%]
+test_jq_comprehensive.py::TestArray::test_array_120 PASSED               [ 15%]
+test_jq_comprehensive.py::TestArray::test_array_121 PASSED               [ 15%]
+test_jq_comprehensive.py::TestArray::test_array_123 FAILED               [ 16%]
+test_jq_comprehensive.py::TestArray::test_array_125 PASSED               [ 16%]
+test_jq_comprehensive.py::TestArray::test_array_137 PASSED               [ 16%]
+test_jq_comprehensive.py::TestArray::test_array_138 PASSED               [ 16%]
+test_jq_comprehensive.py::TestArray::test_array_139 PASSED               [ 17%]
+test_jq_comprehensive.py::TestArray::test_array_142 PASSED               [ 17%]
+test_jq_comprehensive.py::TestArray::test_array_143 PASSED               [ 17%]
+test_jq_comprehensive.py::TestArray::test_array_147 PASSED               [ 17%]
+test_jq_comprehensive.py::TestArray::test_array_148 PASSED               [ 18%]
+test_jq_comprehensive.py::TestArray::test_array_149 PASSED               [ 18%]
+test_jq_comprehensive.py::TestArray::test_array_150 PASSED               [ 18%]
+test_jq_comprehensive.py::TestArray::test_array_151 PASSED               [ 18%]
+test_jq_comprehensive.py::TestArray::test_array_156 PASSED               [ 18%]
+test_jq_comprehensive.py::TestArray::test_array_157 PASSED               [ 19%]
+test_jq_comprehensive.py::TestArray::test_array_158 PASSED               [ 19%]
+test_jq_comprehensive.py::TestArray::test_array_159 PASSED               [ 19%]
+test_jq_comprehensive.py::TestArray::test_array_160 PASSED               [ 19%]
+test_jq_comprehensive.py::TestArray::test_array_161 PASSED               [ 20%]
+test_jq_comprehensive.py::TestArray::test_array_162 PASSED               [ 20%]
+test_jq_comprehensive.py::TestArray::test_array_163 PASSED               [ 20%]
+test_jq_comprehensive.py::TestArray::test_array_164 PASSED               [ 20%]
+test_jq_comprehensive.py::TestArray::test_array_165 PASSED               [ 20%]
+test_jq_comprehensive.py::TestArray::test_array_166 PASSED               [ 21%]
+test_jq_comprehensive.py::TestArray::test_array_167 PASSED               [ 21%]
+test_jq_comprehensive.py::TestArray::test_array_168 PASSED               [ 21%]
+test_jq_comprehensive.py::TestArray::test_array_179 PASSED               [ 21%]
+test_jq_comprehensive.py::TestArray::test_array_180 PASSED               [ 22%]
+test_jq_comprehensive.py::TestArray::test_array_181 PASSED               [ 22%]
+test_jq_comprehensive.py::TestArray::test_array_182 PASSED               [ 22%]
+test_jq_comprehensive.py::TestArray::test_array_183 PASSED               [ 22%]
+test_jq_comprehensive.py::TestArray::test_array_185 PASSED               [ 22%]
+test_jq_comprehensive.py::TestArray::test_array_190 FAILED               [ 23%]
+test_jq_comprehensive.py::TestArray::test_array_192 PASSED               [ 23%]
+test_jq_comprehensive.py::TestArray::test_array_193 PASSED               [ 23%]
+test_jq_comprehensive.py::TestArray::test_array_196 PASSED               [ 23%]
+test_jq_comprehensive.py::TestArray::test_array_209 PASSED               [ 24%]
+test_jq_comprehensive.py::TestArray::test_array_210 PASSED               [ 24%]
+test_jq_comprehensive.py::TestArray::test_array_213 PASSED               [ 24%]
+test_jq_comprehensive.py::TestArray::test_array_214 FAILED               [ 24%]
+test_jq_comprehensive.py::TestArray::test_array_215 PASSED               [ 25%]
+test_jq_comprehensive.py::TestArray::test_array_216 PASSED               [ 25%]
+test_jq_comprehensive.py::TestArray::test_array_224 FAILED               [ 25%]
+test_jq_comprehensive.py::TestArray::test_array_225 PASSED               [ 25%]
+test_jq_comprehensive.py::TestArray::test_array_226 PASSED               [ 25%]
+test_jq_comprehensive.py::TestArray::test_array_227 PASSED               [ 26%]
+test_jq_comprehensive.py::TestArray::test_array_228 PASSED               [ 26%]
+test_jq_comprehensive.py::TestArray::test_array_229 PASSED               [ 26%]
+test_jq_comprehensive.py::TestArray::test_array_230 PASSED               [ 26%]
+test_jq_comprehensive.py::TestArray::test_array_231 PASSED               [ 27%]
+test_jq_comprehensive.py::TestArray::test_array_232 PASSED               [ 27%]
+test_jq_comprehensive.py::TestArray::test_array_233 PASSED               [ 27%]
+test_jq_comprehensive.py::TestArray::test_array_234 PASSED               [ 27%]
+test_jq_comprehensive.py::TestArray::test_array_235 PASSED               [ 27%]
+test_jq_comprehensive.py::TestArray::test_array_236 PASSED               [ 28%]
+test_jq_comprehensive.py::TestArray::test_array_237 PASSED               [ 28%]
+test_jq_comprehensive.py::TestArray::test_array_238 PASSED               [ 28%]
+test_jq_comprehensive.py::TestArray::test_array_239 PASSED               [ 28%]
+test_jq_comprehensive.py::TestArray::test_array_240 PASSED               [ 29%]
+test_jq_comprehensive.py::TestArray::test_array_241 PASSED               [ 29%]
+test_jq_comprehensive.py::TestArray::test_array_242 PASSED               [ 29%]
+test_jq_comprehensive.py::TestArray::test_array_243 PASSED               [ 29%]
+test_jq_comprehensive.py::TestArray::test_array_244 PASSED               [ 29%]
+test_jq_comprehensive.py::TestArray::test_array_245 PASSED               [ 30%]
+test_jq_comprehensive.py::TestArray::test_array_246 PASSED               [ 30%]
+test_jq_comprehensive.py::TestArray::test_array_247 PASSED               [ 30%]
+test_jq_comprehensive.py::TestArray::test_array_248 PASSED               [ 30%]
+test_jq_comprehensive.py::TestArray::test_array_249 PASSED               [ 31%]
+test_jq_comprehensive.py::TestArray::test_array_250 PASSED               [ 31%]
+test_jq_comprehensive.py::TestArray::test_array_251 PASSED               [ 31%]
+test_jq_comprehensive.py::TestArray::test_array_252 PASSED               [ 31%]
+test_jq_comprehensive.py::TestArray::test_array_253 FAILED               [ 31%]
+test_jq_comprehensive.py::TestArray::test_array_254 PASSED               [ 32%]
+test_jq_comprehensive.py::TestArray::test_array_255 PASSED               [ 32%]
+test_jq_comprehensive.py::TestArray::test_array_256 PASSED               [ 32%]
+test_jq_comprehensive.py::TestArray::test_array_258 PASSED               [ 32%]
+test_jq_comprehensive.py::TestArray::test_array_259 PASSED               [ 33%]
+test_jq_comprehensive.py::TestArray::test_array_260 PASSED               [ 33%]
+test_jq_comprehensive.py::TestArray::test_array_262 PASSED               [ 33%]
+test_jq_comprehensive.py::TestArray::test_array_263 PASSED               [ 33%]
+test_jq_comprehensive.py::TestArray::test_array_264 PASSED               [ 34%]
+test_jq_comprehensive.py::TestArray::test_array_265 PASSED               [ 34%]
+test_jq_comprehensive.py::TestArray::test_array_270 PASSED               [ 34%]
+test_jq_comprehensive.py::TestArray::test_array_271 PASSED               [ 34%]
+test_jq_comprehensive.py::TestArray::test_array_272 PASSED               [ 34%]
+test_jq_comprehensive.py::TestArray::test_array_273 PASSED               [ 35%]
+test_jq_comprehensive.py::TestArray::test_array_274 PASSED               [ 35%]
+test_jq_comprehensive.py::TestArray::test_array_275 PASSED               [ 35%]
+test_jq_comprehensive.py::TestArray::test_array_276 PASSED               [ 35%]
+test_jq_comprehensive.py::TestArray::test_array_279 PASSED               [ 36%]
+test_jq_comprehensive.py::TestArray::test_array_286 PASSED               [ 36%]
+test_jq_comprehensive.py::TestArray::test_array_287 PASSED               [ 36%]
+test_jq_comprehensive.py::TestArray::test_array_289 PASSED               [ 36%]
+test_jq_comprehensive.py::TestArray::test_array_290 PASSED               [ 36%]
+test_jq_comprehensive.py::TestArray::test_array_298 PASSED               [ 37%]
+test_jq_comprehensive.py::TestArray::test_array_304 PASSED               [ 37%]
+test_jq_comprehensive.py::TestArray::test_array_305 PASSED               [ 37%]
+test_jq_comprehensive.py::TestArray::test_array_306 PASSED               [ 37%]
+test_jq_comprehensive.py::TestArray::test_array_307 PASSED               [ 38%]
+test_jq_comprehensive.py::TestArray::test_array_308 PASSED               [ 38%]
+test_jq_comprehensive.py::TestArray::test_array_309 PASSED               [ 38%]
+test_jq_comprehensive.py::TestArray::test_array_310 PASSED               [ 38%]
+test_jq_comprehensive.py::TestArray::test_array_340 PASSED               [ 38%]
+test_jq_comprehensive.py::TestArray::test_array_341 PASSED               [ 39%]
+test_jq_comprehensive.py::TestArray::test_array_350 PASSED               [ 39%]
+test_jq_comprehensive.py::TestArray::test_array_376 FAILED               [ 39%]
+test_jq_comprehensive.py::TestArray::test_array_382 PASSED               [ 39%]
+test_jq_comprehensive.py::TestArray::test_array_383 PASSED               [ 40%]
+test_jq_comprehensive.py::TestArray::test_array_385 PASSED               [ 40%]
+test_jq_comprehensive.py::TestArray::test_array_394 PASSED               [ 40%]
+test_jq_comprehensive.py::TestArray::test_array_395 PASSED               [ 40%]
+test_jq_comprehensive.py::TestArray::test_array_396 FAILED               [ 40%]
+test_jq_comprehensive.py::TestArray::test_array_403 PASSED               [ 41%]
+test_jq_comprehensive.py::TestArray::test_array_409 PASSED               [ 41%]
+test_jq_comprehensive.py::TestArray::test_array_411 FAILED               [ 41%]
+test_jq_comprehensive.py::TestArray::test_array_412 FAILED               [ 41%]
+test_jq_comprehensive.py::TestArray::test_array_413 FAILED               [ 42%]
+test_jq_comprehensive.py::TestArray::test_array_414 PASSED               [ 42%]
+test_jq_comprehensive.py::TestArray::test_array_415 PASSED               [ 42%]
+test_jq_comprehensive.py::TestArray::test_array_416 PASSED               [ 42%]
+test_jq_comprehensive.py::TestArray::test_array_417 PASSED               [ 43%]
+test_jq_comprehensive.py::TestArray::test_array_418 PASSED               [ 43%]
+test_jq_comprehensive.py::TestArray::test_array_419 FAILED               [ 43%]
+test_jq_comprehensive.py::TestArray::test_array_420 PASSED               [ 43%]
+test_jq_comprehensive.py::TestBasic::test_basic_9 FAILED                 [ 43%]
+test_jq_comprehensive.py::TestBasic::test_basic_11 PASSED                [ 44%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_69 PASSED [ 44%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_75 PASSED [ 44%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_77 PASSED [ 44%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_82 PASSED [ 45%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_119 PASSED [ 45%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_122 PASSED [ 45%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_124 PASSED [ 45%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_126 PASSED [ 45%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_127 PASSED [ 46%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_140 PASSED [ 46%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_141 PASSED [ 46%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_152 PASSED [ 46%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_153 PASSED [ 47%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_187 FAILED [ 47%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_188 FAILED [ 47%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_189 FAILED [ 47%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_194 PASSED [ 47%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_195 PASSED [ 48%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_203 PASSED [ 48%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_204 PASSED [ 48%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_205 FAILED [ 48%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_220 FAILED [ 49%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_221 FAILED [ 49%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_223 FAILED [ 49%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_261 PASSED [ 49%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_266 PASSED [ 50%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_267 PASSED [ 50%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_268 PASSED [ 50%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_269 PASSED [ 50%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_277 PASSED [ 50%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_278 PASSED [ 51%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_280 PASSED [ 51%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_281 PASSED [ 51%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_282 PASSED [ 51%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_283 PASSED [ 52%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_284 PASSED [ 52%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_285 PASSED [ 52%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_294 PASSED [ 52%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_295 PASSED [ 52%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_297 PASSED [ 53%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_299 PASSED [ 53%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_311 PASSED [ 53%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_312 PASSED [ 53%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_313 PASSED [ 54%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_314 PASSED [ 54%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_315 FAILED [ 54%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_318 PASSED [ 54%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_329 FAILED [ 54%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_335 FAILED [ 55%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_336 FAILED [ 55%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_339 PASSED [ 55%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_342 FAILED [ 55%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_343 FAILED [ 56%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_344 PASSED [ 56%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_351 PASSED [ 56%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_352 PASSED [ 56%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_353 PASSED [ 56%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_354 PASSED [ 57%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_355 PASSED [ 57%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_356 PASSED [ 57%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_357 PASSED [ 57%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_359 PASSED [ 58%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_361 PASSED [ 58%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_363 PASSED [ 58%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_364 PASSED [ 58%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_366 PASSED [ 59%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_368 PASSED [ 59%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_369 PASSED [ 59%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_378 PASSED [ 59%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_379 PASSED [ 59%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_380 PASSED [ 60%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_384 PASSED [ 60%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_399 PASSED [ 60%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_404 PASSED [ 60%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_405 PASSED [ 61%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_406 FAILED [ 61%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_410 PASSED [ 61%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_421 FAILED [ 61%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_423 FAILED [ 61%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_426 PASSED [ 62%]
+test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_427 PASSED [ 62%]
+test_jq_comprehensive.py::TestErrorHandling::test_error_handling_198 FAILED [ 62%]
+test_jq_comprehensive.py::TestErrorHandling::test_error_handling_325 FAILED [ 62%]
+test_jq_comprehensive.py::TestErrorHandling::test_error_handling_391 PASSED [ 63%]
+test_jq_comprehensive.py::TestErrorHandling::test_error_handling_425 FAILED [ 63%]
+test_jq_comprehensive.py::TestFormat::test_format_13 PASSED              [ 63%]
+test_jq_comprehensive.py::TestFormat::test_format_14 PASSED              [ 63%]
+test_jq_comprehensive.py::TestFormat::test_format_15 PASSED              [ 63%]
+test_jq_comprehensive.py::TestFormat::test_format_16 PASSED              [ 64%]
+test_jq_comprehensive.py::TestFormat::test_format_17 PASSED              [ 64%]
+test_jq_comprehensive.py::TestOperators::test_operators_5 PASSED         [ 64%]
+test_jq_comprehensive.py::TestOperators::test_operators_8 PASSED         [ 64%]
+test_jq_comprehensive.py::TestOperators::test_operators_12 PASSED        [ 65%]
+test_jq_comprehensive.py::TestOperators::test_operators_21 PASSED        [ 65%]
+test_jq_comprehensive.py::TestOperators::test_operators_28 PASSED        [ 65%]
+test_jq_comprehensive.py::TestOperators::test_operators_35 FAILED        [ 65%]
+test_jq_comprehensive.py::TestOperators::test_operators_36 FAILED        [ 65%]
+test_jq_comprehensive.py::TestOperators::test_operators_37 PASSED        [ 66%]
+test_jq_comprehensive.py::TestOperators::test_operators_38 PASSED        [ 66%]
+test_jq_comprehensive.py::TestOperators::test_operators_80 PASSED        [ 66%]
+test_jq_comprehensive.py::TestOperators::test_operators_92 PASSED        [ 66%]
+test_jq_comprehensive.py::TestOperators::test_operators_93 PASSED        [ 67%]
+test_jq_comprehensive.py::TestOperators::test_operators_94 PASSED        [ 67%]
+test_jq_comprehensive.py::TestOperators::test_operators_95 PASSED        [ 67%]
+test_jq_comprehensive.py::TestOperators::test_operators_96 PASSED        [ 67%]
+test_jq_comprehensive.py::TestOperators::test_operators_97 PASSED        [ 68%]
+test_jq_comprehensive.py::TestOperators::test_operators_98 PASSED        [ 68%]
+test_jq_comprehensive.py::TestOperators::test_operators_99 PASSED        [ 68%]
+test_jq_comprehensive.py::TestOperators::test_operators_100 PASSED       [ 68%]
+test_jq_comprehensive.py::TestOperators::test_operators_102 PASSED       [ 68%]
+test_jq_comprehensive.py::TestOperators::test_operators_103 PASSED       [ 69%]
+test_jq_comprehensive.py::TestOperators::test_operators_104 PASSED       [ 69%]
+test_jq_comprehensive.py::TestOperators::test_operators_105 PASSED       [ 69%]
+test_jq_comprehensive.py::TestOperators::test_operators_108 PASSED       [ 69%]
+test_jq_comprehensive.py::TestOperators::test_operators_110 PASSED       [ 70%]
+test_jq_comprehensive.py::TestOperators::test_operators_111 PASSED       [ 70%]
+test_jq_comprehensive.py::TestOperators::test_operators_112 FAILED       [ 70%]
+test_jq_comprehensive.py::TestOperators::test_operators_113 PASSED       [ 70%]
+test_jq_comprehensive.py::TestOperators::test_operators_114 PASSED       [ 70%]
+test_jq_comprehensive.py::TestOperators::test_operators_115 PASSED       [ 71%]
+test_jq_comprehensive.py::TestOperators::test_operators_116 PASSED       [ 71%]
+test_jq_comprehensive.py::TestOperators::test_operators_134 PASSED       [ 71%]
+test_jq_comprehensive.py::TestOperators::test_operators_173 PASSED       [ 71%]
+test_jq_comprehensive.py::TestOperators::test_operators_174 PASSED       [ 72%]
+test_jq_comprehensive.py::TestOperators::test_operators_175 PASSED       [ 72%]
+test_jq_comprehensive.py::TestOperators::test_operators_176 PASSED       [ 72%]
+test_jq_comprehensive.py::TestOperators::test_operators_177 PASSED       [ 72%]
+test_jq_comprehensive.py::TestOperators::test_operators_178 PASSED       [ 72%]
+test_jq_comprehensive.py::TestOperators::test_operators_197 PASSED       [ 73%]
+test_jq_comprehensive.py::TestOperators::test_operators_200 PASSED       [ 73%]
+test_jq_comprehensive.py::TestOperators::test_operators_201 PASSED       [ 73%]
+test_jq_comprehensive.py::TestOperators::test_operators_211 PASSED       [ 73%]
+test_jq_comprehensive.py::TestOperators::test_operators_257 FAILED       [ 74%]
+test_jq_comprehensive.py::TestOperators::test_operators_300 PASSED       [ 74%]
+test_jq_comprehensive.py::TestOperators::test_operators_301 PASSED       [ 74%]
+test_jq_comprehensive.py::TestOperators::test_operators_302 PASSED       [ 74%]
+test_jq_comprehensive.py::TestOperators::test_operators_303 PASSED       [ 75%]
+test_jq_comprehensive.py::TestOperators::test_operators_320 PASSED       [ 75%]
+test_jq_comprehensive.py::TestOperators::test_operators_321 PASSED       [ 75%]
+test_jq_comprehensive.py::TestOperators::test_operators_323 FAILED       [ 75%]
+test_jq_comprehensive.py::TestOperators::test_operators_324 FAILED       [ 75%]
+test_jq_comprehensive.py::TestOperators::test_operators_327 FAILED       [ 76%]
+test_jq_comprehensive.py::TestOperators::test_operators_333 FAILED       [ 76%]
+test_jq_comprehensive.py::TestOperators::test_operators_337 FAILED       [ 76%]
+test_jq_comprehensive.py::TestOperators::test_operators_338 FAILED       [ 76%]
+test_jq_comprehensive.py::TestOperators::test_operators_345 FAILED       [ 77%]
+test_jq_comprehensive.py::TestOperators::test_operators_346 FAILED       [ 77%]
+test_jq_comprehensive.py::TestOperators::test_operators_347 FAILED       [ 77%]
+test_jq_comprehensive.py::TestOperators::test_operators_348 FAILED       [ 77%]
+test_jq_comprehensive.py::TestOperators::test_operators_349 FAILED       [ 77%]
+test_jq_comprehensive.py::TestOperators::test_operators_362 PASSED       [ 78%]
+test_jq_comprehensive.py::TestOperators::test_operators_371 PASSED       [ 78%]
+test_jq_comprehensive.py::TestOperators::test_operators_372 FAILED       [ 78%]
+test_jq_comprehensive.py::TestOperators::test_operators_373 FAILED       [ 78%]
+test_jq_comprehensive.py::TestOperators::test_operators_374 FAILED       [ 79%]
+test_jq_comprehensive.py::TestOperators::test_operators_397 PASSED       [ 79%]
+test_jq_comprehensive.py::TestOther::test_other_1 PASSED                 [ 79%]
+test_jq_comprehensive.py::TestOther::test_other_2 PASSED                 [ 79%]
+test_jq_comprehensive.py::TestOther::test_other_3 PASSED                 [ 79%]
+test_jq_comprehensive.py::TestOther::test_other_4 PASSED                 [ 80%]
+test_jq_comprehensive.py::TestOther::test_other_6 PASSED                 [ 80%]
+test_jq_comprehensive.py::TestOther::test_other_10 PASSED                [ 80%]
+test_jq_comprehensive.py::TestOther::test_other_19 PASSED                [ 80%]
+test_jq_comprehensive.py::TestOther::test_other_20 PASSED                [ 81%]
+test_jq_comprehensive.py::TestOther::test_other_22 PASSED                [ 81%]
+test_jq_comprehensive.py::TestOther::test_other_24 PASSED                [ 81%]
+test_jq_comprehensive.py::TestOther::test_other_25 PASSED                [ 81%]
+test_jq_comprehensive.py::TestOther::test_other_26 PASSED                [ 81%]
+test_jq_comprehensive.py::TestOther::test_other_27 PASSED                [ 82%]
+test_jq_comprehensive.py::TestOther::test_other_40 PASSED                [ 82%]
+test_jq_comprehensive.py::TestOther::test_other_41 PASSED                [ 82%]
+test_jq_comprehensive.py::TestOther::test_other_81 PASSED                [ 82%]
+test_jq_comprehensive.py::TestOther::test_other_135 PASSED               [ 83%]
+test_jq_comprehensive.py::TestOther::test_other_136 PASSED               [ 83%]
+test_jq_comprehensive.py::TestOther::test_other_184 PASSED               [ 83%]
+test_jq_comprehensive.py::TestOther::test_other_186 PASSED               [ 83%]
+test_jq_comprehensive.py::TestOther::test_other_191 PASSED               [ 84%]
+test_jq_comprehensive.py::TestOther::test_other_202 PASSED               [ 84%]
+test_jq_comprehensive.py::TestOther::test_other_206 PASSED               [ 84%]
+test_jq_comprehensive.py::TestOther::test_other_207 PASSED               [ 84%]
+test_jq_comprehensive.py::TestOther::test_other_218 PASSED               [ 84%]
+test_jq_comprehensive.py::TestOther::test_other_219 PASSED               [ 85%]
+test_jq_comprehensive.py::TestOther::test_other_288 PASSED               [ 85%]
+test_jq_comprehensive.py::TestOther::test_other_291 PASSED               [ 85%]
+test_jq_comprehensive.py::TestOther::test_other_292 PASSED               [ 85%]
+test_jq_comprehensive.py::TestOther::test_other_296 PASSED               [ 86%]
+test_jq_comprehensive.py::TestOther::test_other_316 PASSED               [ 86%]
+test_jq_comprehensive.py::TestOther::test_other_317 PASSED               [ 86%]
+test_jq_comprehensive.py::TestOther::test_other_319 PASSED               [ 86%]
+test_jq_comprehensive.py::TestOther::test_other_322 PASSED               [ 86%]
+test_jq_comprehensive.py::TestOther::test_other_328 FAILED               [ 87%]
+test_jq_comprehensive.py::TestOther::test_other_331 FAILED               [ 87%]
+test_jq_comprehensive.py::TestOther::test_other_332 FAILED               [ 87%]
+test_jq_comprehensive.py::TestOther::test_other_334 FAILED               [ 87%]
+test_jq_comprehensive.py::TestOther::test_other_360 PASSED               [ 88%]
+test_jq_comprehensive.py::TestOther::test_other_377 FAILED               [ 88%]
+test_jq_comprehensive.py::TestOther::test_other_392 PASSED               [ 88%]
+test_jq_comprehensive.py::TestOther::test_other_407 PASSED               [ 88%]
+test_jq_comprehensive.py::TestOther::test_other_408 PASSED               [ 88%]
+test_jq_comprehensive.py::TestPipe::test_pipe_23 PASSED                  [ 89%]
+test_jq_comprehensive.py::TestPipe::test_pipe_48 PASSED                  [ 89%]
+test_jq_comprehensive.py::TestPipe::test_pipe_83 PASSED                  [ 89%]
+test_jq_comprehensive.py::TestPipe::test_pipe_85 PASSED                  [ 89%]
+test_jq_comprehensive.py::TestPipe::test_pipe_86 PASSED                  [ 90%]
+test_jq_comprehensive.py::TestPipe::test_pipe_88 PASSED                  [ 90%]
+test_jq_comprehensive.py::TestPipe::test_pipe_90 PASSED                  [ 90%]
+test_jq_comprehensive.py::TestPipe::test_pipe_91 PASSED                  [ 90%]
+test_jq_comprehensive.py::TestPipe::test_pipe_128 PASSED                 [ 90%]
+test_jq_comprehensive.py::TestPipe::test_pipe_132 PASSED                 [ 91%]
+test_jq_comprehensive.py::TestPipe::test_pipe_144 PASSED                 [ 91%]
+test_jq_comprehensive.py::TestPipe::test_pipe_145 PASSED                 [ 91%]
+test_jq_comprehensive.py::TestPipe::test_pipe_146 PASSED                 [ 91%]
+test_jq_comprehensive.py::TestPipe::test_pipe_154 PASSED                 [ 92%]
+test_jq_comprehensive.py::TestPipe::test_pipe_155 PASSED                 [ 92%]
+test_jq_comprehensive.py::TestPipe::test_pipe_169 PASSED                 [ 92%]
+test_jq_comprehensive.py::TestPipe::test_pipe_170 PASSED                 [ 92%]
+test_jq_comprehensive.py::TestPipe::test_pipe_171 PASSED                 [ 93%]
+test_jq_comprehensive.py::TestPipe::test_pipe_172 PASSED                 [ 93%]
+test_jq_comprehensive.py::TestPipe::test_pipe_199 PASSED                 [ 93%]
+test_jq_comprehensive.py::TestPipe::test_pipe_208 PASSED                 [ 93%]
+test_jq_comprehensive.py::TestPipe::test_pipe_212 PASSED                 [ 93%]
+test_jq_comprehensive.py::TestPipe::test_pipe_217 PASSED                 [ 94%]
+test_jq_comprehensive.py::TestPipe::test_pipe_293 PASSED                 [ 94%]
+test_jq_comprehensive.py::TestPipe::test_pipe_358 PASSED                 [ 94%]
+test_jq_comprehensive.py::TestPipe::test_pipe_365 PASSED                 [ 94%]
+test_jq_comprehensive.py::TestPipe::test_pipe_367 PASSED                 [ 95%]
+test_jq_comprehensive.py::TestPipe::test_pipe_370 PASSED                 [ 95%]
+test_jq_comprehensive.py::TestPipe::test_pipe_375 PASSED                 [ 95%]
+test_jq_comprehensive.py::TestPipe::test_pipe_381 PASSED                 [ 95%]
+test_jq_comprehensive.py::TestPipe::test_pipe_387 PASSED                 [ 95%]
+test_jq_comprehensive.py::TestPipe::test_pipe_388 FAILED                 [ 96%]
+test_jq_comprehensive.py::TestPipe::test_pipe_389 FAILED                 [ 96%]
+test_jq_comprehensive.py::TestPipe::test_pipe_390 FAILED                 [ 96%]
+test_jq_comprehensive.py::TestPipe::test_pipe_393 PASSED                 [ 96%]
+test_jq_comprehensive.py::TestPipe::test_pipe_398 PASSED                 [ 97%]
+test_jq_comprehensive.py::TestPipe::test_pipe_400 PASSED                 [ 97%]
+test_jq_comprehensive.py::TestPipe::test_pipe_401 PASSED                 [ 97%]
+test_jq_comprehensive.py::TestPipe::test_pipe_402 PASSED                 [ 97%]
+test_jq_comprehensive.py::TestPipe::test_pipe_422 FAILED                 [ 97%]
+test_jq_comprehensive.py::TestPipe::test_pipe_424 FAILED                 [ 98%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_129 PASSED [ 98%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_130 PASSED [ 98%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_131 PASSED [ 98%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_133 PASSED [ 99%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_222 PASSED [ 99%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_326 FAILED [ 99%]
+test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_330 FAILED [ 99%]
+test_jq_comprehensive.py::TestVariables::test_variables_386 FAILED       [100%]
+
+=================================== FAILURES ===================================
+___________________________ TestArray.test_array_34 ____________________________
+test_jq_comprehensive.py:177: in test_array_34
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[1, 2, 1, 2, 1, 2, 1, 2, 'Cannot iterate over number (123)', 'Cannot iterate over number (123)']], got [[1, 2, 1, 2, 1, 2, 1, 2, 'cannot iterate over: number (123)', 'cannot iterate over: number (123)']]
+E   assert [[1, 2, 1, 2, 1, 2, ...]] == [[1, 2, 1, 2, 1, 2, ...]]
+E     
+E     At index 0 diff: [1, 2, 1, 2, 1, 2, 1, 2, 'cannot iterate over: number (123)', 'cannot iterate over: number (123)'] != [1, 2, 1, 2, 1, 2, 1, 2, 'Cannot iterate over number (123)', 'Cannot iterate over number (123)']
+E     
+E     Full diff:
+E       [
+E           [
+E               1,...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_123 ___________________________
+test_jq_comprehensive.py:1117: in test_array_123
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [['array ([]) only strings have UTF-8 byte length', 'object ({}) only strings have UTF-8 byte length', 'array ([1,2]) only strings have UTF-8 byte length', 'number (55) only strings have UTF-8 byte length', 'boolean (true) only strings have UTF-8 byte length', 'boolean (false) only strings have UTF-8 byte length']], got [['utf8bytelength cannot be applied to: array ([])', 'utf8bytelength cannot be applied to: object ({})', 'utf8bytelength cannot be applied to: array ([1,2])', 'utf8bytelength cannot be applied to: number (55)', 'utf8bytelength cannot be applied to: boolean (true)', 'utf8bytelength cannot be applied to: boolean (false)']]
+E   assert [['utf8bytele...ean (false)']] == [['array ([])...byte length']]
+E     
+E     At index 0 diff: ['utf8bytelength cannot be applied to: array ([])', 'utf8bytelength cannot be applied to: object ({})', 'utf8bytelength cannot be applied to: array ([1,2])', 'utf8bytelength cannot be applied to: number (55)', 'utf8bytelength cannot be applied to: boolean (true)', 'utf8bytelength cannot be applied to: boolean (false)'] != ['array ([]) only strings have UTF-8 byte length', 'object ({}) only strings have UTF-8 byte length', 'array ([1,2]) only strings have UTF-8 byte length', 'number (55) only strings have UTF-8 byte length', 'boolean (true) only strings ...
+E     
+E     ...Full output truncated (19 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_190 ___________________________
+test_jq_comprehensive.py:1737: in test_array_190
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression near attempt to iterate through [{"b":0}]'], got ['invalid path on iterating against: array ([{"b":0}])']
+E   assert ['invalid pat... ([{"b":0}])'] == ['Invalid pat...gh [{"b":0}]']
+E     
+E     At index 0 diff: 'invalid path on iterating against: array ([{"b":0}])' != 'Invalid path expression near attempt to iterate through [{"b":0}]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression near attempt to iterate through [{"b":0}]',
+E     +     'invalid path on iterating against: array ([{"b":0}])',
+E       ]
+___________________________ TestArray.test_array_214 ___________________________
+test_jq_comprehensive.py:1877: in test_array_214
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [{'a': [{'b': 5}]}, {'b': 0, 'a': [{'b': 5}]}, 'Cannot index number with number', {'a': [{'b': 5}]}, 'Cannot index number with string "b"', 'Cannot index object with number', {'a': [{'b': 5}]}, {'a': [{'c': 3, 'b': 5}]}], got [{'a': [{'b': 5}]}, {'a': [{'b': 5}], 'b': 0}, 'getpath(["a",0,"b"]) cannot be applied to: object ({"a":0})', {'a': [{'b': 5}]}, 'getpath(["a",0,"b"]) cannot be applied to: object ({"a":[0,1]})', 'getpath(["a",0,"b"]) cannot be applied to {"a":{"b":1}}: expected an array but got: object ({"b":1})', {'a': [{'b': 5}]}, {'a': [{'b': 5, 'c': 3}]}]
+E   assert [{'a': [{'b':..."b":1})', ...] == [{'a': [{'b':... number', ...]
+E     
+E     At index 2 diff: 'getpath(["a",0,"b"]) cannot be applied to: object ({"a":0})' != 'Cannot index number with number'
+E     
+E     Full diff:
+E       [
+E           {
+E               'a': [...
+E     
+E     ...Full output truncated (43 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_224 ___________________________
+test_jq_comprehensive.py:1931: in test_array_224
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: invalid json: <stdin>
+E         [1,null,Infinity,-Infinity,NaN,-NaN]
+E                 ^  invalid character 'I' looking for beginning of value
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', '.[] = 1'], returncode=5, stdout='', stderr="gojq: invalid json: <stdin>\n    [1,null,Infinity,-Infinity,NaN,-NaN]\n            ^  invalid character 'I' looking for beginning of value\n").returncode
+___________________________ TestArray.test_array_253 ___________________________
+test_jq_comprehensive.py:2517: in test_array_253
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [['foo', 'Cannot index number with string "a"', 3]], got [['foo', 'expected an object but got: number (1)', 3]]
+E   assert [['foo', 'exp...mber (1)', 3]] == [['foo', 'Can...ring "a"', 3]]
+E     
+E     At index 0 diff: ['foo', 'expected an object but got: number (1)', 3] != ['foo', 'Cannot index number with string "a"', 3]
+E     
+E     Full diff:
+E       [
+E           [
+E               'foo',...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_376 ___________________________
+test_jq_comprehensive.py:3197: in test_array_376
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[-9007199254740992, '-9007199254740992', True], [-9007199254740992, '-9007199254740992', True], [9007199254740992, '9007199254740992', True], [9007199254740992, '9007199254740992', True], [13911860366432392, '13911860366432392', True]], got [[-9007199254740993, '-9007199254740993', True], [-9007199254740992, '-9007199254740992', True], [9007199254740992, '9007199254740992', True], [9007199254740993, '9007199254740993', True], [13911860366432393, '13911860366432393', True]]
+E   assert [[-9007199254...32393', True]] == [[-9007199254...32392', True]]
+E     
+E     At index 0 diff: [-9007199254740993, '-9007199254740993', True] != [-9007199254740992, '-9007199254740992', True]
+E     
+E     Full diff:
+E       [
+E           [
+E     -         -9007199254740992,...
+E     
+E     ...Full output truncated (42 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_396 ___________________________
+test_jq_comprehensive.py:3311: in test_array_396
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: error: ho
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', '.[]|(try . catch (if .=="ho" then "BROKEN"|error else empty end)) | if .=="ho" then error else "\\(.) there!" end'], returncode=5, stdout='"hi there!"\n', stderr='gojq: error: ho\n').returncode
+___________________________ TestArray.test_array_411 ___________________________
+test_jq_comprehensive.py:3377: in test_array_411
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[1, 2, 3]], got [[1, 2]]
+E   assert [[1, 2]] == [[1, 2, 3]]
+E     
+E     At index 0 diff: [1, 2] != [1, 2, 3]
+E     
+E     Full diff:
+E       [
+E           [
+E               1,...
+E     
+E     ...Full output truncated (4 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_412 ___________________________
+test_jq_comprehensive.py:3397: in test_array_412
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[1, 2, 3]], got [[1, 2]]
+E   assert [[1, 2]] == [[1, 2, 3]]
+E     
+E     At index 0 diff: [1, 2] != [1, 2, 3]
+E     
+E     Full diff:
+E       [
+E           [
+E               1,...
+E     
+E     ...Full output truncated (4 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_413 ___________________________
+test_jq_comprehensive.py:3417: in test_array_413
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[1, 2, 3]], got [[1, 2]]
+E   assert [[1, 2]] == [[1, 2, 3]]
+E     
+E     At index 0 diff: [1, 2] != [1, 2, 3]
+E     
+E     Full diff:
+E       [
+E           [
+E               1,...
+E     
+E     ...Full output truncated (4 lines hidden), use '-vv' to show
+___________________________ TestArray.test_array_419 ___________________________
+test_jq_comprehensive.py:3537: in test_array_419
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[1, 2]], got [[]]
+E   assert [[]] == [[1, 2]]
+E     
+E     At index 0 diff: [] != [1, 2]
+E     
+E     Full diff:
+E       [
+E     -     [
+E     -         1,...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+____________________________ TestBasic.test_basic_9 ____________________________
+test_jq_comprehensive.py:3574: in test_basic_9
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: invalid json: <stdin>
+E         ﻿"byte order mark"
+E         ^  invalid character 'ï' looking for beginning of value
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', '.'], returncode=5, stdout='', stderr='gojq: invalid json: <stdin>\n    \ufeff"byte order mark"\n    ^  invalid character \'ï\' looking for beginning of value\n').returncode
+_______________ TestBuiltinFunctions.test_builtin_functions_187 ________________
+test_jq_comprehensive.py:3883: in test_builtin_functions_187
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression with result [{"b":0}]'], got ['invalid path against: array ([{"b":0}])']
+E   assert ['invalid pat... ([{"b":0}])'] == ['Invalid pat...lt [{"b":0}]']
+E     
+E     At index 0 diff: 'invalid path against: array ([{"b":0}])' != 'Invalid path expression with result [{"b":0}]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression with result [{"b":0}]',
+E     +     'invalid path against: array ([{"b":0}])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_188 ________________
+test_jq_comprehensive.py:3903: in test_builtin_functions_188
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression near attempt to access element 0 of [{"b":0}]'], got ['invalid path against: array ([{"b":0}])']
+E   assert ['invalid pat... ([{"b":0}])'] == ['Invalid pat...of [{"b":0}]']
+E     
+E     At index 0 diff: 'invalid path against: array ([{"b":0}])' != 'Invalid path expression near attempt to access element 0 of [{"b":0}]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression near attempt to access element 0 of [{"b":0}]',
+E     +     'invalid path against: array ([{"b":0}])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_189 ________________
+test_jq_comprehensive.py:3923: in test_builtin_functions_189
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression near attempt to access element "c" of [{"b":0}]'], got ['expected an object but got: array ([{"b":0}])']
+E   assert ['expected an... ([{"b":0}])'] == ['Invalid pat...of [{"b":0}]']
+E     
+E     At index 0 diff: 'expected an object but got: array ([{"b":0}])' != 'Invalid path expression near attempt to access element "c" of [{"b":0}]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression near attempt to access element "c" of [{"b":0}]',
+E     +     'expected an object but got: array ([{"b":0}])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_205 ________________
+test_jq_comprehensive.py:4023: in test_builtin_functions_205
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Out of bounds negative array index'], got ['setpath([-1]; 2) cannot be applied to null: array index should not be negative: -1']
+E   assert ['setpath([-1...negative: -1'] == ['Out of boun... array index']
+E     
+E     At index 0 diff: 'setpath([-1]; 2) cannot be applied to null: array index should not be negative: -1' != 'Out of bounds negative array index'
+E     
+E     Full diff:
+E       [
+E     -     'Out of bounds negative array index',
+E     +     'setpath([-1]; 2) cannot be applied to null: array index should not be '
+E     +     'negative: -1',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_220 ________________
+test_jq_comprehensive.py:4043: in test_builtin_functions_220
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression near attempt to iterate through [{"a":1}]'], got ['invalid path on iterating against: array ([{"a":1}])']
+E   assert ['invalid pat... ([{"a":1}])'] == ['Invalid pat...gh [{"a":1}]']
+E     
+E     At index 0 diff: 'invalid path on iterating against: array ([{"a":1}])' != 'Invalid path expression near attempt to iterate through [{"a":1}]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression near attempt to iterate through [{"a":1}]',
+E     +     'invalid path on iterating against: array ([{"a":1}])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_221 ________________
+test_jq_comprehensive.py:4063: in test_builtin_functions_221
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression near attempt to iterate through [{"a":1}]'], got ['invalid path on iterating against: array ([{"a":1}])']
+E   assert ['invalid pat... ([{"a":1}])'] == ['Invalid pat...gh [{"a":1}]']
+E     
+E     At index 0 diff: 'invalid path on iterating against: array ([{"a":1}])' != 'Invalid path expression near attempt to iterate through [{"a":1}]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression near attempt to iterate through [{"a":1}]',
+E     +     'invalid path on iterating against: array ([{"a":1}])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_223 ________________
+test_jq_comprehensive.py:4083: in test_builtin_functions_223
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Invalid path expression with result [2,1,0]'], got ['invalid path against: array ([2,1,0])']
+E   assert ['invalid pat...ay ([2,1,0])'] == ['Invalid pat...sult [2,1,0]']
+E     
+E     At index 0 diff: 'invalid path against: array ([2,1,0])' != 'Invalid path expression with result [2,1,0]'
+E     
+E     Full diff:
+E       [
+E     -     'Invalid path expression with result [2,1,0]',
+E     +     'invalid path against: array ([2,1,0])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_315 ________________
+test_jq_comprehensive.py:4523: in test_builtin_functions_315
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['flatten depth must not be negative'], got ['flatten depth should not be negative: -1']
+E   assert ['flatten dep...negative: -1'] == ['flatten dep... be negative']
+E     
+E     At index 0 diff: 'flatten depth should not be negative: -1' != 'flatten depth must not be negative'
+E     
+E     Full diff:
+E       [
+E     -     'flatten depth must not be negative',
+E     ?                    ^ ^^...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+_______________ TestBuiltinFunctions.test_builtin_functions_329 ________________
+test_jq_comprehensive.py:4557: in test_builtin_functions_329
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "data"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'import "data" as $e; import "data" as $d; [$d[].this,$e[].that,$d::d[].this,$e::e[].that]|join(";")'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "data"\n').returncode
+_______________ TestBuiltinFunctions.test_builtin_functions_335 ________________
+test_jq_comprehensive.py:4577: in test_builtin_functions_335
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: module not found: "c"
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'modulemeta | .deps | length'], returncode=5, stdout='', stderr='gojq: module not found: "c"\n').returncode
+_______________ TestBuiltinFunctions.test_builtin_functions_336 ________________
+test_jq_comprehensive.py:4597: in test_builtin_functions_336
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: module not found: "c"
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'modulemeta | .defs | length'], returncode=5, stdout='', stderr='gojq: module not found: "c"\n').returncode
+_______________ TestBuiltinFunctions.test_builtin_functions_342 ________________
+test_jq_comprehensive.py:4643: in test_builtin_functions_342
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['string ("1,2,") and object ({"a":{"b":{...) cannot be added'], got ['join cannot be applied to an array including: object ({"a":{"b":{"c":33}}})']
+E   assert ['join cannot...:{"c":33}}})'] == ['string ("1,...not be added']
+E     
+E     At index 0 diff: 'join cannot be applied to an array including: object ({"a":{"b":{"c":33}}})' != 'string ("1,2,") and object ({"a":{"b":{...) cannot be added'
+E     
+E     Full diff:
+E       [
+E     -     'string ("1,2,") and object ({"a":{"b":{...) cannot be added',
+E     +     'join cannot be applied to an array including: object '
+E     +     '({"a":{"b":{"c":33}}})',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_343 ________________
+test_jq_comprehensive.py:4663: in test_builtin_functions_343
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['string ("1,2,") and array ([3,4,5]) cannot be added'], got ['join cannot be applied to an array including: array ([3,4,5])']
+E   assert ['join cannot...ay ([3,4,5])'] == ['string ("1,...not be added']
+E     
+E     At index 0 diff: 'join cannot be applied to an array including: array ([3,4,5])' != 'string ("1,2,") and array ([3,4,5]) cannot be added'
+E     
+E     Full diff:
+E       [
+E     -     'string ("1,2,") and array ([3,4,5]) cannot be added',
+E     +     'join cannot be applied to an array including: array ([3,4,5])',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_406 ________________
+test_jq_comprehensive.py:5117: in test_builtin_functions_406
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: invalid json: <stdin>
+E         [123,["a"],[nan]]
+E                      ^  invalid character 'a' in literal null (expecting 'u')
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'map(try implode catch .)'], returncode=5, stdout='', stderr='gojq: invalid json: <stdin>\n    [123,["a"],[nan]]\n                 ^  invalid character \'a\' in literal null (expecting \'u\')\n').returncode
+_______________ TestBuiltinFunctions.test_builtin_functions_421 ________________
+test_jq_comprehensive.py:5163: in test_builtin_functions_421
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Cannot set array element at NaN index'], got ['setpath([null]; 9) cannot be applied to [0,1,2]: array index should not be negative: -9223372036854775808']
+E   assert ['setpath([nu...036854775808'] == ['Cannot set ...at NaN index']
+E     
+E     At index 0 diff: 'setpath([null]; 9) cannot be applied to [0,1,2]: array index should not be negative: -9223372036854775808' != 'Cannot set array element at NaN index'
+E     
+E     Full diff:
+E       [
+E     -     'Cannot set array element at NaN index',
+E     +     'setpath([null]; 9) cannot be applied to [0,1,2]: array index should not '
+E     +     'be negative: -9223372036854775808',
+E       ]
+_______________ TestBuiltinFunctions.test_builtin_functions_423 ________________
+test_jq_comprehensive.py:5183: in test_builtin_functions_423
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [[0, 'xyz', 4, 5, 6, 7, 8, 9]], got [[0, 'xyz', 3, 4, 5, 6, 7, 8, 9]]
+E   assert [[0, 'xyz', 3, 4, 5, 6, ...]] == [[0, 'xyz', 4, 5, 6, 7, ...]]
+E     
+E     At index 0 diff: [0, 'xyz', 3, 4, 5, 6, 7, 8, 9] != [0, 'xyz', 4, 5, 6, 7, 8, 9]
+E     
+E     Full diff:
+E       [
+E           [
+E               0,...
+E     
+E     ...Full output truncated (10 lines hidden), use '-vv' to show
+__________________ TestErrorHandling.test_error_handling_198 ___________________
+test_jq_comprehensive.py:5246: in test_error_handling_198
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Paths must be specified as an array'], got ['delpaths(0) cannot be applied to: object ({})']
+E   assert ['delpaths(0)... object ({})'] == ['Paths must ... as an array']
+E     
+E     At index 0 diff: 'delpaths(0) cannot be applied to: object ({})' != 'Paths must be specified as an array'
+E     
+E     Full diff:
+E       [
+E     -     'Paths must be specified as an array',
+E     +     'delpaths(0) cannot be applied to: object ({})',
+E       ]
+__________________ TestErrorHandling.test_error_handling_325 ___________________
+test_jq_comprehensive.py:5266: in test_error_handling_325
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['mktime requires parsed datetime inputs'], got ['mktime cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 numbers']
+E   assert ['mktime cann...of 8 numbers'] == ['mktime requ...etime inputs']
+E     
+E     At index 0 diff: 'mktime cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 numbers' != 'mktime requires parsed datetime inputs'
+E     
+E     Full diff:
+E       [
+E     -     'mktime requires parsed datetime inputs',
+E     +     'mktime cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 '
+E     +     'numbers',
+E       ]
+__________________ TestErrorHandling.test_error_handling_425 ___________________
+test_jq_comprehensive.py:5306: in test_error_handling_425
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [['ko', 'Cannot index object with number']], got [['ko', 'setpath([1]; 1) cannot be applied to {"hi":"hello"}: expected an array but got: object ({"hi":"hello"})']]
+E   assert [['ko', 'setp...":"hello"})']] == [['ko', 'Cann...with number']]
+E     
+E     At index 0 diff: ['ko', 'setpath([1]; 1) cannot be applied to {"hi":"hello"}: expected an array but got: object ({"hi":"hello"})'] != ['ko', 'Cannot index object with number']
+E     
+E     Full diff:
+E       [
+E           [
+E               'ko',...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+_______________________ TestOperators.test_operators_35 ________________________
+test_jq_comprehensive.py:5532: in test_operators_35
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Out of bounds negative array index'], got ['setpath(["foo",-1]; 0) cannot be applied to null: array index should not be negative: -1']
+E   assert ['setpath(["f...negative: -1'] == ['Out of boun... array index']
+E     
+E     At index 0 diff: 'setpath(["foo",-1]; 0) cannot be applied to null: array index should not be negative: -1' != 'Out of bounds negative array index'
+E     
+E     Full diff:
+E       [
+E     -     'Out of bounds negative array index',
+E     +     'setpath(["foo",-1]; 0) cannot be applied to null: array index should not '
+E     +     'be negative: -1',
+E       ]
+_______________________ TestOperators.test_operators_36 ________________________
+test_jq_comprehensive.py:5552: in test_operators_36
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Out of bounds negative array index'], got ['setpath(["foo",-2]; 0) cannot be applied to null: array index should not be negative: -2']
+E   assert ['setpath(["f...negative: -2'] == ['Out of boun... array index']
+E     
+E     At index 0 diff: 'setpath(["foo",-2]; 0) cannot be applied to null: array index should not be negative: -2' != 'Out of bounds negative array index'
+E     
+E     Full diff:
+E       [
+E     -     'Out of bounds negative array index',
+E     +     'setpath(["foo",-2]; 0) cannot be applied to null: array index should not '
+E     +     'be negative: -2',
+E       ]
+_______________________ TestOperators.test_operators_112 _______________________
+test_jq_comprehensive.py:5952: in test_operators_112
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [inf, inf, 0.0, 0.0], got [1.7976931348623157e+308, 1.7976931348623157e+308, 0, 0]
+E   assert [1.7976931348...57e+308, 0, 0] == [inf, inf, 0.0, 0.0]
+E     
+E     At index 0 diff: 1.7976931348623157e+308 != inf
+E     
+E     Full diff:
+E       [
+E     -     inf,
+E     -     inf,...
+E     
+E     ...Full output truncated (9 lines hidden), use '-vv' to show
+_______________________ TestOperators.test_operators_257 _______________________
+test_jq_comprehensive.py:6266: in test_operators_257
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: variable not defined: $__loc__
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'try error("\\($__loc__)") catch .'], returncode=3, stdout='', stderr='gojq: compile error: variable not defined: $__loc__\n').returncode
+_______________________ TestOperators.test_operators_323 _______________________
+test_jq_comprehensive.py:6412: in test_operators_323
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['strftime/1 requires parsed datetime inputs'], got ['strftime("%Y-%m-%dT%H:%M:%SZ") cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 numbers']
+E   assert ['strftime("%...of 8 numbers'] == ['strftime/1 ...etime inputs']
+E     
+E     At index 0 diff: 'strftime("%Y-%m-%dT%H:%M:%SZ") cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 numbers' != 'strftime/1 requires parsed datetime inputs'
+E     
+E     Full diff:
+E       [
+E     -     'strftime/1 requires parsed datetime inputs',
+E     +     'strftime("%Y-%m-%dT%H:%M:%SZ") cannot be applied to ["a",1,2,3,4,5,6,7]: '
+E     +     'expected an array of 8 numbers',
+E       ]
+_______________________ TestOperators.test_operators_324 _______________________
+test_jq_comprehensive.py:6432: in test_operators_324
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['strflocaltime/1 requires parsed datetime inputs'], got ['strflocaltime("%Y-%m-%dT%H:%M:%SZ") cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 numbers']
+E   assert ['strflocalti...of 8 numbers'] == ['strflocalti...etime inputs']
+E     
+E     At index 0 diff: 'strflocaltime("%Y-%m-%dT%H:%M:%SZ") cannot be applied to ["a",1,2,3,4,5,6,7]: expected an array of 8 numbers' != 'strflocaltime/1 requires parsed datetime inputs'
+E     
+E     Full diff:
+E       [
+E     -     'strflocaltime/1 requires parsed datetime inputs',
+E     +     'strflocaltime("%Y-%m-%dT%H:%M:%SZ") cannot be applied to '
+E     +     '["a",1,2,3,4,5,6,7]: expected an array of 8 numbers',
+E       ]
+_______________________ TestOperators.test_operators_327 _______________________
+test_jq_comprehensive.py:6446: in test_operators_327
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "c"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'import "c" as foo; [foo::a, foo::c]'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "c"\n').returncode
+_______________________ TestOperators.test_operators_333 _______________________
+test_jq_comprehensive.py:6466: in test_operators_333
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "shadow1"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'import "shadow1" as f; import "shadow2" as f; import "shadow1" as e; [e::e, f::e]'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "shadow1"\n').returncode
+_______________________ TestOperators.test_operators_337 _______________________
+test_jq_comprehensive.py:6486: in test_operators_337
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "test_bind_order"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'import "test_bind_order" as check; check::check'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "test_bind_order"\n').returncode
+_______________________ TestOperators.test_operators_338 _______________________
+test_jq_comprehensive.py:6512: in test_operators_338
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['string ("very-long-...) cannot be negated'], got ['cannot negate: string ("very-long-string")']
+E   assert ['cannot nega...ong-string")'] == ['string ("ve...t be negated']
+E     
+E     At index 0 diff: 'cannot negate: string ("very-long-string")' != 'string ("very-long-...) cannot be negated'
+E     
+E     Full diff:
+E       [
+E     -     'string ("very-long-...) cannot be negated',
+E     +     'cannot negate: string ("very-long-string")',
+E       ]
+_______________________ TestOperators.test_operators_345 _______________________
+test_jq_comprehensive.py:6532: in test_operators_345
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['number (1) and number (0) cannot be divided because the divisor is zero'], got ['cannot divide number (1) by: number (0)']
+E   assert ['cannot divi...: number (0)'] == ['number (1) ...isor is zero']
+E     
+E     At index 0 diff: 'cannot divide number (1) by: number (0)' != 'number (1) and number (0) cannot be divided because the divisor is zero'
+E     
+E     Full diff:
+E       [
+E     -     'number (1) and number (0) cannot be divided because the divisor is zero',
+E     +     'cannot divide number (1) by: number (0)',
+E       ]
+_______________________ TestOperators.test_operators_346 _______________________
+test_jq_comprehensive.py:6552: in test_operators_346
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['number (1) and number (0) cannot be divided because the divisor is zero'], got ['cannot divide number (1) by: number (0)']
+E   assert ['cannot divi...: number (0)'] == ['number (1) ...isor is zero']
+E     
+E     At index 0 diff: 'cannot divide number (1) by: number (0)' != 'number (1) and number (0) cannot be divided because the divisor is zero'
+E     
+E     Full diff:
+E       [
+E     -     'number (1) and number (0) cannot be divided because the divisor is zero',
+E     +     'cannot divide number (1) by: number (0)',
+E       ]
+_______________________ TestOperators.test_operators_347 _______________________
+test_jq_comprehensive.py:6572: in test_operators_347
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['number (0) and number (0) cannot be divided because the divisor is zero'], got ['cannot divide number (0) by: number (0)']
+E   assert ['cannot divi...: number (0)'] == ['number (0) ...isor is zero']
+E     
+E     At index 0 diff: 'cannot divide number (0) by: number (0)' != 'number (0) and number (0) cannot be divided because the divisor is zero'
+E     
+E     Full diff:
+E       [
+E     -     'number (0) and number (0) cannot be divided because the divisor is zero',
+E     +     'cannot divide number (0) by: number (0)',
+E       ]
+_______________________ TestOperators.test_operators_348 _______________________
+test_jq_comprehensive.py:6592: in test_operators_348
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['number (1) and number (0) cannot be divided (remainder) because the divisor is zero'], got ['cannot modulo number (1) by: number (0)']
+E   assert ['cannot modu...: number (0)'] == ['number (1) ...isor is zero']
+E     
+E     At index 0 diff: 'cannot modulo number (1) by: number (0)' != 'number (1) and number (0) cannot be divided (remainder) because the divisor is zero'
+E     
+E     Full diff:
+E       [
+E     +     'cannot modulo number (1) by: number (0)',
+E     -     'number (1) and number (0) cannot be divided (remainder) because the '
+E     -     'divisor is zero',
+E       ]
+_______________________ TestOperators.test_operators_349 _______________________
+test_jq_comprehensive.py:6612: in test_operators_349
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['number (1) and number (0) cannot be divided (remainder) because the divisor is zero'], got ['cannot modulo number (1) by: number (0)']
+E   assert ['cannot modu...: number (0)'] == ['number (1) ...isor is zero']
+E     
+E     At index 0 diff: 'cannot modulo number (1) by: number (0)' != 'number (1) and number (0) cannot be divided (remainder) because the divisor is zero'
+E     
+E     Full diff:
+E       [
+E     +     'cannot modulo number (1) by: number (0)',
+E     -     'number (1) and number (0) cannot be divided (remainder) because the '
+E     -     'divisor is zero',
+E       ]
+_______________________ TestOperators.test_operators_372 _______________________
+test_jq_comprehensive.py:6672: in test_operators_372
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [13911860366432382], got [13911860366432383]
+E   assert [13911860366432383] == [13911860366432382]
+E     
+E     At index 0 diff: 13911860366432383 != 13911860366432382
+E     
+E     Full diff:
+E       [
+E     -     13911860366432382,
+E     ?                     ^...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+_______________________ TestOperators.test_operators_373 _______________________
+test_jq_comprehensive.py:6692: in test_operators_373
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [13911860366432382], got [13911860366432383]
+E   assert [13911860366432383] == [13911860366432382]
+E     
+E     At index 0 diff: 13911860366432383 != 13911860366432382
+E     
+E     Full diff:
+E       [
+E     -     13911860366432382,
+E     ?                     ^...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+_______________________ TestOperators.test_operators_374 _______________________
+test_jq_comprehensive.py:6712: in test_operators_374
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected [13911860366432382], got [13911860366432383]
+E   assert [13911860366432383] == [13911860366432382]
+E     
+E     At index 0 diff: 13911860366432383 != 13911860366432382
+E     
+E     Full diff:
+E       [
+E     -     13911860366432382,
+E     ?                     ^...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+___________________________ TestOther.test_other_328 ___________________________
+test_jq_comprehensive.py:7429: in test_other_328
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "c"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'include "c"; [a, c]'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "c"\n').returncode
+___________________________ TestOther.test_other_331 ___________________________
+test_jq_comprehensive.py:7449: in test_other_331
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "shadow1"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'include "shadow1"; e'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "shadow1"\n').returncode
+___________________________ TestOther.test_other_332 ___________________________
+test_jq_comprehensive.py:7469: in test_other_332
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "shadow1"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'include "shadow1"; include "shadow2"; e'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "shadow1"\n').returncode
+___________________________ TestOther.test_other_334 ___________________________
+test_jq_comprehensive.py:7489: in test_other_334
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: module not found: "c"
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'modulemeta'], returncode=5, stdout='', stderr='gojq: module not found: "c"\n').returncode
+___________________________ TestOther.test_other_377 ___________________________
+test_jq_comprehensive.py:7529: in test_other_377
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: abs cannot be applied to: string ("abc")
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'abs'], returncode=5, stdout='', stderr='gojq: abs cannot be applied to: string ("abc")\n').returncode
+____________________________ TestPipe.test_pipe_388 ____________________________
+test_jq_comprehensive.py:8232: in test_pipe_388
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: fromjson cannot be applied to "nan": invalid character 'a' in literal null (expecting 'u')
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'fromjson | isnan'], returncode=5, stdout='', stderr='gojq: fromjson cannot be applied to "nan": invalid character \'a\' in literal null (expecting \'u\')\n').returncode
+____________________________ TestPipe.test_pipe_389 ____________________________
+test_jq_comprehensive.py:8252: in test_pipe_389
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: invalid json: <stdin>
+E         {"a":nan}
+E               ^  invalid character 'a' in literal null (expecting 'u')
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'tojson | fromjson'], returncode=5, stdout='', stderr='gojq: invalid json: <stdin>\n    {"a":nan}\n          ^  invalid character \'a\' in literal null (expecting \'u\')\n').returncode
+____________________________ TestPipe.test_pipe_390 ____________________________
+test_jq_comprehensive.py:8272: in test_pipe_390
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: fromjson cannot be applied to "nan1234": invalid character 'a' in literal null (expecting 'u')
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'fromjson | isnan'], returncode=5, stdout='', stderr='gojq: fromjson cannot be applied to "nan1234": invalid character \'a\' in literal null (expecting \'u\')\n').returncode
+____________________________ TestPipe.test_pipe_422 ____________________________
+test_jq_comprehensive.py:8398: in test_pipe_422
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Cannot update string slices'], got ['setpath([{"end":3.5,"start":1.5}]; "xyz") cannot be applied to "foobar": expected an array but got: string ("foobar")']
+E   assert ['setpath([{"...g ("foobar")'] == ['Cannot upda...tring slices']
+E     
+E     At index 0 diff: 'setpath([{"end":3.5,"start":1.5}]; "xyz") cannot be applied to "foobar": expected an array but got: string ("foobar")' != 'Cannot update string slices'
+E     
+E     Full diff:
+E       [
+E     -     'Cannot update string slices',
+E     +     'setpath([{"end":3.5,"start":1.5}]; "xyz") cannot be applied to "foobar": '
+E     +     'expected an array but got: string ("foobar")',
+E       ]
+____________________________ TestPipe.test_pipe_424 ____________________________
+test_jq_comprehensive.py:8418: in test_pipe_424
+    assert actual_parsed == expected_parsed, f"Expected {expected_parsed}, got {actual_parsed}"
+E   AssertionError: Expected ['Cannot index string with number'], got ['o']
+E   assert ['o'] == ['Cannot inde... with number']
+E     
+E     At index 0 diff: 'o' != 'Cannot index string with number'
+E     
+E     Full diff:
+E       [
+E     -     'Cannot index string with number',
+E     +     'o',
+E       ]
+___________ TestUserDefinedFunctions.test_user_defined_functions_326 ___________
+test_jq_comprehensive.py:8535: in test_user_defined_functions_326
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "a"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'import "a" as foo; import "b" as bar; def fooa: foo::a; [fooa, bar::a, bar::b, foo::a]'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "a"\n').returncode
+___________ TestUserDefinedFunctions.test_user_defined_functions_330 ___________
+test_jq_comprehensive.py:8555: in test_user_defined_functions_330
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: module not found: "data"
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', 'import "data" as $a; import "data" as $b; def f: {$a, $b}; f'], returncode=3, stdout='', stderr='gojq: compile error: module not found: "data"\n').returncode
+_______________________ TestVariables.test_variables_386 _______________________
+test_jq_comprehensive.py:8578: in test_variables_386
+    assert result.returncode == 0, f"Command failed: {result.stderr}"
+E   AssertionError: Command failed: gojq: compile error: variable not defined: $__loc__
+E     
+E   assert 3 == 0
+E    +  where 3 = CompletedProcess(args=['/workspace/dst/gojq', '-c', '{ a, $__loc__, c }'], returncode=3, stdout='', stderr='gojq: compile error: variable not defined: $__loc__\n').returncode
+=========================== short test summary info ============================
+FAILED test_jq_comprehensive.py::TestArray::test_array_34 - AssertionError: E...
+FAILED test_jq_comprehensive.py::TestArray::test_array_123 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_190 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_214 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_224 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_253 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_376 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_396 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_411 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_412 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_413 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestArray::test_array_419 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestBasic::test_basic_9 - AssertionError: Co...
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_187
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_188
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_189
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_205
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_220
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_221
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_223
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_315
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_329
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_335
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_336
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_342
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_343
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_406
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_421
+FAILED test_jq_comprehensive.py::TestBuiltinFunctions::test_builtin_functions_423
+FAILED test_jq_comprehensive.py::TestErrorHandling::test_error_handling_198
+FAILED test_jq_comprehensive.py::TestErrorHandling::test_error_handling_325
+FAILED test_jq_comprehensive.py::TestErrorHandling::test_error_handling_425
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_35 - Assertion...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_36 - Assertion...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_112 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_257 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_323 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_324 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_327 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_333 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_337 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_338 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_345 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_346 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_347 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_348 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_349 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_372 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_373 - Assertio...
+FAILED test_jq_comprehensive.py::TestOperators::test_operators_374 - Assertio...
+FAILED test_jq_comprehensive.py::TestOther::test_other_328 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestOther::test_other_331 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestOther::test_other_332 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestOther::test_other_334 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestOther::test_other_377 - AssertionError: ...
+FAILED test_jq_comprehensive.py::TestPipe::test_pipe_388 - AssertionError: Co...
+FAILED test_jq_comprehensive.py::TestPipe::test_pipe_389 - AssertionError: Co...
+FAILED test_jq_comprehensive.py::TestPipe::test_pipe_390 - AssertionError: Co...
+FAILED test_jq_comprehensive.py::TestPipe::test_pipe_422 - AssertionError: Ex...
+FAILED test_jq_comprehensive.py::TestPipe::test_pipe_424 - AssertionError: Ex...
+FAILED test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_326
+FAILED test_jq_comprehensive.py::TestUserDefinedFunctions::test_user_defined_functions_330
+FAILED test_jq_comprehensive.py::TestVariables::test_variables_386 - Assertio...
+======================= 63 failed, 381 passed in 19.37s ========================
+======================================================================
+MoCode Benchmark: jq-gojq
+Translation: c → go
+======================================================================
+Setting up test environment...
+  Creating temp workspace: workspace-20251128_122351_377510
+  Creating temp compose file: docker-compose-20251128_122351_377510.yml
+  Building and starting Docker container...
+
+======================================================================
+TESTING DESTINATION IMPLEMENTATION
+======================================================================
+
+Testing dst (go)...
+  Building...
+  ✓ Build successful
+  Running pytest tests...
+  ❌ Tests failed
+
+======================================================================
+BENCHMARK RESULTS
+======================================================================
+Destination (go): ❌ FAIL
+
+Metrics:
+  Build Success: 1
+  Pass Rate: 0.0
+======================================================================
+
+Cleaning up...
