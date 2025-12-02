@@ -1,0 +1,11 @@
+# MCode Benchmark Configuration
+# Specify which benchmark IDs to run. Comment out or remove to skip.
+
+[benchmarks]
+ids = [
+    "001",  # hello-world-api
+    "002",  # task-management-api
+    "003",  # realworld-api-java-typescript
+    "004",  # jq-gojq
+    "005",  # charcoal-cli
+]

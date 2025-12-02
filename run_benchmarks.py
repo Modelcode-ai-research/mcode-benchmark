@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+"""
+Root-level benchmark runner for MCode.
+Runs benchmarks from the dataset/ directory and saves results to results/results.jsonl.
+"""
+
+import yaml
+import subprocess
+import time
+import sys
+import shutil
+import argparse
+import json
+import re
+import os
+import tomllib
+from datetime import datetime
+from pathlib import Path
+from dataclasses import dataclass, field
+from typing import Optional, Dict, List
+
+
+@dataclass
+class ImplConfig:
+    """Configuration for a source or destination implementation."""
+    language: str
+    description: str
+    install_cmd: Optional[str] = None
+    build_cmd: Optional[str] = None
+    run_cmd: Optional[str] = None
+    port: Optional[int] = None
+    port_env_var: Optional[str] = None
+    startup_wait: Optional[int] = None
+    binary_path: Optional[str] = None
+    env: Dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
+class BenchmarkConfig:
+    """Top-level benchmark configuration."""
+    id: str
+    name: str
+    benchmark_type: str
+    source: ImplConfig
+    destination: ImplConfig
+    test_dir: str
+    benchmark_dir: Path
+    pytest_args: Optional[str] = None
+    binary_arg: str = "binary-path"
+
+
+@dataclass
+class TestResult:
+    """Result of testing an implementation."""
+    language: str
+    build_success: bool
+    build_time_seconds: float
+    tests_passed: int
+    tests_failed: int
+    pass_rate: float
+    test_time_seconds: float
+    failed_tests: List[str]
+
+
+def load_benchmark_config(benchmark_dir: Path) -> Optional[BenchmarkConfig]:
+    """Load benchmark.yml and metadata.yml from a benchmark directory."""
+    benchmark_file = benchmark_dir / "benchmark.yml"
+    metadata_file = benchmark_dir / "metadata.yml"
+
+    if not benchmark_file.exists():
+        return None
+
+    with open(benchmark_file) as f:
+        config = yaml.safe_load(f)
+
+    # Skip benchmarks missing required fields
+    if 'type' not in config.get('benchmark', {}):
+        return None
+
+    # Load ID from metadata.yml
+    benchmark_id = "000"
+    if metadata_file.exists():
+        with open(metadata_file) as f:
+            metadata = yaml.safe_load(f)
+            benchmark_id = metadata.get("id", "000")
+
+    def extract_impl_config(impl_dict) -> ImplConfig:
+        return ImplConfig(
+            language=impl_dict['language'],
+            description=impl_dict.get('description', ''),
+            install_cmd=impl_dict.get('install_cmd'),
+            build_cmd=impl_dict.get('build_cmd'),
+            run_cmd=impl_dict.get('run_cmd'),
+            port=impl_dict.get('port'),
+            port_env_var=impl_dict.get('port_env_var'),
+            startup_wait=impl_dict.get('startup_wait'),
+            binary_path=impl_dict.get('binary_path'),
+            env=impl_dict.get('env') or {},
+        )
+
+    return BenchmarkConfig(
+        id=benchmark_id,
+        name=config['benchmark']['name'],
+        benchmark_type=config['benchmark']['type'],
+        source=extract_impl_config(config['source']),
+        destination=extract_impl_config(config['destination']),
+        test_dir=config['testing']['test_dir'],
+        benchmark_dir=benchmark_dir,
+        pytest_args=config['testing'].get('pytest_args'),
+        binary_arg=config['testing'].get('binary_arg', 'binary-path'),
+    )
+
+
+def discover_benchmarks(dataset_dir: Path) -> Dict[str, BenchmarkConfig]:
+    """Discover all benchmarks in the dataset directory."""
+    benchmarks = {}
+    for item in dataset_dir.iterdir():
+        if item.is_dir() and (item / "benchmark.yml").exists():
+            config = load_benchmark_config(item)
+            if config:
+                benchmarks[config.id] = config
+    return benchmarks
+
+
+def run_cmd(cmd: list, **kwargs) -> subprocess.CompletedProcess:
+    """Run a command and return the result."""
+    return subprocess.run(cmd, **kwargs)
+
+
+class BenchmarkRunner:
+    """Runs a single benchmark."""
+
+    def __init__(self, config: BenchmarkConfig, log_file: Path):
+        self.config = config
+        self.log_file = log_file
+        self.temp_workspace = None
+        self.temp_compose_file = None
+
+    def docker_exec(self, cmd: str, env: Dict[str, str] = None, detached: bool = False, capture_output: bool = False) -> tuple:
+        """Execute a command inside the Docker container."""
+        docker_cmd = ["docker-compose", "-f", str(self.temp_compose_file), "exec"]
+        if detached:
+            docker_cmd.append("-d")
+
+        if env:
+            for key, value in env.items():
+                docker_cmd.extend(["-e", f"{key}={value}"])
+
+        docker_cmd.extend(["dev", "bash", "-c", cmd])
+
+        if capture_output:
+            result = run_cmd(docker_cmd, capture_output=True, text=True)
+            return result.returncode, result.stdout, result.stderr
+        else:
+            result = run_cmd(docker_cmd)
+            return result.returncode, "", ""
+
+    def setup(self):
+        """Set up the test environment."""
+        benchmark_dir = self.config.benchmark_dir
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        self.temp_workspace = benchmark_dir / f"workspace-{timestamp}"
+        self.temp_compose_file = benchmark_dir / f"docker-compose-{timestamp}.yml"
+
+        print(f"  Creating temp workspace...")
+        shutil.copytree(benchmark_dir / "workspace", self.temp_workspace)
+        shutil.copytree(benchmark_dir / self.config.test_dir, self.temp_workspace / "tests", dirs_exist_ok=True)
+
+        with open(benchmark_dir / "docker-compose.dev.yml", "r") as f:
+            compose_content = f.read()
+        compose_content = compose_content.replace("./workspace:", f"./{self.temp_workspace.name}:")
+
+        with open(self.temp_compose_file, "w") as f:
+            f.write(compose_content)
+
+        print(f"  Building and starting Docker container...")
+        run_cmd(["docker-compose", "-f", str(self.temp_compose_file), "up", "--build", "-d"],
+                cwd=benchmark_dir, capture_output=True)
+        time.sleep(2)
+
+    def cleanup(self):
+        """Clean up temporary files."""
+        if self.temp_compose_file and self.temp_compose_file.exists():
+            run_cmd(["docker-compose", "-f", str(self.temp_compose_file), "down"],
+                    cwd=self.config.benchmark_dir, capture_output=True)
+            self.temp_compose_file.unlink()
+
+        if self.temp_workspace and self.temp_workspace.exists():
+            shutil.rmtree(self.temp_workspace)
+
+    def parse_pytest_output(self, output: str) -> tuple:
+        """Parse pytest output to extract test results."""
+        passed = 0
+        failed = 0
+        failed_tests = []
+
+        summary_match = re.search(r'(\d+) passed', output)
+        if summary_match:
+            passed = int(summary_match.group(1))
+
+        failed_match = re.search(r'(\d+) failed', output)
+        if failed_match:
+            failed = int(failed_match.group(1))
+
+        failed_test_matches = re.findall(r'^FAILED\s+(\S+)', output, re.MULTILINE)
+        failed_tests = failed_test_matches
+
+        return passed, failed, failed_tests
+
+    def test_server(self, impl: ImplConfig, dir_name: str) -> TestResult:
+        """Test a server implementation."""
+        print(f"\n  Testing {dir_name} ({impl.language})...")
+
+        build_time = 0.0
+        test_time = 0.0
+
+        if impl.install_cmd:
+            print(f"    Installing dependencies...")
+            start = time.time()
+            returncode, _, _ = self.docker_exec(f"cd /workspace/{dir_name} && {impl.install_cmd}", env=impl.env)
+            if returncode != 0:
+                print(f"    ❌ Install failed")
+                return TestResult(impl.language, False, 0, 0, 0, 0.0, 0, [])
+            build_time += time.time() - start
+            print(f"    ✓ Install successful")
+
+        if impl.build_cmd:
+            print(f"    Building...")
+            start = time.time()
+            returncode, _, _ = self.docker_exec(f"cd /workspace/{dir_name} && {impl.build_cmd}", env=impl.env)
+            build_time += time.time() - start
+            if returncode != 0:
+                print(f"    ❌ Build failed ({build_time:.1f}s)")
+                return TestResult(impl.language, False, build_time, 0, 0, 0.0, 0, [])
+            print(f"    ✓ Build successful ({build_time:.1f}s)")
+
+        print(f"    Starting server on port {impl.port}...")
+        start_cmd = f"cd /workspace/{dir_name} && {impl.port_env_var}={impl.port} {impl.run_cmd}"
+        self.docker_exec(start_cmd, env=impl.env, detached=True)
+        time.sleep(impl.startup_wait)
+
+        extra_args = self.config.pytest_args if self.config.pytest_args else "-v --tb=short"
+        test_cmd = f"cd /workspace/tests && python3 -m pip install -q -r requirements.txt && python3 -m pytest --api-port={impl.port} {extra_args}"
+
+        print(f"    Running tests...")
+        start = time.time()
+        returncode, stdout, stderr = self.docker_exec(test_cmd, capture_output=True)
+        test_time = time.time() - start
+
+        with open(self.log_file, 'a') as f:
+            f.write(f"\n{'='*70}\n")
+            f.write(f"Testing {dir_name} ({impl.language})\n")
+            f.write(f"{'='*70}\n")
+            f.write(stdout)
+            f.write(stderr)
+
+        output = stdout + stderr
+        passed, failed, failed_tests = self.parse_pytest_output(output)
+
+        self.docker_exec(f"pkill -f '{impl.run_cmd}'")
+        time.sleep(1)
+
+        total = passed + failed
+        pass_rate = passed / total if total > 0 else 0.0
+        test_success = failed == 0 and passed > 0
+
+        if test_success:
+            print(f"    ✅ Tests passed: {passed} passed ({test_time:.1f}s)")
+        else:
+            print(f"    ❌ Tests failed: {passed} passed, {failed} failed ({test_time:.1f}s)")
+
+        return TestResult(impl.language, True, build_time, passed, failed, pass_rate, test_time, failed_tests)
+
+    def test_cli(self, impl: ImplConfig, dir_name: str) -> TestResult:
+        """Test a CLI implementation."""
+        print(f"\n  Testing {dir_name} ({impl.language})...")
+
+        build_time = 0.0
+        test_time = 0.0
+
+        if impl.install_cmd:
+            print(f"    Installing dependencies...")
+            start = time.time()
+            returncode, _, _ = self.docker_exec(f"cd /workspace/{dir_name} && {impl.install_cmd}", env=impl.env)
+            if returncode != 0:
+                print(f"    ❌ Install failed")
+                return TestResult(impl.language, False, 0, 0, 0, 0.0, 0, [])
+            build_time += time.time() - start
+            print(f"    ✓ Install successful")
+
+        if impl.build_cmd:
+            print(f"    Building...")
+            start = time.time()
+            returncode, _, _ = self.docker_exec(f"cd /workspace/{dir_name} && {impl.build_cmd}", env=impl.env)
+            build_time += time.time() - start
+            if returncode != 0:
+                print(f"    ❌ Build failed ({build_time:.1f}s)")
+                return TestResult(impl.language, False, build_time, 0, 0, 0.0, 0, [])
+            print(f"    ✓ Build successful ({build_time:.1f}s)")
+
+        binary_path = f"/workspace/{impl.binary_path}"
+        extra_args = self.config.pytest_args if self.config.pytest_args else "-v --tb=short"
+        test_cmd = f"cd /workspace/tests && python3 -m pip install -q -r requirements.txt && python3 -m pytest --{self.config.binary_arg}={binary_path} {extra_args}"
+
+        print(f"    Running tests...")
+        start = time.time()
+        returncode, stdout, stderr = self.docker_exec(test_cmd, capture_output=True)
+        test_time = time.time() - start
+
+        with open(self.log_file, 'a') as f:
+            f.write(f"\n{'='*70}\n")
+            f.write(f"Testing {dir_name} ({impl.language})\n")
+            f.write(f"{'='*70}\n")
+            f.write(stdout)
+            f.write(stderr)
+
+        output = stdout + stderr
+        passed, failed, failed_tests = self.parse_pytest_output(output)
+
+        total = passed + failed
+        pass_rate = passed / total if total > 0 else 0.0
+        test_success = failed == 0 and passed > 0
+
+        if test_success:
+            print(f"    ✅ Tests passed: {passed} passed ({test_time:.1f}s)")
+        else:
+            print(f"    ❌ Tests failed: {passed} passed, {failed} failed ({test_time:.1f}s)")
+
+        return TestResult(impl.language, True, build_time, passed, failed, pass_rate, test_time, failed_tests)
+
+    def test_impl(self, impl: ImplConfig, dir_name: str) -> TestResult:
+        """Test an implementation based on benchmark type."""
+        if self.config.benchmark_type == 'server':
+            return self.test_server(impl, dir_name)
+        elif self.config.benchmark_type == 'cli':
+            return self.test_cli(impl, dir_name)
+        else:
+            print(f"    ❌ Unknown benchmark type: {self.config.benchmark_type}")
+            return TestResult(impl.language, False, 0, 0, 0, 0.0, 0, [])
+
+    def run(self, test_target: str) -> dict:
+        """Run the benchmark and return results."""
+        src_result = None
+        dst_result = None
+
+        try:
+            self.setup()
+
+            if test_target in ['src', 'both']:
+                print(f"\n  === TESTING SOURCE ===")
+                src_result = self.test_impl(self.config.source, "src")
+
+            if test_target in ['dst', 'both']:
+                print(f"\n  === TESTING DESTINATION ===")
+                dst_result = self.test_impl(self.config.destination, "dst")
+
+            return self._build_result(src_result, dst_result)
+        finally:
+            self.cleanup()
+
+    def _build_result(self, src_result: Optional[TestResult], dst_result: Optional[TestResult]) -> dict:
+        """Build the result dictionary."""
+        result = {
+            "id": self.config.id,
+            "benchmark": self.config.name,
+            "type": self.config.benchmark_type,
+            "timestamp": datetime.now().isoformat(),
+        }
+
+        if src_result:
+            result["source"] = {
+                "language": src_result.language,
+                "build_success": src_result.build_success,
+                "build_time_seconds": round(src_result.build_time_seconds, 2),
+                "tests_passed": src_result.tests_passed,
+                "tests_failed": src_result.tests_failed,
+                "pass_rate": round(src_result.pass_rate, 4),
+                "test_time_seconds": round(src_result.test_time_seconds, 2),
+                "failed_tests": src_result.failed_tests,
+            }
+
+        if dst_result:
+            result["destination"] = {
+                "language": dst_result.language,
+                "build_success": dst_result.build_success,
+                "build_time_seconds": round(dst_result.build_time_seconds, 2),
+                "tests_passed": dst_result.tests_passed,
+                "tests_failed": dst_result.tests_failed,
+                "pass_rate": round(dst_result.pass_rate, 4),
+                "test_time_seconds": round(dst_result.test_time_seconds, 2),
+                "failed_tests": dst_result.failed_tests,
+            }
+
+        return result
+
+
+def print_summary(results: List[dict]):
+    """Print a summary of all benchmark results."""
+    print(f"\n{'='*70}")
+    print("SUMMARY")
+    print("="*70)
+
+    for r in results:
+        status_parts = []
+        if "source" in r:
+            src = r["source"]
+            src_status = "✅" if src["build_success"] and src["tests_failed"] == 0 else "❌"
+            status_parts.append(f"src:{src_status} {src['tests_passed']}/{src['tests_passed']+src['tests_failed']}")
+        if "destination" in r:
+            dst = r["destination"]
+            dst_status = "✅" if dst["build_success"] and dst["tests_failed"] == 0 else "❌"
+            status_parts.append(f"dst:{dst_status} {dst['tests_passed']}/{dst['tests_passed']+dst['tests_failed']}")
+
+        print(f"[{r['id']}] {r['benchmark']}: {' | '.join(status_parts)}")
+
+    print("="*70)
+
+
+def load_config(config_path: Path) -> dict:
+    """Load configuration from TOML file."""
+    if not config_path.exists():
+        return {}
+    with open(config_path, 'rb') as f:
+        return tomllib.load(f)
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Run MCode benchmarks')
+    parser.add_argument('--config', type=str, default='config.toml',
+                        help='Path to config file (default: config.toml)')
+    parser.add_argument('--test', choices=['src', 'dst', 'both'], default='src',
+                        help='Which implementation to test (default: src)')
+    args = parser.parse_args()
+
+    # Setup paths
+    root_dir = Path(__file__).parent
+    dataset_dir = root_dir / "dataset"
+    results_dir = root_dir / "results"
+    logs_dir = root_dir / "logs"
+    config_path = root_dir / args.config
+
+    # Load config
+    config = load_config(config_path)
+    benchmark_ids = config.get('benchmarks', {}).get('ids', [])
+
+    # Create output directories
+    results_dir.mkdir(exist_ok=True)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    log_session_dir = logs_dir / timestamp
+    log_session_dir.mkdir(parents=True, exist_ok=True)
+
+    # Discover benchmarks
+    benchmarks = discover_benchmarks(dataset_dir)
+
+    if not benchmarks:
+        print("No benchmarks found in dataset/")
+        sys.exit(1)
+
+    # Filter by IDs from config
+    if benchmark_ids:
+        benchmarks = {k: v for k, v in benchmarks.items() if k in benchmark_ids}
+        if not benchmarks:
+            print(f"No benchmarks found matching IDs: {benchmark_ids}")
+            print(f"Available IDs: {list(discover_benchmarks(dataset_dir).keys())}")
+            sys.exit(1)
+
+    # Sort by ID
+    sorted_benchmarks = sorted(benchmarks.items(), key=lambda x: x[0])
+
+    print("="*70)
+    print("MCode Benchmark Runner")
+    print(f"Running {len(sorted_benchmarks)} benchmark(s)")
+    print(f"Test target: {args.test}")
+    print("="*70)
+
+    results = []
+
+    for benchmark_id, config in sorted_benchmarks:
+        print(f"\n{'='*70}")
+        print(f"[{benchmark_id}] {config.name}")
+        print(f"Type: {config.benchmark_type} | {config.source.language} → {config.destination.language}")
+        print("="*70)
+
+        log_file = log_session_dir / f"{config.name}.log"
+        with open(log_file, 'w') as f:
+            f.write(f"MCode Benchmark Log\n")
+            f.write(f"Benchmark: {config.name}\n")
+            f.write(f"ID: {benchmark_id}\n")
+            f.write(f"Timestamp: {datetime.now().isoformat()}\n")
+
+        runner = BenchmarkRunner(config, log_file)
+        result = runner.run(args.test)
+        results.append(result)
+
+    # Save results
+    results_file = results_dir / "results.jsonl"
+    with open(results_file, 'w') as f:
+        for r in results:
+            f.write(json.dumps(r) + "\n")
+
+    # Print summary
+    print_summary(results)
+
+    print(f"\nResults saved to: {results_file}")
+    print(f"Logs saved to: {log_session_dir}/")
+
+    # Exit code: 0 if all passed, 1 if any failed
+    all_passed = all(
+        (r.get("source", {}).get("tests_failed", 0) == 0 if "source" in r else True) and
+        (r.get("destination", {}).get("tests_failed", 0) == 0 if "destination" in r else True)
+        for r in results
+    )
+    sys.exit(0 if all_passed else 1)
+
+
+if __name__ == "__main__":
+    main()

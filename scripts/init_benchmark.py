@@ -6,6 +6,7 @@ import os
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--name', required=True)
+parser.add_argument('--type', required=True, choices=['server', 'cli'], help='Benchmark type: server or cli')
 parser.add_argument('--source', required=True)
 parser.add_argument('--target', required=True)
 parser.add_argument('--description', required=True)
@@ -29,6 +30,7 @@ shutil.copytree(template, dest)
 
 replacements = {
     '{{BENCHMARK_NAME}}': args.name,
+    '{{BENCHMARK_TYPE}}': args.type,
     '{{DESCRIPTION}}': args.description,
     '{{SOURCE_LANG}}': args.source,
     '{{TARGET_LANG}}': args.target,

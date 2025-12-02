@@ -1,0 +1,23 @@
+id: "003"
+name: realworld-api-java-typescript
+type: server
+source_language: java
+target_language: typescript
+description: RealWorld API - Medium.com clone with authentication, articles, comments, tags, and user profiles
+
+complexity:
+  loc: 8108
+  test_count: 20
+
+architecture:
+  frameworks:
+    source: ["Spring Boot", "MyBatis"]
+    target: ["NestJS", "TypeORM"]
+  has_database: true
+  has_authentication: true
+
+provenance:
+  source_repo: https://github.com/gothinkster/spring-boot-realworld-example-app
+  license: MIT
+
+notes: Full-featured API with JWT auth, relational data, and complex business logic

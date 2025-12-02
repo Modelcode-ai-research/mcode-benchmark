@@ -1,0 +1,23 @@
+id: "{{BENCHMARK_ID}}"  # Unique ID for this benchmark (e.g., 001, 002)
+name: {{BENCHMARK_NAME}}
+type: {{BENCHMARK_TYPE}}
+source_language: {{SOURCE_LANG}}
+target_language: {{TARGET_LANG}}
+description: {{DESCRIPTION}}
+
+complexity:
+  loc: 0  # Auto-calculate with: python3 scripts/generate_metadata.py -b {{BENCHMARK_NAME}}
+  test_count: 0  # Auto-calculate with: python3 scripts/generate_metadata.py -b {{BENCHMARK_NAME}}
+
+architecture:
+  frameworks:
+    source: []  # e.g., ["Flask"], ["Gin"], ["Spring Boot"]
+    target: []  # e.g., ["Spring Boot"], ["Flask"], ["NestJS"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: ""  # URL to original source repository
+  license: ""  # e.g., MIT, Apache-2.0
+
+notes: ""  # Brief description of what makes this benchmark notable

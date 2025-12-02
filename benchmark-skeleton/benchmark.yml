@@ -1,7 +1,7 @@
 benchmark:
   name: "{{BENCHMARK_NAME}}"
   description: "{{DESCRIPTION}}"
-  type: server  # server | cli - determines which runtime fields are required
+  type: {{BENCHMARK_TYPE}}  # server | cli - determines which runtime fields are required
   source_language: {{SOURCE_LANG}}
   target_language: {{TARGET_LANG}}
 

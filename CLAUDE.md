@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-MoCode Benchmark is an evaluation framework for software translation across programming languages and frameworks. It evaluates AI agents' ability to translate projects from one language/framework to another while maintaining functional equivalence.
+MCode Benchmark is an evaluation framework for software translation across programming languages and frameworks. It evaluates AI agents' ability to translate projects from one language/framework to another while maintaining functional equivalence.
 
 ## Supported Project Types
 
@@ -31,6 +31,7 @@ Each benchmark follows a standardized structure:
   - **prompt.md**: Generated translation task instructions
 - **tests/**: Integration tests using pytest (hidden from agent during development)
 - **benchmark.yml**: Single source of truth for configuration
+- **metadata.yml**: Benchmark metadata (LOC, test count, frameworks, provenance)
 - **Dockerfile.dev**: Multi-runtime development container
 - **docker-compose.dev.yml**: Container orchestration
 - **test.py**: Test runner script
@@ -58,6 +59,7 @@ The `benchmark-skeleton/` directory contains:
 ```bash
 python3 scripts/init_benchmark.py \
   --name "your-benchmark-name" \
+  --type server \
   --source python \
   --target go \
   --description "Brief description" \
@@ -66,6 +68,11 @@ python3 scripts/init_benchmark.py \
   --source-build "pip install -r requirements.txt" \
   --target-build "go build -o app"
 ```
+
+**Arguments:**
+- `--type`: Required. Either `server` (REST APIs) or `cli` (command-line tools)
+- `--source-port-env`: Environment variable for source port (default: SERVER_PORT)
+- `--target-port-env`: Environment variable for target port (default: SERVER_PORT)
 
 This creates `dataset/your-benchmark-name/` with all necessary files and placeholders configured.
 
@@ -125,6 +132,7 @@ This:
 ```yaml
 benchmark:
   name: "flask-gin-api"
+  type: server
   description: "REST API translation"
   source_language: python
   target_language: go
@@ -132,7 +140,7 @@ benchmark:
 source:
   language: python
   description: "Flask-based REST API"
-  build_cmd: "pip install -r requirements.txt"
+  install_cmd: "pip install -r requirements.txt"
   run_cmd: "python app.py"
   port: 3000
   port_env_var: "SERVER_PORT"
@@ -157,6 +165,7 @@ testing:
 ```yaml
 benchmark:
   name: "jq-gojq"
+  type: cli
   description: "JSON processor CLI translation"
   source_language: c
   target_language: go
@@ -165,19 +174,54 @@ source:
   language: c
   description: "jq - C implementation"
   build_cmd: "autoreconf -i && ./configure --with-oniguruma=builtin && make"
-  binary_dir: "."
-  binary_name: "jq"
+  binary_path: "src/jq"
 
 destination:
   language: go
   description: "gojq - Go implementation"
+  install_cmd: "go mod download"
   build_cmd: "go build -o gojq ./cmd/gojq"
-  binary_dir: "."
-  binary_name: "gojq"
+  binary_path: "dst/gojq"
 
 testing:
   tool: pytest
   test_dir: "tests"
+```
+
+## metadata.yml
+
+Each benchmark has a `metadata.yml` file with additional information:
+
+```yaml
+name: benchmark-name
+type: server
+source_language: python
+target_language: go
+description: Brief description
+
+complexity:
+  loc: 1234        # Lines of code (auto-calculated)
+  test_count: 20   # Number of test cases (auto-calculated)
+
+architecture:
+  frameworks:
+    source: ["Flask"]
+    target: ["Gin"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/..."
+  license: "MIT"
+
+notes: "Brief description of what makes this benchmark notable"
+```
+
+### Auto-calculate Metrics
+
+```bash
+python3 scripts/generate_metadata.py --benchmark <name>  # Single benchmark
+python3 scripts/generate_metadata.py --all               # All benchmarks
 ```
 
 ## Requirements

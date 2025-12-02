@@ -1,0 +1,23 @@
+id: "001"
+name: hello-world-api
+type: server
+source_language: python
+target_language: java
+description: A simple REST API that returns personalized Hello messages
+
+complexity:
+  loc: 14
+  test_count: 6
+
+architecture:
+  frameworks:
+    source: ["Flask"]
+    target: ["Spring Boot"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: https://github.com/alankrantas/hello-world-rest-apis
+  license: MIT
+
+notes: Simple starter benchmark for basic REST API translation

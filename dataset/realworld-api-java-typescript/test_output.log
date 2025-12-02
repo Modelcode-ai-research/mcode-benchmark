@@ -1,0 +1,37 @@
+MoCode Benchmark Test Log
+Benchmark: realworld-api-java-typescript
+Timestamp: 2025-12-02T20:05:01.259048
+
+======================================================================
+Testing src (java)
+======================================================================
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.0.1, pluggy-1.6.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace/tests
+collecting ... collected 20 items
+
+test_api.py::TestRealWorldAPI::test_01_get_tags PASSED                   [  5%]
+test_api.py::TestRealWorldAPI::test_02_user_registration PASSED          [ 10%]
+test_api.py::TestRealWorldAPI::test_03_user_login PASSED                 [ 15%]
+test_api.py::TestRealWorldAPI::test_04_get_current_user PASSED           [ 20%]
+test_api.py::TestRealWorldAPI::test_05_update_current_user PASSED        [ 25%]
+test_api.py::TestRealWorldAPI::test_06_create_article PASSED             [ 30%]
+test_api.py::TestRealWorldAPI::test_07_get_single_article PASSED         [ 35%]
+test_api.py::TestRealWorldAPI::test_08_list_articles PASSED              [ 40%]
+test_api.py::TestRealWorldAPI::test_09_list_articles_with_tag_filter PASSED [ 45%]
+test_api.py::TestRealWorldAPI::test_10_favorite_article PASSED           [ 50%]
+test_api.py::TestRealWorldAPI::test_11_unfavorite_article PASSED         [ 55%]
+test_api.py::TestRealWorldAPI::test_12_add_comment PASSED                [ 60%]
+test_api.py::TestRealWorldAPI::test_13_get_article_comments PASSED       [ 65%]
+test_api.py::TestRealWorldAPI::test_14_delete_comment PASSED             [ 70%]
+test_api.py::TestRealWorldAPI::test_15_get_user_profile PASSED           [ 75%]
+test_api.py::TestRealWorldAPI::test_16_update_article PASSED             [ 80%]
+test_api.py::TestRealWorldAPI::test_17_delete_article PASSED             [ 85%]
+test_api.py::TestRealWorldAPI::test_18_verify_article_deleted PASSED     [ 90%]
+test_api.py::TestRealWorldAPI::test_19_invalid_login_wrong_password PASSED [ 95%]
+test_api.py::TestRealWorldAPI::test_20_create_article_without_auth PASSED [100%]
+
+============================== 20 passed in 0.58s ==============================
+time="2025-12-02T20:07:49+11:00" level=warning msg="/Users/xli/Desktop/repos/mcode-benchmark/dataset/realworld-api-java-typescript/docker-compose-20251202_200501_259104.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv

@@ -1,0 +1,23 @@
+id: "004"
+name: jq-gojq
+type: cli
+source_language: c
+target_language: go
+description: jq JSON processor translation from C to Go
+
+complexity:
+  loc: 224800
+  test_count: 430
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: https://github.com/jqlang/jq
+  license: MIT
+
+notes: Complex CLI tool with extensive JSON query language and parser implementation
