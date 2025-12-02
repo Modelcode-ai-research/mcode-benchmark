@@ -1,0 +1,44 @@
+# Development environment with both source and target language runtimes
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install basic tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    vim \
+    nano \
+    ca-certificates \
+    gnupg \
+    lsb-release \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js (for TypeScript source)
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+# Install Yarn (used by TypeScript source)
+RUN npm install -g yarn corepack && corepack enable
+
+# Install Python (for Python target)
+RUN apt-get update && apt-get install -y \
+    python3.10 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create python3 symlink for convenience
+RUN ln -sf /usr/bin/python3.10 /usr/bin/python
+
+# Configure git for testing
+RUN git config --global user.name "Test User" && \
+    git config --global user.email "test@example.com"
+
+# Install Claude Code
+RUN npm install -g @anthropic-ai/claude-code
+
+WORKDIR /workspace
+
+CMD ["/bin/bash"]

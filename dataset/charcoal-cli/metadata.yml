@@ -1,0 +1,23 @@
+id: "005"
+name: charcoal-cli
+type: cli
+source_language: typescript
+target_language: python
+description: CLI tool for managing stacked pull requests (Graphite CLI fork)
+
+complexity:
+  loc: 15805
+  test_count: 103
+
+architecture:
+  frameworks:
+    source: ["yargs"]
+    target: ["Click"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: https://github.com/danerwilliams/charcoal
+  license: MIT
+
+notes: Git workflow CLI with complex command structure and Git integration
