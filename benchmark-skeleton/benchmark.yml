@@ -1,29 +1,56 @@
 benchmark:
   name: "{{BENCHMARK_NAME}}"
   description: "{{DESCRIPTION}}"
+  type: server  # server | cli - determines which runtime fields are required
   source_language: {{SOURCE_LANG}}
   target_language: {{TARGET_LANG}}
 
 source:
   language: {{SOURCE_LANG}}
   description: "{{SOURCE_DESC}}"
-  build_cmd: "{{SOURCE_BUILD}}"
-  run_cmd: "{{SOURCE_RUN}}"
-  port: 3000
-  port_env_var: "{{SOURCE_PORT_ENV}}"
-  startup_wait: 3
+
+  # Build phase (both optional, run in order if present)
+  install_cmd: null  # Install dependencies (e.g., pip install, npm install, go mod download)
+  build_cmd: "{{SOURCE_BUILD}}"  # Compile/build step (e.g., mvn package, go build, npm run build)
+
+  # Server type only (required when type: server)
+  run_cmd: "{{SOURCE_RUN}}"  # Command to start the server
+  port: 3000  # Port the server listens on
+  port_env_var: "{{SOURCE_PORT_ENV}}"  # Env var the app reads for port
+  startup_wait: 3  # Seconds to wait for server startup
+
+  # CLI type only (required when type: cli)
+  # binary_path: "path/to/binary"  # Path to CLI binary relative to src/dst dir
+
+  # Optional environment variables for build/run
+  # env:
+  #   KEY: "value"
 
 destination:
   language: {{TARGET_LANG}}
   description: "{{TARGET_DESC}}"
-  build_cmd: "{{TARGET_BUILD}}"
-  run_cmd: "{{TARGET_RUN}}"
-  port: 3000
-  port_env_var: "{{TARGET_PORT_ENV}}"
-  startup_wait: 8
+
+  # Build phase (both optional, run in order if present)
+  install_cmd: null  # Install dependencies
+  build_cmd: "{{TARGET_BUILD}}"  # Compile/build step
+
+  # Server type only (required when type: server)
+  run_cmd: "{{TARGET_RUN}}"  # Command to start the server
+  port: 3000  # Port the server listens on
+  port_env_var: "{{TARGET_PORT_ENV}}"  # Env var the app reads for port
+  startup_wait: 8  # Seconds to wait for server startup
+
+  # CLI type only (required when type: cli)
+  # binary_path: "path/to/binary"  # Path to CLI binary relative to src/dst dir
+
+  # Optional environment variables for build/run
+  # env:
+  #   KEY: "value"
 
 testing:
   tool: pytest
   test_files:
     - "test_api.py"
   test_dir: "tests"
+  # pytest_args: "-v --tb=short"  # Optional pytest arguments
+  # binary_arg: "binary-path"  # CLI only: pytest argument name for binary path (default: binary-path)

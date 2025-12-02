@@ -1,22 +1,31 @@
 benchmark:
   name: "jq-gojq"
-  description: "jq JSON processor translation to Go"
+  description: "jq JSON processor translation from C to Go"
+  type: cli  # server | cli
   source_language: c
   target_language: go
 
 source:
   language: c
-  description: "jq C implementation"
-  build_cmd: "autoreconf -i && ./configure --with-oniguruma=builtin && make"
-  binary_dir: "."
-  binary_name: "jq"
+  description: "jq - lightweight command-line JSON processor"
+
+  # Build phase
+  install_cmd: null  # Dependencies installed via Dockerfile
+  build_cmd: "autoreconf -i && ./configure --with-oniguruma=builtin && make"  # Compile from source
+
+  # CLI runtime
+  binary_path: "src/jq"  # Path to CLI binary relative to workspace
 
 destination:
   language: go
-  description: "gojq Go implementation"
-  build_cmd: "go mod download && go build -o gojq ./cmd/gojq"
-  binary_dir: "."
-  binary_name: "gojq"
+  description: "gojq - pure Go implementation of jq"
+
+  # Build phase
+  install_cmd: "go mod download"  # Install dependencies
+  build_cmd: "go build -o gojq ./cmd/gojq"  # Compile Go binary
+
+  # CLI runtime
+  binary_path: "dst/gojq"  # Path to CLI binary relative to workspace
 
 testing:
   tool: pytest

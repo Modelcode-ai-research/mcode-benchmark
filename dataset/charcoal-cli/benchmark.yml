@@ -1,32 +1,40 @@
 benchmark:
   name: "charcoal-cli"
   description: "CLI tool for managing stacked pull requests (Graphite CLI fork)"
+  type: cli  # server | cli
   source_language: typescript
   target_language: python
 
 source:
   language: typescript
   description: "TypeScript/Node.js implementation with yargs CLI framework"
-  install_cmd: "cd src && yarn install"
-  build_cmd: "cd src && yarn workspace @danerwilliams/gti-cli-shared-types build && yarn workspace @danerwilliams/charcoal build"
-  run_cmd: ""  # CLI tool, no server to run
-  port: 0  # CLI tool, no port needed
-  port_env_var: "UNUSED"
-  startup_wait: 0
+
+  # Build phase
+  install_cmd: "yarn install"  # Install dependencies
+  build_cmd: "yarn workspace @danerwilliams/gti-cli-shared-types build && yarn workspace @danerwilliams/charcoal build"  # Compile TypeScript
+
+  # CLI runtime
+  binary_path: "src/apps/cli/dist/src/index.js"  # Path to CLI binary relative to workspace
+
+  # Environment variables for build/run
+  env:
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"  # Prevent corepack from prompting for yarn download
 
 destination:
   language: python
   description: "Python implementation with argparse or Click CLI framework"
-  install_cmd: "cd dst && pip install -r requirements.txt"
-  build_cmd: ""  # Python doesn't need separate build step
-  run_cmd: ""  # CLI tool, no server to run
-  port: 0  # CLI tool, no port needed
-  port_env_var: "UNUSED"
-  startup_wait: 0
+
+  # Build phase
+  install_cmd: "pip install -r requirements.txt"  # Install dependencies
+  build_cmd: null  # Python doesn't need compilation
+
+  # CLI runtime
+  binary_path: "dst"  # Path to CLI binary/script relative to workspace
 
 testing:
   tool: pytest
   test_files:
     - "commands/**/*.py"
   test_dir: "tests"
-  pytest_args: "-v --tb=short"
+  pytest_args: "-v --tb=short"  # Optional pytest arguments
+  binary_arg: "cli-path"  # CLI only: pytest argument name for binary path

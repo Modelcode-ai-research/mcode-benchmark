@@ -1,29 +1,40 @@
 benchmark:
   name: "realworld-api-java-typescript"
   description: "RealWorld API - Medium.com clone with authentication, articles, comments, tags, and user profiles"
+  type: server  # server | cli
   source_language: java
   target_language: typescript
 
 source:
   language: java
   description: "Spring Boot with Gradle, MyBatis, SQLite, JWT auth, GraphQL support"
-  build_cmd: "./gradlew build -x test -x spotlessJavaCheck"
-  run_cmd: "java -jar build/libs/src-0.0.1-SNAPSHOT.jar"
-  port: 3000
-  port_env_var: "PORT"
-  startup_wait: 15
+
+  # Build phase
+  install_cmd: null  # Gradle handles dependencies during build
+  build_cmd: "./gradlew build -x test -x spotlessJavaCheck"  # Compile and package
+
+  # Server runtime
+  run_cmd: "java -jar build/libs/src-0.0.1-SNAPSHOT.jar"  # Command to start the server
+  port: 3000  # Port the server listens on
+  port_env_var: "PORT"  # Env var the app reads for port
+  startup_wait: 15  # Seconds to wait for server startup
 
 destination:
   language: typescript
   description: "NestJS with TypeORM, SQLite, JWT auth"
-  build_cmd: "npm install"
-  run_cmd: "npm start"
-  port: 3000
-  port_env_var: "PORT"
-  startup_wait: 8
+
+  # Build phase
+  install_cmd: "npm install"  # Install dependencies
+  build_cmd: null  # npm start handles build if needed
+
+  # Server runtime
+  run_cmd: "npm start"  # Command to start the server
+  port: 3000  # Port the server listens on
+  port_env_var: "PORT"  # Env var the app reads for port
+  startup_wait: 8  # Seconds to wait for server startup
 
 testing:
-  tool: hurl
+  tool: pytest
   test_files:
-    - "api_test.hurl"
+    - "test_api.py"
   test_dir: "tests"

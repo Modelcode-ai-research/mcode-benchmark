@@ -29,6 +29,12 @@ RUN wget https://services.gradle.org/distributions/gradle-7.6-bin.zip -P /tmp &&
 ENV GRADLE_HOME=/opt/gradle-7.6
 ENV PATH=$PATH:$GRADLE_HOME/bin
 
+# Install Python for running pytest tests
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
 # Target language (TypeScript/Node.js) will be installed below
 
 # Install Node.js and Claude Code

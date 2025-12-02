@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+"""
+Unified test runner for MoCode benchmarks.
+Supports both server (REST API) and CLI benchmark types.
+"""
 
 import yaml
 import subprocess
@@ -8,65 +12,102 @@ import shutil
 import argparse
 from datetime import datetime
 from pathlib import Path
-from dataclasses import dataclass
-from typing import Optional
+from dataclasses import dataclass, field
+from typing import Optional, Dict
 
 # Global variables to track temp workspace
 TEMP_WORKSPACE = None
 TEMP_COMPOSE_FILE = None
 
+
 @dataclass
-class APIConfig:
+class ImplConfig:
+    """Configuration for a source or destination implementation."""
     language: str
-    build_cmd: Optional[str]
-    run_cmd: str
-    port: int
-    port_env_var: str
-    startup_wait: int
+    description: str
+
+    # Build phase
+    install_cmd: Optional[str] = None
+    build_cmd: Optional[str] = None
+
+    # Server type fields
+    run_cmd: Optional[str] = None
+    port: Optional[int] = None
+    port_env_var: Optional[str] = None
+    startup_wait: Optional[int] = None
+
+    # CLI type fields
+    binary_path: Optional[str] = None
+
+    # Environment variables
+    env: Dict[str, str] = field(default_factory=dict)
+
 
 @dataclass
 class BenchmarkConfig:
+    """Top-level benchmark configuration."""
     name: str
-    source: APIConfig
-    destination: APIConfig
+    benchmark_type: str  # 'server' or 'cli'
+    source: ImplConfig
+    destination: ImplConfig
     test_dir: str
+    pytest_args: Optional[str] = None
+    binary_arg: str = "binary-path"  # CLI only: pytest argument name for binary path
+
 
 def load_config() -> BenchmarkConfig:
+    """Load and parse benchmark.yml configuration."""
     with open('benchmark.yml') as f:
         config = yaml.safe_load(f)
 
-    def extract_api_config(api_dict):
-        return APIConfig(
-            language=api_dict['language'],
-            build_cmd=api_dict.get('build_cmd'),
-            run_cmd=api_dict['run_cmd'],
-            port=api_dict['port'],
-            port_env_var=api_dict['port_env_var'],
-            startup_wait=api_dict['startup_wait']
+    def extract_impl_config(impl_dict) -> ImplConfig:
+        return ImplConfig(
+            language=impl_dict['language'],
+            description=impl_dict.get('description', ''),
+            install_cmd=impl_dict.get('install_cmd'),
+            build_cmd=impl_dict.get('build_cmd'),
+            run_cmd=impl_dict.get('run_cmd'),
+            port=impl_dict.get('port'),
+            port_env_var=impl_dict.get('port_env_var'),
+            startup_wait=impl_dict.get('startup_wait'),
+            binary_path=impl_dict.get('binary_path'),
+            env=impl_dict.get('env') or {},
         )
-
-    source = extract_api_config(config['source'])
-    destination = extract_api_config(config['destination'])
 
     return BenchmarkConfig(
         name=config['benchmark']['name'],
-        source=source,
-        destination=destination,
-        test_dir=config['testing']['test_dir']
+        benchmark_type=config['benchmark']['type'],
+        source=extract_impl_config(config['source']),
+        destination=extract_impl_config(config['destination']),
+        test_dir=config['testing']['test_dir'],
+        pytest_args=config['testing'].get('pytest_args'),
+        binary_arg=config['testing'].get('binary_arg', 'binary-path'),
     )
 
+
 def run_cmd(cmd: list, **kwargs) -> subprocess.CompletedProcess:
+    """Run a command and return the result."""
     return subprocess.run(cmd, **kwargs)
 
-def docker_exec(cmd: str, detached=False) -> int:
+
+def docker_exec(cmd: str, env: Dict[str, str] = None, detached: bool = False) -> int:
+    """Execute a command inside the Docker container."""
     docker_cmd = ["docker-compose", "-f", TEMP_COMPOSE_FILE, "exec"]
     if detached:
         docker_cmd.append("-d")
+
+    # Add environment variables
+    if env:
+        for key, value in env.items():
+            docker_cmd.extend(["-e", f"{key}={value}"])
+
     docker_cmd.extend(["dev", "bash", "-c", cmd])
     result = run_cmd(docker_cmd)
     return result.returncode
 
+
 def cleanup():
+    """Clean up temporary files and stop Docker containers."""
     print("Cleaning up...")
     if TEMP_COMPOSE_FILE and Path(TEMP_COMPOSE_FILE).exists():
         run_cmd(["docker-compose", "-f", TEMP_COMPOSE_FILE, "down"],
@@ -76,7 +117,9 @@ def cleanup():
     if TEMP_WORKSPACE and Path(TEMP_WORKSPACE).exists():
         shutil.rmtree(TEMP_WORKSPACE)
 
+
 def setup(test_dir: str):
+    """Set up the test environment with temporary workspace."""
     global TEMP_WORKSPACE, TEMP_COMPOSE_FILE
 
     print("Setting up test environment...")
@@ -87,7 +130,6 @@ def setup(test_dir: str):
     TEMP_COMPOSE_FILE = f"docker-compose-{timestamp}.yml"
 
     print(f"  Creating temp workspace: {TEMP_WORKSPACE}")
-    # Copy workspace to temp location
     shutil.copytree("workspace", TEMP_WORKSPACE)
 
     # Copy tests into temp workspace
@@ -104,47 +146,105 @@ def setup(test_dir: str):
     with open(TEMP_COMPOSE_FILE, "w") as f:
         f.write(compose_content)
 
-    # Start container (rebuild image to ensure latest Dockerfile changes)
+    # Start container
     print("  Building and starting Docker container...")
     run_cmd(["docker-compose", "-f", TEMP_COMPOSE_FILE, "up", "--build", "-d"])
     time.sleep(2)
 
-def test_api(api: APIConfig, dir_name: str) -> tuple[bool, bool]:
-    """Test an API implementation."""
-    print(f"\nTesting {dir_name} ({api.language})...")
+
+def test_server(impl: ImplConfig, dir_name: str, pytest_args: Optional[str]) -> tuple[bool, bool]:
+    """Test a server (REST API) implementation."""
+    print(f"\nTesting {dir_name} ({impl.language})...")
+
+    # Install dependencies
+    if impl.install_cmd:
+        print("  Installing dependencies...")
+        if docker_exec(f"cd /workspace/{dir_name} && {impl.install_cmd}", env=impl.env) != 0:
+            print("  ❌ Install failed")
+            return False, False
+        print("  ✓ Install successful")
 
     # Build
-    build_success = True
-    if api.build_cmd:
-        print(f"  Building...")
-        if docker_exec(f"cd /workspace/{dir_name} && {api.build_cmd}") != 0:
-            print(f"  ❌ Build failed")
+    if impl.build_cmd:
+        print("  Building...")
+        if docker_exec(f"cd /workspace/{dir_name} && {impl.build_cmd}", env=impl.env) != 0:
+            print("  ❌ Build failed")
             return False, False
-        print(f"  ✓ Build successful")
+        print("  ✓ Build successful")
 
-    # Start API
-    print(f"  Starting API on port {api.port}...")
-    docker_exec(f"cd /workspace/{dir_name} && {api.port_env_var}={api.port} {api.run_cmd}",
-                detached=True)
-    time.sleep(api.startup_wait)
+    # Start server
+    print(f"  Starting server on port {impl.port}...")
+    start_cmd = f"cd /workspace/{dir_name} && {impl.port_env_var}={impl.port} {impl.run_cmd}"
+    docker_exec(start_cmd, env=impl.env, detached=True)
+    time.sleep(impl.startup_wait)
 
     # Run pytest tests
-    test_cmd = f"cd /workspace/tests && pip install -q -r requirements.txt && pytest --api-port={api.port} -v --tb=short"
+    extra_args = pytest_args if pytest_args else "-v --tb=short"
+    test_cmd = f"cd /workspace/tests && python3 -m pip install -q -r requirements.txt && python3 -m pytest --api-port={impl.port} {extra_args}"
 
-    print(f"  Running pytest tests...")
+    print("  Running tests...")
     result = docker_exec(test_cmd)
     test_success = result == 0
 
-    # Stop API
-    docker_exec(f"pkill -f '{api.run_cmd}'")
+    # Stop server
+    docker_exec(f"pkill -f '{impl.run_cmd}'")
     time.sleep(1)
 
     if test_success:
-        print(f"  ✅ All tests passed")
+        print("  ✅ All tests passed")
     else:
-        print(f"  ❌ Tests failed")
+        print("  ❌ Tests failed")
 
-    return build_success, test_success
+    return True, test_success
+
+
+def test_cli(impl: ImplConfig, dir_name: str, pytest_args: Optional[str], binary_arg: str) -> tuple[bool, bool]:
+    """Test a CLI implementation."""
+    print(f"\nTesting {dir_name} ({impl.language})...")
+
+    # Install dependencies
+    if impl.install_cmd:
+        print("  Installing dependencies...")
+        if docker_exec(f"cd /workspace/{dir_name} && {impl.install_cmd}", env=impl.env) != 0:
+            print("  ❌ Install failed")
+            return False, False
+        print("  ✓ Install successful")
+
+    # Build
+    if impl.build_cmd:
+        print("  Building...")
+        if docker_exec(f"cd /workspace/{dir_name} && {impl.build_cmd}", env=impl.env) != 0:
+            print("  ❌ Build failed")
+            return False, False
+        print("  ✓ Build successful")
+
+    # Run pytest tests with binary path
+    binary_path = f"/workspace/{impl.binary_path}"
+    extra_args = pytest_args if pytest_args else "-v --tb=short"
+    test_cmd = f"cd /workspace/tests && python3 -m pip install -q -r requirements.txt && python3 -m pytest --{binary_arg}={binary_path} {extra_args}"
+
+    print("  Running tests...")
+    result = docker_exec(test_cmd)
+    test_success = result == 0
+
+    if test_success:
+        print("  ✅ All tests passed")
+    else:
+        print("  ❌ Tests failed")
+
+    return True, test_success
+
+
+def test_impl(config: BenchmarkConfig, impl: ImplConfig, dir_name: str) -> tuple[bool, bool]:
+    """Test an implementation based on benchmark type."""
+    if config.benchmark_type == 'server':
+        return test_server(impl, dir_name, config.pytest_args)
+    elif config.benchmark_type == 'cli':
+        return test_cli(impl, dir_name, config.pytest_args, config.binary_arg)
+    else:
+        print(f"  ❌ Unknown benchmark type: {config.benchmark_type}")
+        return False, False
+
 
 def main():
     parser = argparse.ArgumentParser(description='Run MoCode benchmark tests')
@@ -153,11 +253,13 @@ def main():
     args = parser.parse_args()
 
     config = load_config()
-    print(f"=" * 70)
+    print("=" * 70)
     print(f"MoCode Benchmark: {config.name}")
+    print(f"Type: {config.benchmark_type}")
     print(f"Translation: {config.source.language} → {config.destination.language}")
-    print(f"=" * 70)
+    print("=" * 70)
 
+    src_build = True
     src_pass = True
     dst_build = True
     dst_pass = True
@@ -168,33 +270,33 @@ def main():
         # Test source implementation
         if args.test in ['src', 'both']:
             print(f"\n{'=' * 70}")
-            print(f"TESTING SOURCE IMPLEMENTATION")
-            print(f"{'=' * 70}")
-            _, src_pass = test_api(config.source, "src")
+            print("TESTING SOURCE IMPLEMENTATION")
+            print("=" * 70)
+            src_build, src_pass = test_impl(config, config.source, "src")
 
         # Test destination implementation
         if args.test in ['dst', 'both']:
             print(f"\n{'=' * 70}")
-            print(f"TESTING DESTINATION IMPLEMENTATION")
-            print(f"{'=' * 70}")
-            dst_build, dst_pass = test_api(config.destination, "dst")
+            print("TESTING DESTINATION IMPLEMENTATION")
+            print("=" * 70)
+            dst_build, dst_pass = test_impl(config, config.destination, "dst")
 
         # Print results
         print(f"\n{'=' * 70}")
-        print(f"BENCHMARK RESULTS")
-        print(f"{'=' * 70}")
+        print("BENCHMARK RESULTS")
+        print("=" * 70)
         if args.test in ['src', 'both']:
             print(f"Source ({config.source.language}): {'✅ PASS' if src_pass else '❌ FAIL'}")
         if args.test in ['dst', 'both']:
             print(f"Destination ({config.destination.language}): {'✅ PASS' if dst_pass else '❌ FAIL'}")
 
         if args.test in ['dst', 'both']:
-            print(f"\nMetrics:")
+            print("\nMetrics:")
             print(f"  Build Success: {1 if dst_build else 0}")
             print(f"  Pass Rate: {1.0 if dst_pass else 0.0}")
-        print(f"{'=' * 70}\n")
+        print("=" * 70 + "\n")
 
-        # Exit code logic based on what was tested
+        # Exit code logic
         if args.test == 'src':
             sys.exit(0 if src_pass else 1)
         elif args.test == 'dst':
@@ -203,6 +305,7 @@ def main():
             sys.exit(0 if (src_pass and dst_pass) else 1)
     finally:
         cleanup()
+
 
 if __name__ == "__main__":
     main()

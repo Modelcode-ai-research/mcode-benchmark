@@ -11,6 +11,8 @@ services:
     working_dir: /workspace
     ports:
       - "3000:3000"
+    environment:
+      - COREPACK_ENABLE_DOWNLOAD_PROMPT=0
     stdin_open: true
     tty: true
     command: /bin/bash
