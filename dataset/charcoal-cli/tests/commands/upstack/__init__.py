@@ -1,2 +1,0 @@
-# Upstack command tests
-

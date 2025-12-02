@@ -1,2 +1,0 @@
-# continue command tests
-

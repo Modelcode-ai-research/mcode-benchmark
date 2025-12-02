@@ -1,2 +1,0 @@
-"""Branch command tests."""
-

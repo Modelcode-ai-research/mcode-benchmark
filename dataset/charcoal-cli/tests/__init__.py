@@ -1,2 +1,0 @@
-"""Charcoal CLI tests."""
-

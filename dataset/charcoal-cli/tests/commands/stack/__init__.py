@@ -1,2 +1,0 @@
-# Stack command tests
-

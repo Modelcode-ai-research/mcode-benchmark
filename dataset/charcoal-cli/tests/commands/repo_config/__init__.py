@@ -1,2 +1,0 @@
-# Repo config command tests
-
