@@ -57,6 +57,9 @@ class TestResult:
     build_time_seconds: float
     tests_passed: int
     tests_failed: int
+    tests_error: int
+    tests_skipped: int
+    tests_total: int
     pass_rate: float
     test_time_seconds: float
     failed_tests: List[str]
@@ -193,7 +196,15 @@ class BenchmarkRunner:
         """Parse pytest output to extract test results."""
         passed = 0
         failed = 0
+        errors = 0
+        skipped = 0
+        total = 0
         failed_tests = []
+
+        # Get total from "collected X items"
+        collected_match = re.search(r'collected (\d+) item', output)
+        if collected_match:
+            total = int(collected_match.group(1))
 
         summary_match = re.search(r'(\d+) passed', output)
         if summary_match:
@@ -203,10 +214,22 @@ class BenchmarkRunner:
         if failed_match:
             failed = int(failed_match.group(1))
 
+        errors_match = re.search(r'(\d+) error', output)
+        if errors_match:
+            errors = int(errors_match.group(1))
+
+        skipped_match = re.search(r'(\d+) skipped', output)
+        if skipped_match:
+            skipped = int(skipped_match.group(1))
+
+        # Fallback if collected not found
+        if total == 0:
+            total = passed + failed + errors + skipped
+
         failed_test_matches = re.findall(r'^FAILED\s+(\S+)', output, re.MULTILINE)
         failed_tests = failed_test_matches
 
-        return passed, failed, failed_tests
+        return passed, failed, errors, skipped, total, failed_tests
 
     def test_server(self, impl: ImplConfig, dir_name: str) -> TestResult:
         """Test a server implementation."""
@@ -221,7 +244,7 @@ class BenchmarkRunner:
             returncode, _, _ = self.docker_exec(f"cd /workspace/{dir_name} && {impl.install_cmd}", env=impl.env)
             if returncode != 0:
                 print(f"    ❌ Install failed")
-                return TestResult(impl.language, False, 0, 0, 0, 0.0, 0, [])
+                return TestResult(impl.language, False, 0, 0, 0, 0, 0, 0, 0.0, 0, [])
             build_time += time.time() - start
             print(f"    ✓ Install successful")
 
@@ -232,7 +255,7 @@ class BenchmarkRunner:
             build_time += time.time() - start
             if returncode != 0:
                 print(f"    ❌ Build failed ({build_time:.1f}s)")
-                return TestResult(impl.language, False, build_time, 0, 0, 0.0, 0, [])
+                return TestResult(impl.language, False, build_time, 0, 0, 0, 0, 0, 0.0, 0, [])
             print(f"    ✓ Build successful ({build_time:.1f}s)")
 
         print(f"    Starting server on port {impl.port}...")
@@ -256,21 +279,21 @@ class BenchmarkRunner:
             f.write(stderr)
 
         output = stdout + stderr
-        passed, failed, failed_tests = self.parse_pytest_output(output)
+        passed, failed, errors, skipped, total, failed_tests = self.parse_pytest_output(output)
 
         self.docker_exec(f"pkill -f '{impl.run_cmd}'")
         time.sleep(1)
 
-        total = passed + failed
-        pass_rate = passed / total if total > 0 else 0.0
-        test_success = failed == 0 and passed > 0
+        runnable = total - skipped
+        pass_rate = passed / runnable if runnable > 0 else 0.0
+        test_success = failed == 0 and errors == 0 and passed > 0
 
         if test_success:
-            print(f"    ✅ Tests passed: {passed} passed ({test_time:.1f}s)")
+            print(f"    ✅ Tests passed: {passed}/{runnable} ({test_time:.1f}s)")
         else:
-            print(f"    ❌ Tests failed: {passed} passed, {failed} failed ({test_time:.1f}s)")
+            print(f"    ❌ Tests failed: {passed}/{runnable} ({test_time:.1f}s)")
 
-        return TestResult(impl.language, True, build_time, passed, failed, pass_rate, test_time, failed_tests)
+        return TestResult(impl.language, True, build_time, passed, failed, errors, skipped, runnable, pass_rate, test_time, failed_tests)
 
     def test_cli(self, impl: ImplConfig, dir_name: str) -> TestResult:
         """Test a CLI implementation."""
@@ -285,7 +308,7 @@ class BenchmarkRunner:
             returncode, _, _ = self.docker_exec(f"cd /workspace/{dir_name} && {impl.install_cmd}", env=impl.env)
             if returncode != 0:
                 print(f"    ❌ Install failed")
-                return TestResult(impl.language, False, 0, 0, 0, 0.0, 0, [])
+                return TestResult(impl.language, False, 0, 0, 0, 0, 0, 0, 0.0, 0, [])
             build_time += time.time() - start
             print(f"    ✓ Install successful")
 
@@ -296,7 +319,7 @@ class BenchmarkRunner:
             build_time += time.time() - start
             if returncode != 0:
                 print(f"    ❌ Build failed ({build_time:.1f}s)")
-                return TestResult(impl.language, False, build_time, 0, 0, 0.0, 0, [])
+                return TestResult(impl.language, False, build_time, 0, 0, 0, 0, 0, 0.0, 0, [])
             print(f"    ✓ Build successful ({build_time:.1f}s)")
 
         binary_path = f"/workspace/{impl.binary_path}"
@@ -316,18 +339,18 @@ class BenchmarkRunner:
             f.write(stderr)
 
         output = stdout + stderr
-        passed, failed, failed_tests = self.parse_pytest_output(output)
+        passed, failed, errors, skipped, total, failed_tests = self.parse_pytest_output(output)
 
-        total = passed + failed
-        pass_rate = passed / total if total > 0 else 0.0
-        test_success = failed == 0 and passed > 0
+        runnable = total - skipped
+        pass_rate = passed / runnable if runnable > 0 else 0.0
+        test_success = failed == 0 and errors == 0 and passed > 0
 
         if test_success:
-            print(f"    ✅ Tests passed: {passed} passed ({test_time:.1f}s)")
+            print(f"    ✅ Tests passed: {passed}/{runnable} ({test_time:.1f}s)")
         else:
-            print(f"    ❌ Tests failed: {passed} passed, {failed} failed ({test_time:.1f}s)")
+            print(f"    ❌ Tests failed: {passed}/{runnable} ({test_time:.1f}s)")
 
-        return TestResult(impl.language, True, build_time, passed, failed, pass_rate, test_time, failed_tests)
+        return TestResult(impl.language, True, build_time, passed, failed, errors, skipped, runnable, pass_rate, test_time, failed_tests)
 
     def test_impl(self, impl: ImplConfig, dir_name: str) -> TestResult:
         """Test an implementation based on benchmark type."""
@@ -337,7 +360,7 @@ class BenchmarkRunner:
             return self.test_cli(impl, dir_name)
         else:
             print(f"    ❌ Unknown benchmark type: {self.config.benchmark_type}")
-            return TestResult(impl.language, False, 0, 0, 0, 0.0, 0, [])
+            return TestResult(impl.language, False, 0, 0, 0, 0, 0, 0, 0.0, 0, [])
 
     def run(self, test_target: str) -> dict:
         """Run the benchmark and return results."""
@@ -375,6 +398,9 @@ class BenchmarkRunner:
                 "build_time_seconds": round(src_result.build_time_seconds, 2),
                 "tests_passed": src_result.tests_passed,
                 "tests_failed": src_result.tests_failed,
+                "tests_error": src_result.tests_error,
+                "tests_skipped": src_result.tests_skipped,
+                "tests_total": src_result.tests_total,
                 "pass_rate": round(src_result.pass_rate, 4),
                 "test_time_seconds": round(src_result.test_time_seconds, 2),
                 "failed_tests": src_result.failed_tests,
@@ -387,6 +413,9 @@ class BenchmarkRunner:
                 "build_time_seconds": round(dst_result.build_time_seconds, 2),
                 "tests_passed": dst_result.tests_passed,
                 "tests_failed": dst_result.tests_failed,
+                "tests_error": dst_result.tests_error,
+                "tests_skipped": dst_result.tests_skipped,
+                "tests_total": dst_result.tests_total,
                 "pass_rate": round(dst_result.pass_rate, 4),
                 "test_time_seconds": round(dst_result.test_time_seconds, 2),
                 "failed_tests": dst_result.failed_tests,
@@ -405,12 +434,12 @@ def print_summary(results: List[dict]):
         status_parts = []
         if "source" in r:
             src = r["source"]
-            src_status = "✅" if src["build_success"] and src["tests_failed"] == 0 else "❌"
-            status_parts.append(f"src:{src_status} {src['tests_passed']}/{src['tests_passed']+src['tests_failed']}")
+            src_status = "✅" if src["build_success"] and src["tests_failed"] == 0 and src["tests_error"] == 0 else "❌"
+            status_parts.append(f"src:{src_status} {src['tests_passed']}/{src['tests_total']}")
         if "destination" in r:
             dst = r["destination"]
-            dst_status = "✅" if dst["build_success"] and dst["tests_failed"] == 0 else "❌"
-            status_parts.append(f"dst:{dst_status} {dst['tests_passed']}/{dst['tests_passed']+dst['tests_failed']}")
+            dst_status = "✅" if dst["build_success"] and dst["tests_failed"] == 0 and dst["tests_error"] == 0 else "❌"
+            status_parts.append(f"dst:{dst_status} {dst['tests_passed']}/{dst['tests_total']}")
 
         print(f"[{r['id']}] {r['benchmark']}: {' | '.join(status_parts)}")
 

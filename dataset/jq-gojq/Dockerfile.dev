@@ -38,6 +38,9 @@ RUN apt-get update && apt-get install -y \
     python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
+# Create python symlink
+RUN ln -sf /usr/bin/python3 /usr/bin/python
+
 RUN pip3 install pytest
 
 # Install Node.js and Claude Code

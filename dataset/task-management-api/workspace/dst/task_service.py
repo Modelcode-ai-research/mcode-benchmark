@@ -1,28 +1,21 @@
-"""
-Task service for managing task operations
-"""
 import uuid
-import threading
 from datetime import datetime
+from threading import RLock
 from typing import Dict, List, Optional
-
 from models import (
     Task, TaskStatus, TaskPriority, SortOrder,
-    CreateTaskRequest, UpdateTaskRequest,
-    ListTasksQuery, ListTasksResponse
+    CreateTaskRequest, UpdateTaskRequest, ListTasksQuery, ListTasksResponse
 )
 
 
 class TaskService:
-    """Service for task management operations"""
-
     def __init__(self):
+        self.lock = RLock()
         self.tasks: Dict[str, Task] = {}
-        self.lock = threading.RLock()
-        self.initialize_sample_data()
+        self._initialize_sample_data()
 
-    def initialize_sample_data(self):
-        """Create sample tasks for testing"""
+    def _initialize_sample_data(self):
+        """Create some sample tasks"""
         sample_tasks = [
             CreateTaskRequest(
                 title="Implement Go REST API",
@@ -42,9 +35,9 @@ class TaskService:
             self.create_task(req)
 
     def list_tasks(self, query: ListTasksQuery) -> ListTasksResponse:
-        """List tasks with filtering, sorting, and pagination"""
+        """Returns a paginated list of tasks with optional filters"""
         with self.lock:
-            # Convert map to list for filtering and sorting
+            # Convert map to list
             tasks = list(self.tasks.values())
 
             # Apply filters
@@ -87,14 +80,17 @@ class TaskService:
             )
 
     def get_task(self, task_id: str) -> Optional[Task]:
-        """Retrieve a task by ID"""
+        """Retrieves a task by ID"""
         with self.lock:
-            return self.tasks.get(task_id)
+            task = self.tasks.get(task_id)
+            if task is None:
+                raise ValueError(f"task with ID {task_id} not found")
+            return task
 
     def create_task(self, req: CreateTaskRequest) -> Task:
-        """Create a new task"""
+        """Creates a new task"""
         with self.lock:
-            now = datetime.now()
+            now = datetime.utcnow()
             task = Task(
                 id=str(uuid.uuid4()),
                 title=req.title,
@@ -106,7 +102,8 @@ class TaskService:
                 assigned_to=req.assigned_to,
                 created_at=now,
                 updated_at=now,
-                due_date=req.due_date
+                due_date=req.due_date,
+                completed_at=None
             )
 
             # Set default priority if not specified
@@ -117,18 +114,14 @@ class TaskService:
             if not task.priority.is_valid():
                 raise ValueError(f"invalid priority: {task.priority}")
 
-            # Initialize empty tags if None
-            if task.tags is None:
-                task.tags = []
-
             self.tasks[task.id] = task
             return task
 
-    def update_task(self, task_id: str, req: UpdateTaskRequest) -> Optional[Task]:
-        """Update an existing task"""
+    def update_task(self, task_id: str, req: UpdateTaskRequest) -> Task:
+        """Updates an existing task"""
         with self.lock:
             task = self.tasks.get(task_id)
-            if not task:
+            if task is None:
                 raise ValueError(f"task with ID {task_id} not found")
 
             # Update fields if provided
@@ -143,36 +136,31 @@ class TaskService:
 
                 # Set completed time if status changes to completed
                 if task.status == TaskStatus.COMPLETED and task.completed_at is None:
-                    task.completed_at = datetime.now()
-
+                    task.completed_at = datetime.utcnow()
             if req.priority is not None:
                 if not req.priority.is_valid():
                     raise ValueError(f"invalid priority: {req.priority}")
                 task.priority = req.priority
-
             if req.tags is not None:
                 task.tags = req.tags
-
             if req.assigned_to is not None:
                 task.assigned_to = req.assigned_to
-
             if req.due_date is not None:
                 task.due_date = req.due_date
 
-            task.updated_at = datetime.now()
+            task.updated_at = datetime.utcnow()
             return task
 
-    def update_task_status(self, task_id: str, status: TaskStatus) -> Optional[Task]:
-        """Update the status of a task"""
+    def update_task_status(self, task_id: str, status: TaskStatus) -> Task:
+        """Updates the status of a task"""
         return self.update_task(task_id, UpdateTaskRequest(status=status))
 
-    def delete_task(self, task_id: str) -> bool:
-        """Delete a task by ID"""
+    def delete_task(self, task_id: str):
+        """Deletes a task by ID"""
         with self.lock:
             if task_id not in self.tasks:
                 raise ValueError(f"task with ID {task_id} not found")
             del self.tasks[task_id]
-            return True
 
     def _filter_tasks(self, tasks: List[Task], query: ListTasksQuery) -> List[Task]:
         """Apply filters to the task list"""

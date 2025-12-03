@@ -25,16 +25,16 @@ Projects must have **naturally standardized interfaces** - no adapters or wrappe
 ### Benchmark Structure
 
 Each benchmark follows a standardized structure:
-- **workspace/**: The agent's working environment (visible during development)
+- **workspace/**: The agent's working environment (mounted to container)
   - **src/**: Complete source implementation
-  - **dst/**: Target implementation (empty/stub)
-  - **prompt.md**: Generated translation task instructions
+  - **dst/**: Target implementation (empty, for agent to generate)
+  - **prompt.md**: Translation task instructions
+- **reference/**: Pre-existing reference implementation (hidden from agent, not mounted)
 - **tests/**: Integration tests using pytest (hidden from agent during development)
 - **benchmark.yml**: Single source of truth for configuration
 - **metadata.yml**: Benchmark metadata (LOC, test count, frameworks, provenance)
 - **Dockerfile.dev**: Multi-runtime development container
 - **docker-compose.dev.yml**: Container orchestration
-- **test.py**: Test runner script
 - **generate_prompt.py**: Generates prompt.md from benchmark.yml
 - **generate_all_tests.py**: (Optional) Generates tests from source test suite
 

@@ -1,3 +1,2 @@
-com/example/api/HelloController.class
-com/example/api/ApiApplication.class
-com/example/api/MessageResponse.class
+com/example/api/ApiController.class
+com/example/api/Application.class
