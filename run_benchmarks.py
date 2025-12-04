@@ -31,7 +31,6 @@ class ImplConfig:
     port: Optional[int] = None
     port_env_var: Optional[str] = None
     startup_wait: Optional[int] = None
-    binary_path: Optional[str] = None
     env: Dict[str, str] = field(default_factory=dict)
 
 
@@ -46,7 +45,6 @@ class BenchmarkConfig:
     test_dir: str
     benchmark_dir: Path
     pytest_args: Optional[str] = None
-    binary_arg: str = "binary-path"
 
 
 @dataclass
@@ -97,7 +95,6 @@ def load_benchmark_config(benchmark_dir: Path) -> Optional[BenchmarkConfig]:
             port=impl_dict.get('port'),
             port_env_var=impl_dict.get('port_env_var'),
             startup_wait=impl_dict.get('startup_wait'),
-            binary_path=impl_dict.get('binary_path'),
             env=impl_dict.get('env') or {},
         )
 
@@ -110,7 +107,6 @@ def load_benchmark_config(benchmark_dir: Path) -> Optional[BenchmarkConfig]:
         test_dir=config['testing']['test_dir'],
         benchmark_dir=benchmark_dir,
         pytest_args=config['testing'].get('pytest_args'),
-        binary_arg=config['testing'].get('binary_arg', 'binary-path'),
     )
 
 
@@ -322,9 +318,10 @@ class BenchmarkRunner:
                 return TestResult(impl.language, False, build_time, 0, 0, 0, 0, 0, 0.0, 0, [])
             print(f"    ✓ Build successful ({build_time:.1f}s)")
 
-        binary_path = f"/workspace/{impl.binary_path}"
+        work_dir = f"/workspace/{dir_name}"
+        run_cmd = impl.run_cmd
         extra_args = self.config.pytest_args if self.config.pytest_args else "-v --tb=short"
-        test_cmd = f"cd /workspace/tests && python3 -m pip install -q -r requirements.txt && python3 -m pytest --{self.config.binary_arg}={binary_path} {extra_args}"
+        test_cmd = f"cd /workspace/tests && python3 -m pip install -q -r requirements.txt && python3 -m pytest --work-dir='{work_dir}' --run-cmd='{run_cmd}' {extra_args}"
 
         print(f"    Running tests...")
         start = time.time()

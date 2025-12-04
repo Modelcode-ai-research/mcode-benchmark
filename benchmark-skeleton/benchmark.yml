@@ -20,7 +20,7 @@ source:
   startup_wait: 3  # Seconds to wait for server startup
 
   # CLI type only (required when type: cli)
-  # binary_path: "path/to/binary"  # Path to CLI binary relative to src/dst dir
+  # run_cmd: "./binary"  # Command to run the CLI (relative to src/dst dir)
 
   # Optional environment variables for build/run
   # env:
@@ -41,7 +41,7 @@ destination:
   startup_wait: 8  # Seconds to wait for server startup
 
   # CLI type only (required when type: cli)
-  # binary_path: "path/to/binary"  # Path to CLI binary relative to src/dst dir
+  # run_cmd: "./binary"  # Command to run the CLI (relative to src/dst dir)
 
   # Optional environment variables for build/run
   # env:
@@ -53,4 +53,3 @@ testing:
     - "test_api.py"
   test_dir: "tests"
   # pytest_args: "-v --tb=short"  # Optional pytest arguments
-  # binary_arg: "binary-path"  # CLI only: pytest argument name for binary path (default: binary-path)

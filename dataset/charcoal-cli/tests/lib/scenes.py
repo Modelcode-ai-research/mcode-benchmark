@@ -23,16 +23,17 @@ def cute_string(obj: dict) -> str:
 class AbstractScene(ABC):
     """
     Abstract base class for test scenes.
-    
+
     Ported from: apps/cli/test/lib/scenes/abstract_scene.ts
     """
-    
-    def __init__(self, cli_path: Optional[str] = None):
+
+    def __init__(self, work_dir: str, run_cmd: str):
         self.tmp_dir: Optional[str] = None
         self.dir: Optional[str] = None
         self.repo: Optional[GitRepo] = None
         self.old_dir: Optional[str] = None
-        self._cli_path = cli_path
+        self._work_dir = work_dir
+        self._run_cmd = run_cmd
     
     @abstractmethod
     def __str__(self) -> str:
@@ -43,7 +44,7 @@ class AbstractScene(ABC):
         """Set up the test scene."""
         self.tmp_dir = tempfile.mkdtemp()
         self.dir = self.tmp_dir
-        self.repo = GitRepo(self.dir, cli_path=self._cli_path)
+        self.repo = GitRepo(self.dir, work_dir=self._work_dir, run_cmd=self._run_cmd)
         
         # Write repo config
         repo_config = {
@@ -153,15 +154,15 @@ class TrailingProdScene(AbstractScene):
         )
 
 
-def get_all_scenes(cli_path: Optional[str] = None) -> list[AbstractScene]:
+def get_all_scenes(work_dir: str, run_cmd: str) -> list[AbstractScene]:
     """
     Get all test scenes.
-    
+
     Ported from: apps/cli/test/lib/scenes/all_scenes.ts
     """
     scenes = []
     if not os.environ.get("FAST"):
-        scenes.append(BasicScene(cli_path))
-    scenes.append(TrailingProdScene(cli_path))
+        scenes.append(BasicScene(work_dir, run_cmd))
+    scenes.append(TrailingProdScene(work_dir, run_cmd))
     return scenes
 

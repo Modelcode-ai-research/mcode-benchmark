@@ -1,109 +1,79 @@
-# MCode Benchmark
+# MCode Benchmark Quick Guide
 
-Evaluation framework for software translation across programming languages and frameworks.
+## 1. Overview
 
-## Quick Start
+MCode Benchmark evaluates AI agents' ability to translate software projects between languages/frameworks while maintaining functional equivalence. It supports:
 
-```bash
-# Setup virtual environment
-uv venv --python 3.12
-source .venv/bin/activate
-uv pip install pyyaml
+- CLI tools (jq → gojq)
+- REST APIs (Flask → Gin)
 
-# Run all benchmarks
-python3 run_benchmarks.py --test src
+Each benchmark has:
+- `workspace/src/` - Source implementation (given to agent)
+- `workspace/dst/` - Target implementation (agent generates this)
+- `workspace/prompt.md` - Translation instructions
+- `tests/` - Hidden pytest tests (only used during evaluation)
 
-# Run specific benchmarks (edit config.toml)
-python3 run_benchmarks.py --test src
-```
-
-## Structure
-
-```
-mcode-benchmark/
-├── run_benchmarks.py      # Main benchmark runner
-├── config.toml            # Benchmark selection config
-├── dataset/               # Benchmark instances
-│   ├── hello-world-api/       # [001] Python Flask → Java Spring Boot
-│   ├── task-management-api/   # [002] Go Gin → Python Flask
-│   ├── realworld-api-.../     # [003] Java Spring → TypeScript NestJS
-│   ├── jq-gojq/               # [004] C → Go (CLI)
-│   └── charcoal-cli/          # [005] TypeScript → Python (CLI)
-├── results/               # Test results (results.jsonl)
-├── logs/                  # Test logs per session
-├── benchmark-skeleton/    # Template for new benchmarks
-└── scripts/               # Utility scripts
-```
-
-## Configuration
-
-Edit `config.toml` to select which benchmarks to run:
-
-```toml
-[benchmarks]
-ids = [
-    "001",  # hello-world-api
-    "002",  # task-management-api
-    # "003",  # comment out to skip
-]
-```
-
-## Running Benchmarks
+## 2. Running Tests Against Existing Implementations
 
 ```bash
-# Test source implementations
+# Configure which benchmarks to run in config.toml
+# Edit the ids array to select benchmarks (001-005)
+
+# Test source only (default)
 python3 run_benchmarks.py --test src
 
-# Test destination implementations
+# Test destination only
 python3 run_benchmarks.py --test dst
 
 # Test both
 python3 run_benchmarks.py --test both
-
-# Use custom config file
-python3 run_benchmarks.py --config my_config.toml --test src
 ```
 
-## Results
+Results are saved to `results/results.jsonl` and logs to `logs/`.
 
-Results are saved to `results/results.jsonl` (one JSON object per line):
+## 3. Running Agent to Generate Destination
 
-```json
-{"id": "001", "benchmark": "hello-world-api", "type": "server", "timestamp": "...", "source": {"language": "python", "build_success": true, "tests_passed": 6, "tests_failed": 0, "pass_rate": 1.0, ...}}
-```
-
-Logs are saved to `logs/<timestamp>/<benchmark-name>.log`.
-
-## Creating New Benchmarks
+### Option A: Automated via run_agent.py
 
 ```bash
-python3 scripts/init_benchmark.py \
-  --name "my-benchmark" \
-  --type server \
-  --source python \
-  --target go \
-  --description "Brief description" \
-  --source-desc "Flask-based" \
-  --target-desc "Gin-based" \
-  --source-build "pip install -r requirements.txt" \
-  --target-build "go build -o app"
+# Set API key in .env or environment
+echo 'ANTHROPIC_API_KEY=sk-...' > .env
+
+# Configure benchmarks in config.toml
+# Run agent (default timeout: 3600s)
+python3 run_agent.py --timeout 3600
 ```
 
-See [CLAUDE.md](CLAUDE.md) for detailed documentation.
+This automatically:
+1. Starts Docker container
+2. Pipes prompt.md to Claude headless
+3. Agent writes code to workspace/dst/
+4. Logs saved to logs/agent-<timestamp>/
 
-## Benchmark Types
+### Option B: Interactive via dev.sh
 
-| Type | Interface | Example |
-|------|-----------|---------|
-| `server` | HTTP REST API | Flask → Gin |
-| `cli` | stdin/stdout/args | jq → gojq |
+```bash
+# Start container for a specific benchmark
+./dev.sh charcoal-cli
 
-## Current Benchmarks
+# Inside container, run any agent manually:
+cd /workspace
+cat prompt.md | claude -p --dangerously-skip-permissions
 
-| ID | Name | Type | Source → Target | Tests |
-|----|------|------|-----------------|-------|
-| 001 | hello-world-api | server | Python → Java | 6 |
-| 002 | task-management-api | server | Go → Python | 10 |
-| 003 | realworld-api-java-typescript | server | Java → TypeScript | 20 |
-| 004 | jq-gojq | cli | C → Go | 430 |
-| 005 | charcoal-cli | cli | TypeScript → Python | 183 |
+# Or use other tools (aider, cursor, etc.)
+# Exit shell when done - container stops automatically
+```
+
+This gives full interactive control inside the dev environment at `/workspace`.
+
+---
+
+## Available Benchmarks
+
+| ID  | Name                          |
+|-----|-------------------------------|
+| 001 | hello-world-api               |
+| 002 | task-management-api           |
+| 003 | realworld-api-java-typescript |
+| 004 | jq-gojq                       |
+| 005 | charcoal-cli                  |

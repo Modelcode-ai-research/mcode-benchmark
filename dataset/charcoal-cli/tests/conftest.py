@@ -15,10 +15,16 @@ from tests.lib.scenes import BasicScene, TrailingProdScene, get_all_scenes
 def pytest_addoption(parser):
     """Add custom command line options."""
     parser.addoption(
-        "--cli-path",
+        "--work-dir",
         action="store",
-        default=None,
-        help="Path to CLI binary to test. Defaults to TypeScript implementation.",
+        required=True,
+        help="Working directory for the CLI (e.g., /workspace/src or /workspace/dst)",
+    )
+    parser.addoption(
+        "--run-cmd",
+        action="store",
+        required=True,
+        help="Command to run the CLI (e.g., 'node apps/cli/dist/src/index.js' or 'python3 __main__.py')",
     )
     parser.addoption(
         "--fast",
@@ -29,46 +35,52 @@ def pytest_addoption(parser):
 
 
 @pytest.fixture
-def cli_path(request) -> Optional[str]:
-    """Get the CLI path from command line options."""
-    return request.config.getoption("--cli-path")
+def work_dir(request) -> str:
+    """Get the working directory."""
+    return request.config.getoption("--work-dir")
 
 
 @pytest.fixture
-def basic_scene(cli_path) -> Generator[BasicScene, None, None]:
+def run_cmd(request) -> str:
+    """Get the run command."""
+    return request.config.getoption("--run-cmd")
+
+
+@pytest.fixture
+def basic_scene(work_dir, run_cmd) -> Generator[BasicScene, None, None]:
     """
     Fixture that provides a BasicScene.
-    
+
     Usage:
         def test_something(basic_scene):
             basic_scene.repo.run_cli_command(["branch", "create", "a", "-m", "a"])
             assert basic_scene.repo.current_branch_name() == "a"
     """
-    scene = BasicScene(cli_path)
+    scene = BasicScene(work_dir, run_cmd)
     scene.setup()
     yield scene
     scene.cleanup()
 
 
 @pytest.fixture
-def trailing_prod_scene(cli_path) -> Generator[TrailingProdScene, None, None]:
+def trailing_prod_scene(work_dir, run_cmd) -> Generator[TrailingProdScene, None, None]:
     """
     Fixture that provides a TrailingProdScene.
-    
+
     This is a more complex scene with multiple branches.
     """
-    scene = TrailingProdScene(cli_path)
+    scene = TrailingProdScene(work_dir, run_cmd)
     scene.setup()
     yield scene
     scene.cleanup()
 
 
-def _create_scene_fixtures(fast_mode: bool, cli_path: Optional[str]):
+def _create_scene_fixtures(fast_mode: bool, work_dir: str, run_cmd: str):
     """Create scene instances for parameterization."""
     scenes = []
     if not fast_mode:
-        scenes.append(BasicScene(cli_path))
-    scenes.append(TrailingProdScene(cli_path))
+        scenes.append(BasicScene(work_dir, run_cmd))
+    scenes.append(TrailingProdScene(work_dir, run_cmd))
     return scenes
 
 
@@ -90,9 +102,10 @@ def pytest_generate_tests(metafunc):
             metafunc.config.getoption("--fast") or
             os.environ.get("FAST")
         )
-        cli_path = metafunc.config.getoption("--cli-path")
+        work_dir = metafunc.config.getoption("--work-dir")
+        run_cmd = metafunc.config.getoption("--run-cmd")
 
-        scenes = _create_scene_fixtures(fast_mode, cli_path)
+        scenes = _create_scene_fixtures(fast_mode, work_dir, run_cmd)
 
         # Use indirect=True so pytest calls the scene fixture with each value
         metafunc.parametrize(

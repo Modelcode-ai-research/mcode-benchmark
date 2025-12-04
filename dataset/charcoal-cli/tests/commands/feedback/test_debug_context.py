@@ -45,7 +45,12 @@ class TestFeedbackDebugContext:
 
         tmp_dir = output_lines[-1]
 
-        new_repo = GitRepo(tmp_dir, scene.repo.cli_path, existing_repo=True)
+        new_repo = GitRepo(
+            tmp_dir,
+            work_dir=scene.repo.work_dir,
+            run_cmd=scene.repo.run_cmd,
+            existing_repo=True
+        )
         new_repo.checkout_branch("b")
         assert new_repo.current_branch_name() == "b"
 

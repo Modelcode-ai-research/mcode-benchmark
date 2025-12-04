@@ -1,32 +1,35 @@
 # Task Management REST API - Python Flask Implementation
 
-This is a Python Flask translation of the Go Gin-based Task Management REST API.
+A task management REST API built with Python and the Flask framework. This implementation provides CRUD operations for tasks with support for pagination, filtering, and status management.
 
 ## Directory Structure
 
 ```
 .
-├── app.py              # Main Flask application with routes and handlers
-├── models.py           # Data models and types
-├── task_service.py     # Business logic and task management
-├── requirements.txt    # Python dependencies
-└── README.md          # This file
+├── app.py                  # Application entry point
+├── models.py              # Data models and types
+├── task_service.py        # Business logic
+├── handlers.py            # HTTP handlers and routing
+├── requirements.txt       # Python dependencies
+└── README.md
 ```
 
 ## Prerequisites
 
 - Python 3.7 or higher
-- pip package manager
+- pip (Python package installer)
 
 ## Installation
 
 ```bash
+# Install dependencies
 pip install -r requirements.txt
 ```
 
 ## Running the Server
 
 ```bash
+# Run the application
 python app.py
 ```
 
@@ -93,7 +96,7 @@ curl -X POST http://localhost:8080/api/v1/tasks \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Learn Python",
-    "description": "Complete the Python Flask tutorial",
+    "description": "Complete the Python tutorial",
     "priority": "high",
     "tags": ["learning", "python"]
   }'
@@ -125,15 +128,14 @@ curl -X DELETE http://localhost:8080/api/v1/tasks/{id}
 
 ## Features
 
-- **Flask Framework** - Lightweight WSGI web application framework
+- **Flask Framework** - Lightweight and flexible Python web framework
 - **In-memory Storage** - Task data stored in memory (no database required)
-- **Validation** - Request validation with error handling
+- **Validation** - Request validation with proper error messages
 - **Error Handling** - Consistent error responses with status codes
 - **CORS Support** - Cross-origin resource sharing enabled
 - **Pagination** - Page-based pagination with tokens
 - **Filtering & Sorting** - Query by status, assignee, tags; sort by various fields
 - **UUID-based IDs** - Unique identifiers for all tasks
-- **Thread-safe** - Uses RLock for thread-safe operations
 
 ## HTTP Status Codes
 
@@ -160,18 +162,16 @@ Common error codes:
 - `NOT_FOUND` - Resource not found
 - `INTERNAL_ERROR` - Server error
 
-## Implementation Notes
+## Development
 
-This Python Flask implementation produces identical outputs to the Go Gin version for the same inputs. Key translations include:
+The application runs in debug mode by default, which provides:
+- Auto-reload on code changes
+- Detailed error messages
+- Interactive debugger
 
-1. **Models** - Go structs translated to Python dataclasses with enums
-2. **Service Layer** - Go's sync.RWMutex translated to Python's threading.RLock
-3. **Handlers** - Gin handlers translated to Flask route decorators
-4. **Error Handling** - Go error returns translated to Python exceptions
-5. **JSON Serialization** - Custom to_dict() methods for proper JSON output
-6. **Time Handling** - Go time.Time translated to Python datetime with UTC
+For production deployments, use a production WSGI server like Gunicorn:
 
-## Dependencies
-
-- **Flask 3.0.0** - Web framework
-- **flask-cors 4.0.0** - CORS support
+```bash
+pip install gunicorn
+gunicorn -w 4 -b 0.0.0.0:8080 app:create_app()
+```

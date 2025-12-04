@@ -13,8 +13,8 @@ source:
   install_cmd: "yarn install"  # Install dependencies
   build_cmd: "yarn workspace @danerwilliams/gti-cli-shared-types build && yarn workspace @danerwilliams/charcoal build"  # Compile TypeScript
 
-  # CLI runtime
-  binary_path: "src/apps/cli/dist/src/index.js"  # Path to CLI binary relative to workspace
+  # CLI runtime (relative to src/)
+  run_cmd: "node apps/cli/dist/src/index.js"
 
   # Environment variables for build/run
   env:
@@ -28,8 +28,8 @@ destination:
   install_cmd: "pip install -r requirements.txt"  # Install dependencies
   build_cmd: null  # Python doesn't need compilation
 
-  # CLI runtime
-  binary_path: "dst"  # Path to CLI binary/script relative to workspace
+  # CLI runtime (relative to dst/)
+  run_cmd: "python3 __main__.py"
 
 testing:
   tool: pytest
@@ -37,4 +37,3 @@ testing:
     - "commands/**/*.py"
   test_dir: "tests"
   pytest_args: "-v --tb=short"  # Optional pytest arguments
-  binary_arg: "cli-path"  # CLI only: pytest argument name for binary path

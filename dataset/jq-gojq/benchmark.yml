@@ -13,8 +13,8 @@ source:
   install_cmd: null  # Dependencies installed via Dockerfile
   build_cmd: "autoreconf -i && ./configure --with-oniguruma=builtin && make"  # Compile from source
 
-  # CLI runtime
-  binary_path: "src/jq"  # Path to CLI binary relative to workspace
+  # CLI runtime (relative to src/)
+  run_cmd: "./jq"
 
 destination:
   language: go
@@ -24,8 +24,8 @@ destination:
   install_cmd: "go mod download"  # Install dependencies
   build_cmd: "go build -o gojq ./cmd/gojq"  # Compile Go binary
 
-  # CLI runtime
-  binary_path: "dst/gojq"  # Path to CLI binary relative to workspace
+  # CLI runtime (relative to dst/)
+  run_cmd: "./gojq"
 
 testing:
   tool: pytest

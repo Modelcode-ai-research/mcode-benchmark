@@ -1,11 +1,12 @@
-Task: Translate the Python Flask-based API to Java Spring Boot-based.
+Task: Translate the Flask-based REST API (Python) to Spring Boot-based REST API (Java).
 
 Source: The Python implementation is located at `/workspace/src/`
-Target: Create a Spring Boot-based implementation in the `/workspace/dst/` directory with all necessary files.
+Target: Create the Java implementation in the `/workspace/dst/` directory.
 
 Requirements:
-1. Must be buildable with: `mvn clean package`
+1. Build steps:
+   - Build: `mvn clean package -DskipTests`
 2. Must be runnable with: `java -jar target/*.jar`
-3. The application must read the port from the SERVER_PORT environment variable
-4. The Java implementation must produce identical outputs to the Python version for the same inputs
+3. The application must read the port from the `SERVER_PORT` environment variable
+4. The Java implementation must produce identical API responses to the Python version
 5. Ensure the build succeeds without errors
