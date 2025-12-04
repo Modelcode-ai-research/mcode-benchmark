@@ -13,23 +13,29 @@ Each benchmark has:
 - `workspace/prompt.md` - Translation instructions
 - `tests/` - Hidden pytest tests (only used during evaluation)
 
-## 2. Running Tests Against Existing Implementations
+## 2. Setup
 
 ```bash
-# Configure which benchmarks to run in config.toml
-# Edit the ids array to select benchmarks (001-005)
+# Clone the repository
+git clone <repo-url>
+cd mcode-benchmark
 
-# Test source only (default)
-python3 run_benchmarks.py --test src
+# Create virtual environment (requires Python 3.12+)
+uv venv
+source .venv/bin/activate
 
-# Test destination only
-python3 run_benchmarks.py --test dst
+# Install dependencies
+uv pip install -r requirements.txt
 
-# Test both
-python3 run_benchmarks.py --test both
+# Copy environment template and add your API key
+cp .env.example .env
+# Edit .env and add ANTHROPIC_API_KEY
 ```
 
-Results are saved to `results/results.jsonl` and logs to `logs/`.
+Requirements:
+- Docker and Docker Compose
+- Python 3.12+
+- uv (recommended) or pip
 
 ## 3. Running Agent to Generate Destination
 
@@ -58,13 +64,31 @@ This automatically:
 
 # Inside container, run any agent manually:
 cd /workspace
-cat prompt.md | claude -p --dangerously-skip-permissions
+IS_SANDBOX=true cat prompt.md | claude -p --dangerously-skip-permissions
 
 # Or use other tools (aider, cursor, etc.)
 # Exit shell when done - container stops automatically
 ```
 
 This gives full interactive control inside the dev environment at `/workspace`.
+
+## 4. Running Tests Against Implementations
+
+```bash
+# Configure which benchmarks to run in config.toml
+# Edit the ids array to select benchmarks (001-005)
+
+# Test source only (default)
+python3 run_benchmarks.py --test src
+
+# Test destination only
+python3 run_benchmarks.py --test dst
+
+# Test both
+python3 run_benchmarks.py --test both
+```
+
+Results are saved to `results/results.jsonl` and logs to `logs/`.
 
 ---
 
