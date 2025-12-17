@@ -2,3 +2,8 @@
 candidate
 logs
 results
+.venv
+.env
+*.pyc
+dataset/*/workspace/dst/
+dataset/*/docker-compose-agent-*.yml

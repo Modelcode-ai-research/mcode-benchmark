@@ -137,7 +137,7 @@ class BenchmarkRunner:
 
     def docker_exec(self, cmd: str, env: Dict[str, str] = None, detached: bool = False, capture_output: bool = False) -> tuple:
         """Execute a command inside the Docker container."""
-        docker_cmd = ["docker-compose", "-f", str(self.temp_compose_file), "exec"]
+        docker_cmd = ["docker", "compose", "-f", str(self.temp_compose_file), "exec"]
         if detached:
             docker_cmd.append("-d")
 
@@ -161,32 +161,135 @@ class BenchmarkRunner:
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         self.temp_workspace = benchmark_dir / f"workspace-{timestamp}"
         self.temp_compose_file = benchmark_dir / f"docker-compose-{timestamp}.yml"
+        self.container_name = f"{benchmark_dir.name}-dev-{timestamp}"
 
         print(f"  Creating temp workspace...")
-        shutil.copytree(benchmark_dir / "workspace", self.temp_workspace)
+
+        # Copy workspace, handling permission errors gracefully
+        # Files may be owned by root from Docker containers
+        workspace_path = benchmark_dir / "workspace"
+
+        try:
+            # Try normal copy first
+            shutil.copytree(workspace_path, self.temp_workspace)
+        except (PermissionError, shutil.Error):
+            # If permission error, use sudo to copy, then fix ownership
+            try:
+                run_cmd(["sudo", "cp", "-r", str(workspace_path), str(self.temp_workspace)], capture_output=True)
+                # Fix ownership of copied files to current user
+                uid = os.getuid()
+                gid = os.getgid()
+                run_cmd(["sudo", "chown", "-R", f"{uid}:{gid}", str(self.temp_workspace)], capture_output=True)
+                # Fix permissions
+                run_cmd(["chmod", "-R", "u+rwX", str(self.temp_workspace)], capture_output=True)
+            except Exception as copy_error:
+                print(f"  ❌ Failed to copy workspace: {copy_error}")
+                print(f"     Fix permissions manually: sudo chmod -R u+rwX {workspace_path}")
+                return False
+
         shutil.copytree(benchmark_dir / self.config.test_dir, self.temp_workspace / "tests", dirs_exist_ok=True)
 
         with open(benchmark_dir / "docker-compose.dev.yml", "r") as f:
             compose_content = f.read()
         compose_content = compose_content.replace("./workspace:", f"./{self.temp_workspace.name}:")
 
+        # Make container name unique to avoid conflicts
+        import re
+        compose_content = re.sub(
+            r'container_name:\s*\S+',
+            f'container_name: {self.container_name}',
+            compose_content
+        )
+
+        # Replace /bin/bash with a command that keeps container running
+        # This is needed because bash exits immediately when run detached
+        compose_content = compose_content.replace(
+            "command: /bin/bash",
+            "command: tail -f /dev/null"
+        )
+
         with open(self.temp_compose_file, "w") as f:
             f.write(compose_content)
 
+        # Clean up any existing containers with the same name first
+        run_cmd(
+            ["docker", "compose", "-f", str(self.temp_compose_file), "down", "--remove-orphans"],
+            cwd=benchmark_dir,
+            capture_output=True,
+            text=True
+        )
+
         print(f"  Building and starting Docker container...")
-        run_cmd(["docker-compose", "-f", str(self.temp_compose_file), "up", "--build", "-d"],
-                cwd=benchmark_dir, capture_output=True)
+        result = run_cmd(["docker", "compose", "-f", str(self.temp_compose_file), "up", "--build", "-d"],
+                cwd=benchmark_dir, capture_output=True, text=True)
+
+        if result.returncode != 0:
+            error_msg = result.stderr
+            if "address already in use" in error_msg.lower() or "bind" in error_msg.lower():
+                print(f"  ❌ Failed to start container: Port 3000 is already in use")
+                print(f"     Please free up port 3000 or stop any services using it")
+                print(f"     Error details: {error_msg.split('Error')[0] if 'Error' in error_msg else error_msg[-200:]}")
+            else:
+                print(f"  ❌ Failed to start container: {error_msg}")
+            return False
+
         time.sleep(2)
+
+        # Verify container is running
+        check_result = run_cmd(
+            ["docker", "compose", "-f", str(self.temp_compose_file), "ps", "-q"],
+            cwd=benchmark_dir,
+            capture_output=True,
+            text=True
+        )
+
+        if not check_result.stdout.strip():
+            print(f"  ❌ Container is not running")
+            return False
+
+        return True
 
     def cleanup(self):
         """Clean up temporary files."""
         if self.temp_compose_file and self.temp_compose_file.exists():
-            run_cmd(["docker-compose", "-f", str(self.temp_compose_file), "down"],
+            # Fix permissions inside container before stopping it
+            # This ensures files created by root can be deleted by regular user
+            try:
+                # Check if container is still running
+                check_result = run_cmd(
+                    ["docker", "compose", "-f", str(self.temp_compose_file), "ps", "-q"],
+                    cwd=self.config.benchmark_dir,
+                    capture_output=True,
+                    text=True
+                )
+
+                if check_result.stdout.strip():
+                    # Container is running - fix permissions before stopping
+                    run_cmd([
+                        "docker", "compose", "-f", str(self.temp_compose_file), "exec", "-T",
+                        "dev", "chmod", "-R", "777", "/workspace"
+                    ], cwd=self.config.benchmark_dir, capture_output=True)
+            except Exception:
+                # If we can't fix permissions, continue anyway
+                pass
+
+            # Stop and remove container
+            run_cmd(["docker", "compose", "-f", str(self.temp_compose_file), "down"],
                     cwd=self.config.benchmark_dir, capture_output=True)
             self.temp_compose_file.unlink()
 
         if self.temp_workspace and self.temp_workspace.exists():
-            shutil.rmtree(self.temp_workspace)
+            # Delete the workspace - permissions should be fixed now
+            try:
+                shutil.rmtree(self.temp_workspace)
+            except PermissionError:
+                # If still can't delete, warn but don't fail
+                print(f"  ⚠️  Warning: Could not delete temp workspace (files may be owned by root)")
+                print(f"     Clean up manually: sudo rm -rf {self.temp_workspace}")
+            except Exception as e:
+                # Other errors - still warn but don't fail
+                print(f"  ⚠️  Warning: Could not delete temp workspace: {e}")
+                print(f"     Clean up manually: rm -rf {self.temp_workspace}")
 
     def parse_pytest_output(self, output: str) -> tuple:
         """Parse pytest output to extract test results."""
@@ -365,7 +468,9 @@ class BenchmarkRunner:
         dst_result = None
 
         try:
-            self.setup()
+            if not self.setup():
+                # Setup failed, return empty results
+                return self._build_result(None, None)
 
             if test_target in ['src', 'both']:
                 print(f"\n  === TESTING SOURCE ===")

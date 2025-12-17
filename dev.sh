@@ -9,6 +9,6 @@ if [ -z "$1" ]; then
 fi
 
 cd "dataset/$1" || exit 1
-docker-compose -f docker-compose.dev.yml up -d --build
-docker-compose -f docker-compose.dev.yml exec dev bash
-docker-compose -f docker-compose.dev.yml down
+docker compose -f docker-compose.dev.yml up -d --build
+docker compose -f docker-compose.dev.yml exec dev bash
+docker compose -f docker-compose.dev.yml down
