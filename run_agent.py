@@ -80,8 +80,8 @@ class AgentRunner:
         self.temp_compose_file = None
 
     def setup(self):
-        """Start the docker container."""
-        print(f"  Starting docker container...")
+        """Prepare docker-compose file for running commands."""
+        print(f"  Preparing docker environment...")
 
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         self.temp_compose_file = self.benchmark_dir / f"docker-compose-agent-{timestamp}.yml"
@@ -89,23 +89,24 @@ class AgentRunner:
         # Copy docker-compose file
         with open(self.benchmark_dir / "docker-compose.dev.yml", "r") as f:
             compose_content = f.read()
+
+        # Remove port mapping to avoid conflicts (not needed for run)
+        compose_content = compose_content.replace(
+            "    ports:\n      - \"3000:3000\"\n",
+            ""
+        )
+
         with open(self.temp_compose_file, "w") as f:
             f.write(compose_content)
 
-        # Start container
-        run_cmd(
-            ["docker-compose", "-f", str(self.temp_compose_file), "up", "--build", "-d"],
-            cwd=self.benchmark_dir,
-            capture_output=True
-        )
-        time.sleep(3)
+        return True
 
     def cleanup(self):
-        """Stop the docker container."""
-        print(f"  Stopping docker container...")
+        """Clean up temporary files."""
         if self.temp_compose_file and self.temp_compose_file.exists():
+            # Clean up any containers created by 'run'
             run_cmd(
-                ["docker-compose", "-f", str(self.temp_compose_file), "down"],
+                ["docker", "compose", "-f", str(self.temp_compose_file), "down", "--remove-orphans"],
                 cwd=self.benchmark_dir,
                 capture_output=True
             )
@@ -119,14 +120,17 @@ class AgentRunner:
             return False
 
         try:
-            self.setup()
+            if not self.setup():
+                return False
 
             print(f"  Running agent (timeout: {self.timeout}s)...")
 
-            # Run claude headless inside container
+            # Run claude headless inside container using 'run' (creates container, runs command, exits)
             # Command: cat prompt.md | claude -p --dangerously-skip-permissions
             agent_cmd = [
-                "docker-compose", "-f", str(self.temp_compose_file), "exec",
+                "docker", "compose", "-f", str(self.temp_compose_file), "run",
+                "--rm",  # Remove container after it exits
+                "--build",  # Build image if needed
                 "-e", f"ANTHROPIC_API_KEY={api_key}",
                 "-T",  # Disable pseudo-TTY
                 "dev", "bash", "-c",
