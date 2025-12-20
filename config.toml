@@ -9,5 +9,6 @@ ids = [
     # "004",  # jq-gojq
     # "005",  # charcoal-cli
     # "006",  # coreutils-cli
-    "007",  # gitleaks
+    # "007",  # gitleaks
+    "008",  # taskwarrior
 ]

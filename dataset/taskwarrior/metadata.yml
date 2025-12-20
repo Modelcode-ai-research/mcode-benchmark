@@ -1,0 +1,23 @@
+id: "008"
+name: taskwarrior
+type: cli
+source_language: cpp
+target_language: rust
+description: Taskwarrior CLI task manager translation from C++ to Rust
+
+complexity:
+  loc: 55274
+  test_count: 915
+
+architecture:
+  frameworks:
+    source: ["CMake"]
+    target: ["Cargo"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/GothenburgBitFactory/taskwarrior"
+  license: "MIT"
+
+notes: "Command-line task management utility with a rich feature set including recurrence, dependencies, tags, and custom reports"
