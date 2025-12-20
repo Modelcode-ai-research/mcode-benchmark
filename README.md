@@ -30,6 +30,10 @@ uv pip install -r requirements.txt
 # Copy environment template and add your API key
 cp .env.example .env
 # Edit .env and add ANTHROPIC_API_KEY
+
+# Copy config template and select benchmarks to run
+cp config.toml.example config.toml
+# Edit config.toml and uncomment desired benchmark IDs
 ```
 
 Requirements:

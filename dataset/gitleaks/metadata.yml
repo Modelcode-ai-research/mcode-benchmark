@@ -1,0 +1,23 @@
+id: "007"
+name: gitleaks
+type: cli
+source_language: go
+target_language: rust
+description: Secret detection CLI tool for scanning git repositories and files
+
+complexity:
+  loc: 22070
+  test_count: 35
+
+architecture:
+  frameworks:
+    source: ["cobra", "viper"]
+    target: ["clap"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/gitleaks/gitleaks"
+  license: "MIT"
+
+notes: "CLI tool that detects secrets/credentials in code. Tests cover directory scanning, stdin, git repo scanning, output formats (JSON, CSV, SARIF, JUnit), allowlists, and baseline comparison."

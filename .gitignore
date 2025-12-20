@@ -7,3 +7,4 @@ results
 *.pyc
 dataset/*/workspace/dst/
 dataset/*/docker-compose-agent-*.yml
+config.toml

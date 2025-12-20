@@ -1,0 +1,13 @@
+# MCode Benchmark Configuration
+# Copy this file to config.toml and uncomment the benchmarks you want to run.
+
+[benchmarks]
+ids = [
+    # "001",  # hello-world-api
+    # "002",  # task-management-api
+    # "003",  # realworld-api-java-typescript
+    # "004",  # jq-gojq
+    # "005",  # charcoal-cli
+    # "006",  # coreutils-cli
+    # "007",  # gitleaks
+]
