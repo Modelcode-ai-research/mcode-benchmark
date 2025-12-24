@@ -10,6 +10,7 @@ import time
 import sys
 import shutil
 import argparse
+import json
 import os
 import tomllib
 from datetime import datetime
@@ -125,8 +126,12 @@ class AgentRunner:
 
             print(f"  Running agent (timeout: {self.timeout}s)...")
 
+            # Temp output file inside container (workspace is mounted)
+            container_output = "/workspace/agent_output.jsonl"
+            host_output = self.benchmark_dir / "workspace" / "agent_output.jsonl"
+
             # Run claude headless inside container using 'run' (creates container, runs command, exits)
-            # Command: cat prompt.md | claude -p --dangerously-skip-permissions
+            # Claude output is redirected to a file inside container to keep it separate from Docker build logs
             agent_cmd = [
                 "docker", "compose", "-f", str(self.temp_compose_file), "run",
                 "--rm",  # Remove container after it exits
@@ -134,40 +139,56 @@ class AgentRunner:
                 "-e", f"ANTHROPIC_API_KEY={api_key}",
                 "-T",  # Disable pseudo-TTY
                 "dev", "bash", "-c",
-                "cd /workspace && cat prompt.md | IS_SANDBOX=true claude -p --dangerously-skip-permissions --model claude-opus-4-5-20251101"
+                f"cd /workspace && cat prompt.md | IS_SANDBOX=true claude -p --dangerously-skip-permissions --model claude-opus-4-5-20251101 --output-format stream-json --verbose > {container_output}"
             ]
 
             start_time = time.time()
+            timed_out = False
+            exit_code = -1
 
+            try:
+                # Run agent, Docker build logs go to stdout (not captured)
+                result = run_cmd(
+                    agent_cmd,
+                    cwd=self.benchmark_dir,
+                    timeout=self.timeout
+                )
+                elapsed = time.time() - start_time
+                exit_code = result.returncode
+                success = exit_code == 0
+
+            except subprocess.TimeoutExpired:
+                elapsed = time.time() - start_time
+                timed_out = True
+                success = False
+
+            # Write final log file with metadata + claude output + status
             with open(self.log_file, 'w') as log:
-                log.write(f"MCode Agent Log\n")
-                log.write(f"Benchmark: {self.benchmark_info['name']}\n")
-                log.write(f"ID: {self.benchmark_id}\n")
-                log.write(f"Timestamp: {datetime.now().isoformat()}\n")
-                log.write(f"Timeout: {self.timeout}s\n")
-                log.write(f"\n{'='*70}\n\n")
-                log.flush()
+                # Write metadata as first JSON line
+                metadata = {
+                    "type": "mcode_metadata",
+                    "benchmark": self.benchmark_info['name'],
+                    "id": self.benchmark_id,
+                    "timestamp": datetime.now().isoformat(),
+                    "timeout": self.timeout
+                }
+                log.write(json.dumps(metadata) + "\n")
 
-                try:
-                    result = run_cmd(
-                        agent_cmd,
-                        cwd=self.benchmark_dir,
-                        stdout=log,
-                        stderr=subprocess.STDOUT,
-                        timeout=self.timeout
-                    )
-                    elapsed = time.time() - start_time
-                    success = result.returncode == 0
+                # Append Claude's output if it exists
+                if host_output.exists():
+                    with open(host_output, 'r') as claude_log:
+                        log.write(claude_log.read())
+                    host_output.unlink()  # Clean up temp file
 
-                    log.write(f"\n{'='*70}\n")
-                    log.write(f"Exit code: {result.returncode}\n")
-                    log.write(f"Elapsed: {elapsed:.1f}s\n")
-
-                except subprocess.TimeoutExpired:
-                    elapsed = time.time() - start_time
-                    log.write(f"\n{'='*70}\n")
-                    log.write(f"TIMEOUT after {elapsed:.1f}s\n")
-                    success = False
+                # Write final status
+                status = {
+                    "type": "mcode_status",
+                    "exit_code": exit_code,
+                    "elapsed_seconds": round(elapsed, 1),
+                    "success": success,
+                    "timeout": timed_out
+                }
+                log.write(json.dumps(status) + "\n")
 
             if success:
                 print(f"  ✅ Agent completed ({elapsed:.1f}s)")
@@ -235,7 +256,7 @@ def main():
         print(f"[{benchmark_id}] {info['name']}")
         print("="*70)
 
-        log_file = log_session_dir / f"{info['name']}.log"
+        log_file = log_session_dir / f"{info['name']}.jsonl"
         runner = AgentRunner(benchmark_id, info, log_file, args.timeout)
         success = runner.run()
         results.append({"id": benchmark_id, "name": info["name"], "success": success})
