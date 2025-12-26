@@ -1,0 +1,23 @@
+id: "012"
+name: toml
+type: cli
+source_language: go
+target_language: python
+description: TOML parser - Go to Python translation using toml-test suite
+
+complexity:
+  loc: 13929  # Auto-calculate with: python3 scripts/generate_metadata.py -b toml
+  test_count: 647  # TOML 1.0.0 tests from toml-test suite (31 edge cases excluded)
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/BurntSushi/toml"
+  license: "MIT"
+
+notes: "TOML parser with stdin/stdout decoder interface. Tests use official toml-test suite (TOML 1.0.0)."
