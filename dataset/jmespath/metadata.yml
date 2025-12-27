@@ -1,0 +1,23 @@
+id: "013"
+name: jmespath
+type: cli
+source_language: go
+target_language: rust
+description: JMESPath JSON query language - Go to Rust translation
+
+complexity:
+  loc: 0  # Auto-calculate with: python3 scripts/generate_metadata.py -b jmespath
+  test_count: 888  # JMESPath compliance tests (4 edge cases excluded)
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/jmespath/go-jmespath"
+  license: "Apache-2.0"
+
+notes: "JMESPath query language for JSON. Uses official jmespath.test compliance suite."

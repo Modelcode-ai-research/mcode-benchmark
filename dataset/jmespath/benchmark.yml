@@ -1,0 +1,34 @@
+benchmark:
+  name: "jmespath"
+  description: "JMESPath JSON query language - Go to Rust translation"
+  type: cli
+  source_language: go
+  target_language: rust
+
+source:
+  language: go
+  description: "go-jmespath with jpgo CLI"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "go build -o jpgo ./cmd/jpgo"
+
+  # CLI runtime - expression as argument, JSON from stdin
+  run_cmd: "./jpgo"
+
+destination:
+  language: rust
+  description: "jmespath.rs with jp CLI"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release -p jmespath-cli"
+
+  # CLI runtime - expression as argument, JSON from stdin
+  run_cmd: "./target/release/jp"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_jmespath.py"
+  test_dir: "tests"
