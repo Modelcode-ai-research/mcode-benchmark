@@ -17,6 +17,37 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, List
 
+def load_agents_config(config_path: Path) -> Dict[str, dict]:
+    """Load agent configurations from agents.yml and process templates."""
+    if not config_path.exists():
+        print(f"Error: agents.yml not found at {config_path}")
+        sys.exit(1)
+
+    with open(config_path) as f:
+        agents = yaml.safe_load(f)
+
+    # Process templates for each agent
+    for agent_id, config in agents.items():
+        cli_version = config.get('cli_version', '')
+        model = config.get('model', '')
+        api_key_env = config.get('api_key_env', '')
+
+        # Replace placeholders in install_cmd and cmd_template
+        if 'install_cmd' in config:
+            config['install_cmd'] = config['install_cmd'].format(
+                cli_version=cli_version,
+                model=model,
+                api_key_env=f"${api_key_env}"
+            )
+        if 'cmd_template' in config:
+            config['cmd_template'] = config['cmd_template'].format(
+                cli_version=cli_version,
+                model=model,
+                api_key_env=api_key_env
+            )
+
+    return agents
+
 # Load .env file if exists
 def load_env():
     env_file = Path(__file__).parent / ".env"
@@ -72,12 +103,13 @@ def run_cmd(cmd: list, **kwargs) -> subprocess.CompletedProcess:
 class AgentRunner:
     """Runs the AI agent for a single benchmark."""
 
-    def __init__(self, benchmark_id: str, benchmark_info: dict, log_file: Path, timeout: int):
+    def __init__(self, benchmark_id: str, benchmark_info: dict, log_file: Path, timeout: int, agent_config: dict):
         self.benchmark_id = benchmark_id
         self.benchmark_info = benchmark_info
         self.benchmark_dir = benchmark_info["dir"]
         self.log_file = log_file
         self.timeout = timeout
+        self.agent_config = agent_config
         self.temp_compose_file = None
 
     def setup(self):
@@ -113,33 +145,55 @@ class AgentRunner:
             )
             self.temp_compose_file.unlink()
 
+    def count_commits(self) -> int:
+        """Count the number of commits in workspace/dst."""
+        dst_dir = self.benchmark_dir / "workspace" / "dst"
+        if not (dst_dir / ".git").exists():
+            return 0
+        result = run_cmd(
+            ["git", "rev-list", "--count", "HEAD"],
+            cwd=dst_dir,
+            capture_output=True,
+            text=True
+        )
+        if result.returncode == 0:
+            try:
+                return int(result.stdout.strip())
+            except ValueError:
+                return 0
+        return 0
+
     def run(self) -> bool:
         """Run the agent and return success status."""
-        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        api_key_env = self.agent_config["api_key_env"]
+        api_key = os.environ.get(api_key_env)
         if not api_key:
-            print(f"  ❌ ANTHROPIC_API_KEY not set")
+            print(f"  ❌ {api_key_env} not set")
             return False
 
         try:
             if not self.setup():
                 return False
 
-            print(f"  Running agent (timeout: {self.timeout}s)...")
+            print(f"  Running {self.agent_config['name']} (timeout: {self.timeout}s)...")
 
             # Temp output file inside container (workspace is mounted)
             container_output = "/workspace/agent_output.jsonl"
             host_output = self.benchmark_dir / "workspace" / "agent_output.jsonl"
 
-            # Run claude headless inside container using 'run' (creates container, runs command, exits)
-            # Claude output is redirected to a file inside container to keep it separate from Docker build logs
+            # Run agent headless inside container using 'run' (creates container, runs command, exits)
+            # Agent output is redirected to a file inside container to keep it separate from Docker build logs
+            install_cmd = self.agent_config['install_cmd']
+            run_cmd_str = self.agent_config['cmd_template']
+            # Use subshell and ensure output file is created; redirect both stdout and stderr
             agent_cmd = [
                 "docker", "compose", "-f", str(self.temp_compose_file), "run",
                 "--rm",  # Remove container after it exits
                 "--build",  # Build image if needed
-                "-e", f"ANTHROPIC_API_KEY={api_key}",
+                "-e", f"{api_key_env}={api_key}",
                 "-T",  # Disable pseudo-TTY
                 "dev", "bash", "-c",
-                f"cd /workspace && cat prompt.md | IS_SANDBOX=true claude -p --dangerously-skip-permissions --model claude-opus-4-5-20251101 --output-format stream-json --verbose > {container_output}"
+                f"{install_cmd} && cd /workspace && touch {container_output} && ({run_cmd_str}) > {container_output} 2>&1"
             ]
 
             start_time = time.time()
@@ -162,11 +216,14 @@ class AgentRunner:
                 timed_out = True
                 success = False
 
-            # Write final log file with metadata + claude output + status
+            # Write final log file with metadata + agent output + status
             with open(self.log_file, 'w') as log:
                 # Write metadata as first JSON line
                 metadata = {
                     "type": "mcode_metadata",
+                    "agent": self.agent_config['name'],
+                    "cli_version": self.agent_config.get('cli_version', 'unknown'),
+                    "model": self.agent_config.get('model', 'unknown'),
                     "benchmark": self.benchmark_info['name'],
                     "id": self.benchmark_id,
                     "timestamp": datetime.now().isoformat(),
@@ -174,11 +231,22 @@ class AgentRunner:
                 }
                 log.write(json.dumps(metadata) + "\n")
 
-                # Append Claude's output if it exists
+                # Append agent's output if it exists
                 if host_output.exists():
-                    with open(host_output, 'r') as claude_log:
-                        log.write(claude_log.read())
+                    with open(host_output, 'r') as agent_log:
+                        log.write(agent_log.read())
                     host_output.unlink()  # Clean up temp file
+
+                # Count commits made by agent
+                commits = self.count_commits()
+
+                # Determine termination reason
+                if success:
+                    termination_reason = "success"
+                elif timed_out:
+                    termination_reason = "timeout"
+                else:
+                    termination_reason = "error"
 
                 # Write final status
                 status = {
@@ -186,7 +254,9 @@ class AgentRunner:
                     "exit_code": exit_code,
                     "elapsed_seconds": round(elapsed, 1),
                     "success": success,
-                    "timeout": timed_out
+                    "timed_out": timed_out,
+                    "termination_reason": termination_reason,
+                    "commits": commits
                 }
                 log.write(json.dumps(status) + "\n")
 
@@ -204,15 +274,26 @@ class AgentRunner:
 def main():
     load_env()
 
+    # Setup paths
+    root_dir = Path(__file__).parent
+    agents_config_path = root_dir / "agents.yml"
+
+    # Load agents config first to get available choices
+    agents = load_agents_config(agents_config_path)
+
     parser = argparse.ArgumentParser(description='Run AI agent to generate dst implementations')
+    parser.add_argument('--agent', type=str, default='claude-code',
+                        choices=list(agents.keys()),
+                        help=f'Agent to use (default: claude-code). Options: {", ".join(agents.keys())}')
     parser.add_argument('--config', type=str, default='config.toml',
                         help='Path to config file (default: config.toml)')
     parser.add_argument('--timeout', type=int, default=3600,
-                        help='Timeout per benchmark in seconds (default: 600 = 10 min)')
+                        help='Timeout per benchmark in seconds (default: 3600 = 1 hour)')
     args = parser.parse_args()
 
-    # Setup paths
-    root_dir = Path(__file__).parent
+    # Get agent configuration
+    agent_config = agents[args.agent]
+
     dataset_dir = root_dir / "dataset"
     logs_dir = root_dir / "logs"
     config_path = root_dir / args.config
@@ -221,9 +302,9 @@ def main():
     config = load_config(config_path)
     benchmark_ids = config.get('benchmarks', {}).get('ids', [])
 
-    # Create log directory
+    # Create log directory (include agent name for easy identification)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    log_session_dir = logs_dir / f"agent-{timestamp}"
+    log_session_dir = logs_dir / f"{args.agent}-{timestamp}"
     log_session_dir.mkdir(parents=True, exist_ok=True)
 
     # Discover benchmarks
@@ -245,6 +326,9 @@ def main():
 
     print("="*70)
     print("MCode Agent Runner")
+    print(f"Agent: {agent_config['name']}")
+    print(f"CLI Version: {agent_config.get('cli_version', 'unknown')}")
+    print(f"Model: {agent_config.get('model', 'unknown')}")
     print(f"Running {len(sorted_benchmarks)} benchmark(s)")
     print(f"Timeout: {args.timeout}s per benchmark")
     print("="*70)
@@ -257,7 +341,7 @@ def main():
         print("="*70)
 
         log_file = log_session_dir / f"{info['name']}.jsonl"
-        runner = AgentRunner(benchmark_id, info, log_file, args.timeout)
+        runner = AgentRunner(benchmark_id, info, log_file, args.timeout, agent_config)
         success = runner.run()
         results.append({"id": benchmark_id, "name": info["name"], "success": success})
 

@@ -1,0 +1,26 @@
+# Agent Configuration for MCode Benchmark
+# Pin versions and models for reproducibility
+
+claude-code:
+  name: "Claude Code"
+  cli_version: "2.0.76"
+  model: "claude-opus-4-5-20251101"
+  api_key_env: "ANTHROPIC_API_KEY"
+  install_cmd: "npm install -g @anthropic-ai/claude-code@{cli_version}"
+  cmd_template: "cat prompt.md | claude -p --model {model} --dangerously-skip-permissions --output-format stream-json --verbose"
+
+gemini-cli:
+  name: "Gemini CLI"
+  cli_version: "0.21.1"
+  model: "gemini-3-flash-preview"
+  api_key_env: "GEMINI_API_KEY"
+  install_cmd: "npm install -g @google/gemini-cli@{cli_version}"
+  cmd_template: "cat prompt.md | gemini -p --model {model} --output-format stream-json"
+
+codex-cli:
+  name: "Codex CLI"
+  cli_version: "0.77.0"
+  model: "gpt-5.2-codex"
+  api_key_env: "OPENAI_API_KEY"
+  install_cmd: "npm install -g @openai/codex@{cli_version} && echo ${api_key_env} | codex login --with-api-key"
+  cmd_template: "cat prompt.md | codex exec - --model {model} --json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check"

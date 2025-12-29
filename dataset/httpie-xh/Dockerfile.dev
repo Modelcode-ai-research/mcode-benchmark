@@ -35,12 +35,12 @@ RUN pip3 install pytest pytest-httpbin responses pytest-mock
 RUN curl https://sh.rustup.rs -sSf | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
-# Install Node.js and Claude Code
+# Install Node.js 20.x LTS
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     apt-get install -y nodejs && \
     rm -rf /var/lib/apt/lists/*
 
-RUN npm install -g @anthropic-ai/claude-code
+# Node.js is available for installing AI agent CLIs at runtime
 
 WORKDIR /workspace
 

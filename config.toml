@@ -3,12 +3,17 @@
 
 [benchmarks]
 ids = [
-    # "001",  # hello-world-api
+    "001",  # hello-world-api
     # "002",  # task-management-api
     # "003",  # realworld-api-java-typescript
     # "004",  # jq-gojq
     # "005",  # charcoal-cli
     # "006",  # coreutils-cli
     # "007",  # gitleaks
-    "008",  # taskwarrior
+    # "008",  # taskwarrior
+    # "009",  # tokei
+    # "010",  # thumbor
+    # "011",  # httpie-xh
+    # "012",  # toml
+    # "013",  # jmespath
 ]

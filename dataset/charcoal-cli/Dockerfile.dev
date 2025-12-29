@@ -36,8 +36,7 @@ RUN ln -sf /usr/bin/python3.10 /usr/bin/python
 RUN git config --global user.name "Test User" && \
     git config --global user.email "test@example.com"
 
-# Install Claude Code
-RUN npm install -g @anthropic-ai/claude-code
+# Node.js is available for installing AI agent CLIs at runtime
 
 WORKDIR /workspace
 
