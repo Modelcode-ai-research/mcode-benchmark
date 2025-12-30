@@ -9,6 +9,7 @@ import json
 import shutil
 import sys
 import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -36,6 +37,7 @@ def load_experiment_config(config_path: Path) -> dict:
     # Set defaults
     config.setdefault('timeout', 3600)
     config.setdefault('description', '')
+    config.setdefault('parallel', 1)
 
     return config
 
@@ -97,6 +99,71 @@ def get_agent_config(agents: dict, agent_name: str, model_override: Optional[str
     return process_agent_config(agent_config)
 
 
+def run_single_benchmark(
+    benchmark_name: str,
+    dataset_dir: Path,
+    exp_dir: Path,
+    agent_config: dict,
+    timeout: int
+) -> dict:
+    """
+    Run agent and tests for a single benchmark.
+    This function is designed to be called in parallel.
+    """
+    print(f"\n{'=' * 70}")
+    print(f"[START] Benchmark: {benchmark_name}")
+    print("=" * 70)
+
+    # Create benchmark output directory
+    benchmark_output_dir = exp_dir / benchmark_name
+    benchmark_output_dir.mkdir(exist_ok=True)
+
+    # Get benchmark source directory
+    benchmark_src_dir = dataset_dir / benchmark_name
+
+    # Initialize result record
+    result = {
+        "agent": agent_config['name'],
+        "cli_version": agent_config.get('cli_version', 'unknown'),
+        "model": agent_config.get('model', 'unknown'),
+        "benchmark": benchmark_name,
+    }
+
+    # Run agent
+    print(f"  [{benchmark_name}] Running Agent...")
+    agent_result = run_agent_for_benchmark(
+        benchmark_name=benchmark_name,
+        benchmark_dir=benchmark_src_dir,
+        agent_config=agent_config,
+        output_dir=benchmark_output_dir,
+        timeout=timeout
+    )
+
+    result["time_seconds"] = agent_result.get("elapsed_seconds", 0)
+    result["commits"] = agent_result.get("commits", 0)
+    result["termination_reason"] = agent_result.get("termination_reason", "unknown")
+
+    # Run tests
+    print(f"  [{benchmark_name}] Running Tests...")
+    test_result = run_tests_for_benchmark(
+        benchmark_name=benchmark_name,
+        benchmark_dir=benchmark_src_dir,
+        output_dir=benchmark_output_dir,
+        test_target="dst"
+    )
+
+    result["build_success"] = test_result.get("build_success", False)
+    result["tests_passed"] = test_result.get("tests_passed", 0)
+    result["tests_total"] = test_result.get("tests_total", 0)
+    result["pass_rate"] = test_result.get("pass_rate", 0.0)
+
+    # Print benchmark summary
+    build_status = "✅" if result["build_success"] else "❌"
+    print(f"\n[DONE] {benchmark_name}: {build_status} {result['tests_passed']}/{result['tests_total']} ({result['pass_rate']:.1%}) in {result['time_seconds']}s")
+
+    return result
+
+
 def run_experiment(config_path: Path):
     """Main experiment runner."""
     # Setup paths
@@ -138,71 +205,66 @@ def run_experiment(config_path: Path):
     print(f"Agent: {agent_config['name']}")
     print(f"CLI Version: {agent_config.get('cli_version', 'unknown')}")
     print(f"Model: {agent_config.get('model', 'unknown')}")
+    parallel = experiment_config['parallel']
     print(f"Benchmarks: {', '.join(experiment_config['benchmarks'])}")
     print(f"Timeout: {experiment_config['timeout']}s per benchmark")
+    print(f"Parallel: {parallel}")
     print("=" * 70)
 
     # Results collector
     results = []
+    benchmarks = experiment_config['benchmarks']
 
-    # Run each benchmark
-    for benchmark_name in experiment_config['benchmarks']:
-        print(f"\n{'=' * 70}")
-        print(f"Benchmark: {benchmark_name}")
-        print("=" * 70)
+    if parallel <= 1:
+        # Sequential execution
+        for benchmark_name in benchmarks:
+            result = run_single_benchmark(
+                benchmark_name=benchmark_name,
+                dataset_dir=dataset_dir,
+                exp_dir=exp_dir,
+                agent_config=agent_config,
+                timeout=experiment_config['timeout']
+            )
+            results.append(result)
+    else:
+        # Parallel execution
+        print(f"\nRunning {len(benchmarks)} benchmarks with {parallel} workers...")
+        with ProcessPoolExecutor(max_workers=parallel) as executor:
+            # Submit all benchmark jobs
+            future_to_benchmark = {
+                executor.submit(
+                    run_single_benchmark,
+                    benchmark_name=benchmark_name,
+                    dataset_dir=dataset_dir,
+                    exp_dir=exp_dir,
+                    agent_config=agent_config,
+                    timeout=experiment_config['timeout']
+                ): benchmark_name
+                for benchmark_name in benchmarks
+            }
 
-        # Create benchmark output directory
-        benchmark_output_dir = exp_dir / benchmark_name
-        benchmark_output_dir.mkdir(exist_ok=True)
-
-        # Get benchmark source directory
-        benchmark_src_dir = dataset_dir / benchmark_name
-
-        # Initialize result record
-        result = {
-            "agent": agent_config['name'],
-            "cli_version": agent_config.get('cli_version', 'unknown'),
-            "model": agent_config.get('model', 'unknown'),
-            "benchmark": benchmark_name,
-        }
-
-        # Run agent
-        print(f"\n  --- Running Agent ---")
-        agent_result = run_agent_for_benchmark(
-            benchmark_name=benchmark_name,
-            benchmark_dir=benchmark_src_dir,
-            agent_config=agent_config,
-            output_dir=benchmark_output_dir,
-            timeout=experiment_config['timeout']
-        )
-
-        result["time_seconds"] = agent_result.get("elapsed_seconds", 0)
-        result["commits"] = agent_result.get("commits", 0)
-        result["termination_reason"] = agent_result.get("termination_reason", "unknown")
-
-        # Run tests (only if agent didn't timeout/error completely)
-        print(f"\n  --- Running Tests ---")
-        test_result = run_tests_for_benchmark(
-            benchmark_name=benchmark_name,
-            benchmark_dir=benchmark_src_dir,
-            output_dir=benchmark_output_dir,
-            test_target="dst"
-        )
-
-        result["build_success"] = test_result.get("build_success", False)
-        result["tests_passed"] = test_result.get("tests_passed", 0)
-        result["tests_total"] = test_result.get("tests_total", 0)
-        result["pass_rate"] = test_result.get("pass_rate", 0.0)
-
-        results.append(result)
-
-        # Print benchmark summary
-        print(f"\n  --- Benchmark Summary ---")
-        build_status = "✅" if result["build_success"] else "❌"
-        print(f"  Build: {build_status}")
-        print(f"  Tests: {result['tests_passed']}/{result['tests_total']} ({result['pass_rate']:.1%})")
-        print(f"  Time: {result['time_seconds']}s")
-        print(f"  Commits: {result['commits']}")
+            # Collect results as they complete
+            for future in as_completed(future_to_benchmark):
+                benchmark_name = future_to_benchmark[future]
+                try:
+                    result = future.result()
+                    results.append(result)
+                except Exception as e:
+                    print(f"[ERROR] {benchmark_name} failed with exception: {e}")
+                    results.append({
+                        "agent": agent_config['name'],
+                        "cli_version": agent_config.get('cli_version', 'unknown'),
+                        "model": agent_config.get('model', 'unknown'),
+                        "benchmark": benchmark_name,
+                        "time_seconds": 0,
+                        "commits": 0,
+                        "termination_reason": "exception",
+                        "build_success": False,
+                        "tests_passed": 0,
+                        "tests_total": 0,
+                        "pass_rate": 0.0,
+                        "error": str(e)
+                    })
 
     # Generate summary.jsonl
     print(f"\n{'=' * 70}")

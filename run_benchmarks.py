@@ -193,8 +193,15 @@ class BenchmarkRunner:
             compose_content = f.read()
         compose_content = compose_content.replace("./workspace:", f"./{self.temp_workspace.name}:")
 
+        # Remove port mapping to avoid conflicts when running in parallel
+        # Tests run inside the container, so host port mapping is not needed
+        compose_content = re.sub(
+            r'    ports:\n      - "\d+:\d+"\n',
+            "",
+            compose_content
+        )
+
         # Make container name unique to avoid conflicts
-        import re
         compose_content = re.sub(
             r'container_name:\s*\S+',
             f'container_name: {self.container_name}',
