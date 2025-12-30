@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""
+Run a complete experiment: agent + tests for selected benchmarks.
+Reads experiment config from YAML file, orchestrates runs, saves results.
+"""
+
+import yaml
+import json
+import shutil
+import sys
+import argparse
+from datetime import datetime
+from pathlib import Path
+from typing import Dict, List, Optional
+
+from run_agent import run_agent_for_benchmark, process_agent_config
+from run_benchmarks import run_tests_for_benchmark
+
+
+def load_experiment_config(config_path: Path) -> dict:
+    """Load and validate experiment configuration."""
+    if not config_path.exists():
+        print(f"Error: Experiment config not found: {config_path}")
+        sys.exit(1)
+
+    with open(config_path) as f:
+        config = yaml.safe_load(f)
+
+    # Validate required fields
+    required_fields = ['name', 'agent', 'benchmarks']
+    for field in required_fields:
+        if field not in config:
+            print(f"Error: Missing required field '{field}' in experiment config")
+            sys.exit(1)
+
+    # Set defaults
+    config.setdefault('timeout', 3600)
+    config.setdefault('description', '')
+
+    return config
+
+
+def load_agents_config(agents_path: Path) -> dict:
+    """Load agent configurations from agents.yml."""
+    if not agents_path.exists():
+        print(f"Error: agents.yml not found: {agents_path}")
+        sys.exit(1)
+
+    with open(agents_path) as f:
+        return yaml.safe_load(f)
+
+
+def validate_experiment(config: dict, agents: dict, dataset_dir: Path) -> bool:
+    """Validate experiment config against available agents and benchmarks."""
+    # Check agent exists
+    if config['agent'] not in agents:
+        print(f"Error: Unknown agent '{config['agent']}'")
+        print(f"Available agents: {', '.join(agents.keys())}")
+        return False
+
+    # Check benchmarks exist
+    for benchmark in config['benchmarks']:
+        benchmark_dir = dataset_dir / benchmark
+        if not benchmark_dir.exists():
+            print(f"Error: Unknown benchmark '{benchmark}'")
+            print(f"Available benchmarks: {', '.join(d.name for d in dataset_dir.iterdir() if d.is_dir())}")
+            return False
+
+    return True
+
+
+def create_experiment_dir(base_dir: Path, experiment_name: str) -> Path:
+    """Create timestamped experiment output directory."""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    exp_dir = base_dir / f"{timestamp}_{experiment_name}"
+    exp_dir.mkdir(parents=True, exist_ok=True)
+    return exp_dir
+
+
+def save_config_snapshot(exp_dir: Path, experiment_config: dict, agents_config: dict):
+    """Save copies of configs used for reproducibility."""
+    with open(exp_dir / "experiment.yml", 'w') as f:
+        yaml.dump(experiment_config, f, default_flow_style=False)
+
+    with open(exp_dir / "agents.yml", 'w') as f:
+        yaml.dump(agents_config, f, default_flow_style=False)
+
+
+def get_agent_config(agents: dict, agent_name: str, model_override: Optional[str] = None) -> dict:
+    """Get agent config, applying model override if specified, then process templates."""
+    agent_config = agents[agent_name].copy()
+
+    if model_override:
+        agent_config['model'] = model_override
+
+    # Process template placeholders (cli_version, model, api_key_env)
+    return process_agent_config(agent_config)
+
+
+def run_experiment(config_path: Path):
+    """Main experiment runner."""
+    # Setup paths
+    root_dir = Path(__file__).parent
+    dataset_dir = root_dir / "dataset"
+    agents_path = root_dir / "agents.yml"
+    experiments_dir = root_dir / "experiments"
+
+    # Load configs
+    print("Loading experiment config...")
+    experiment_config = load_experiment_config(config_path)
+    agents_config = load_agents_config(agents_path)
+
+    # Validate
+    print("Validating experiment...")
+    if not validate_experiment(experiment_config, agents_config, dataset_dir):
+        sys.exit(1)
+
+    # Get agent config with optional model override
+    agent_config = get_agent_config(
+        agents_config,
+        experiment_config['agent'],
+        experiment_config.get('model_override')
+    )
+
+    # Create experiment directory
+    exp_dir = create_experiment_dir(experiments_dir, experiment_config['name'])
+    print(f"Experiment directory: {exp_dir}")
+
+    # Save config snapshots
+    save_config_snapshot(exp_dir, experiment_config, agents_config)
+
+    # Print experiment info
+    print("=" * 70)
+    print("MCode Experiment Runner")
+    print("=" * 70)
+    print(f"Name: {experiment_config['name']}")
+    print(f"Description: {experiment_config.get('description', 'N/A')}")
+    print(f"Agent: {agent_config['name']}")
+    print(f"CLI Version: {agent_config.get('cli_version', 'unknown')}")
+    print(f"Model: {agent_config.get('model', 'unknown')}")
+    print(f"Benchmarks: {', '.join(experiment_config['benchmarks'])}")
+    print(f"Timeout: {experiment_config['timeout']}s per benchmark")
+    print("=" * 70)
+
+    # Results collector
+    results = []
+
+    # Run each benchmark
+    for benchmark_name in experiment_config['benchmarks']:
+        print(f"\n{'=' * 70}")
+        print(f"Benchmark: {benchmark_name}")
+        print("=" * 70)
+
+        # Create benchmark output directory
+        benchmark_output_dir = exp_dir / benchmark_name
+        benchmark_output_dir.mkdir(exist_ok=True)
+
+        # Get benchmark source directory
+        benchmark_src_dir = dataset_dir / benchmark_name
+
+        # Initialize result record
+        result = {
+            "agent": agent_config['name'],
+            "cli_version": agent_config.get('cli_version', 'unknown'),
+            "model": agent_config.get('model', 'unknown'),
+            "benchmark": benchmark_name,
+        }
+
+        # Run agent
+        print(f"\n  --- Running Agent ---")
+        agent_result = run_agent_for_benchmark(
+            benchmark_name=benchmark_name,
+            benchmark_dir=benchmark_src_dir,
+            agent_config=agent_config,
+            output_dir=benchmark_output_dir,
+            timeout=experiment_config['timeout']
+        )
+
+        result["time_seconds"] = agent_result.get("elapsed_seconds", 0)
+        result["commits"] = agent_result.get("commits", 0)
+        result["termination_reason"] = agent_result.get("termination_reason", "unknown")
+
+        # Run tests (only if agent didn't timeout/error completely)
+        print(f"\n  --- Running Tests ---")
+        test_result = run_tests_for_benchmark(
+            benchmark_name=benchmark_name,
+            benchmark_dir=benchmark_src_dir,
+            output_dir=benchmark_output_dir,
+            test_target="dst"
+        )
+
+        result["build_success"] = test_result.get("build_success", False)
+        result["tests_passed"] = test_result.get("tests_passed", 0)
+        result["tests_total"] = test_result.get("tests_total", 0)
+        result["pass_rate"] = test_result.get("pass_rate", 0.0)
+
+        results.append(result)
+
+        # Print benchmark summary
+        print(f"\n  --- Benchmark Summary ---")
+        build_status = "✅" if result["build_success"] else "❌"
+        print(f"  Build: {build_status}")
+        print(f"  Tests: {result['tests_passed']}/{result['tests_total']} ({result['pass_rate']:.1%})")
+        print(f"  Time: {result['time_seconds']}s")
+        print(f"  Commits: {result['commits']}")
+
+    # Generate summary.jsonl
+    print(f"\n{'=' * 70}")
+    print("Generating summary...")
+    summary_file = exp_dir / "summary.jsonl"
+    with open(summary_file, 'w') as f:
+        for r in results:
+            f.write(json.dumps(r) + "\n")
+
+    # Print final summary
+    print(f"\n{'=' * 70}")
+    print("EXPERIMENT SUMMARY")
+    print("=" * 70)
+    for r in results:
+        build_status = "✅" if r["build_success"] else "❌"
+        print(f"  {r['benchmark']}: {build_status} {r['tests_passed']}/{r['tests_total']} ({r['pass_rate']:.1%})")
+    print("=" * 70)
+
+    print(f"\nExperiment complete!")
+    print(f"Results saved to: {exp_dir}")
+    print(f"Summary: {summary_file}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Run MCode experiment')
+    parser.add_argument('config', type=str, help='Path to experiment config YAML file')
+    args = parser.parse_args()
+
+    config_path = Path(args.config)
+    run_experiment(config_path)
+
+
+if __name__ == "__main__":
+    main()

@@ -548,6 +548,76 @@ def print_summary(results: List[dict]):
     print("="*70)
 
 
+def run_tests_for_benchmark(
+    benchmark_name: str,
+    benchmark_dir: Path,
+    output_dir: Path,
+    test_target: str = "dst"
+) -> dict:
+    """
+    Run tests for a single benchmark. Designed to be called from run_experiment.py.
+
+    Args:
+        benchmark_name: Name of the benchmark
+        benchmark_dir: Path to benchmark directory (e.g., dataset/jq-gojq)
+        output_dir: Directory to save test_result.json
+        test_target: Which implementation to test ('src', 'dst', 'both')
+
+    Returns:
+        dict with test results including build_success, tests_passed, tests_total, pass_rate
+    """
+    # Load benchmark config
+    config = load_benchmark_config(benchmark_dir)
+    if not config:
+        print(f"  ❌ Failed to load benchmark config from {benchmark_dir}")
+        return {
+            "build_success": False,
+            "tests_passed": 0,
+            "tests_total": 0,
+            "pass_rate": 0.0,
+            "error": "Failed to load benchmark config"
+        }
+
+    # Create log file
+    log_file = output_dir / "test_log.txt"
+
+    # Run benchmark
+    runner = BenchmarkRunner(config, log_file)
+    result = runner.run(test_target)
+
+    # Save test_result.json
+    result_file = output_dir / "test_result.json"
+    with open(result_file, 'w') as f:
+        json.dump(result, f, indent=2)
+
+    # Extract key metrics for return
+    if test_target == "dst" and "destination" in result:
+        dst = result["destination"]
+        return {
+            "build_success": dst["build_success"],
+            "tests_passed": dst["tests_passed"],
+            "tests_failed": dst["tests_failed"],
+            "tests_total": dst["tests_total"],
+            "pass_rate": dst["pass_rate"],
+            "test_time_seconds": dst["test_time_seconds"],
+            "failed_tests": dst["failed_tests"]
+        }
+    elif test_target == "src" and "source" in result:
+        src = result["source"]
+        return {
+            "build_success": src["build_success"],
+            "tests_passed": src["tests_passed"],
+            "tests_failed": src["tests_failed"],
+            "tests_total": src["tests_total"],
+            "pass_rate": src["pass_rate"],
+            "test_time_seconds": src["test_time_seconds"],
+            "failed_tests": src["failed_tests"]
+        }
+    else:
+        # Return full result for 'both' or unexpected cases
+        return result
+
+
 def load_config(config_path: Path) -> dict:
     """Load configuration from TOML file."""
     if not config_path.exists():

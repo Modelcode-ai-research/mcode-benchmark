@@ -7,7 +7,7 @@ claude-code:
   model: "claude-opus-4-5-20251101"
   api_key_env: "ANTHROPIC_API_KEY"
   install_cmd: "npm install -g @anthropic-ai/claude-code@{cli_version}"
-  cmd_template: "cat prompt.md | claude -p --model {model} --dangerously-skip-permissions --output-format stream-json --verbose"
+  cmd_template: "cat prompt.md | IS_SANDBOX=true claude -p --model {model} --dangerously-skip-permissions --output-format stream-json --verbose"
 
 gemini-cli:
   name: "Gemini CLI"

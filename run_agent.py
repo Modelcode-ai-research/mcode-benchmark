@@ -17,6 +17,33 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, List
 
+def process_agent_config(config: dict) -> dict:
+    """
+    Process a single agent config, replacing template placeholders.
+    Can be used after loading from agents.yml and optionally overriding model.
+    """
+    config = config.copy()  # Don't modify original
+    cli_version = config.get('cli_version', '')
+    model = config.get('model', '')
+    api_key_env = config.get('api_key_env', '')
+
+    # Replace placeholders in install_cmd and cmd_template
+    if 'install_cmd' in config:
+        config['install_cmd'] = config['install_cmd'].format(
+            cli_version=cli_version,
+            model=model,
+            api_key_env=f"${api_key_env}"
+        )
+    if 'cmd_template' in config:
+        config['cmd_template'] = config['cmd_template'].format(
+            cli_version=cli_version,
+            model=model,
+            api_key_env=api_key_env
+        )
+
+    return config
+
+
 def load_agents_config(config_path: Path) -> Dict[str, dict]:
     """Load agent configurations from agents.yml and process templates."""
     if not config_path.exists():
@@ -27,24 +54,8 @@ def load_agents_config(config_path: Path) -> Dict[str, dict]:
         agents = yaml.safe_load(f)
 
     # Process templates for each agent
-    for agent_id, config in agents.items():
-        cli_version = config.get('cli_version', '')
-        model = config.get('model', '')
-        api_key_env = config.get('api_key_env', '')
-
-        # Replace placeholders in install_cmd and cmd_template
-        if 'install_cmd' in config:
-            config['install_cmd'] = config['install_cmd'].format(
-                cli_version=cli_version,
-                model=model,
-                api_key_env=f"${api_key_env}"
-            )
-        if 'cmd_template' in config:
-            config['cmd_template'] = config['cmd_template'].format(
-                cli_version=cli_version,
-                model=model,
-                api_key_env=api_key_env
-            )
+    for agent_id in agents:
+        agents[agent_id] = process_agent_config(agents[agent_id])
 
     return agents
 
@@ -269,6 +280,74 @@ class AgentRunner:
 
         finally:
             self.cleanup()
+
+
+def run_agent_for_benchmark(
+    benchmark_name: str,
+    benchmark_dir: Path,
+    agent_config: dict,
+    output_dir: Path,
+    timeout: int = 3600
+) -> dict:
+    """
+    Run agent for a single benchmark. Designed to be called from run_experiment.py.
+
+    Args:
+        benchmark_name: Name of the benchmark
+        benchmark_dir: Path to benchmark directory (e.g., dataset/jq-gojq)
+        agent_config: Agent configuration dict (from agents.yml, already processed)
+        output_dir: Directory to save agent_log.jsonl
+        timeout: Timeout in seconds
+
+    Returns:
+        dict with keys: success, elapsed_seconds, commits, termination_reason
+    """
+    load_env()
+
+    # Load benchmark metadata to get ID
+    metadata_file = benchmark_dir / "metadata.yml"
+    benchmark_id = "000"
+    if metadata_file.exists():
+        with open(metadata_file) as f:
+            metadata = yaml.safe_load(f)
+            benchmark_id = metadata.get("id", "000")
+
+    # Create benchmark info dict
+    benchmark_info = {
+        "name": benchmark_name,
+        "type": "unknown",  # Not strictly needed for agent run
+        "dir": benchmark_dir,
+    }
+
+    # Output file
+    log_file = output_dir / "agent_log.jsonl"
+
+    # Run agent
+    runner = AgentRunner(benchmark_id, benchmark_info, log_file, timeout, agent_config)
+    success = runner.run()
+
+    # Read back the status from the log file to get full results
+    result = {
+        "success": success,
+        "elapsed_seconds": 0,
+        "commits": 0,
+        "termination_reason": "unknown"
+    }
+
+    if log_file.exists():
+        with open(log_file, 'r') as f:
+            for line in f:
+                try:
+                    data = json.loads(line)
+                    if data.get("type") == "mcode_status":
+                        result["elapsed_seconds"] = data.get("elapsed_seconds", 0)
+                        result["commits"] = data.get("commits", 0)
+                        result["termination_reason"] = data.get("termination_reason", "unknown")
+                        break
+                except json.JSONDecodeError:
+                    continue
+
+    return result
 
 
 def main():
