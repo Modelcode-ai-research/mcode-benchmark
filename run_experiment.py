@@ -99,6 +99,26 @@ def get_agent_config(agents: dict, agent_name: str, model_override: Optional[str
     return process_agent_config(agent_config)
 
 
+def clean_dst(benchmark_dir: Path, benchmark_name: str):
+    """Clean the dst directory before running agent."""
+    dst_dir = benchmark_dir / "workspace" / "dst"
+    if dst_dir.exists():
+        shutil.rmtree(dst_dir)
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    print(f"  [{benchmark_name}] Cleaned workspace/dst")
+
+
+def save_dst(benchmark_dir: Path, output_dir: Path, benchmark_name: str):
+    """Save the dst directory to experiment output after agent finishes."""
+    src_dst = benchmark_dir / "workspace" / "dst"
+    dest_dst = output_dir / "dst"
+    if src_dst.exists() and any(src_dst.iterdir()):
+        shutil.copytree(src_dst, dest_dst)
+        print(f"  [{benchmark_name}] Saved dst to experiment folder")
+    else:
+        print(f"  [{benchmark_name}] No dst output to save")
+
+
 def run_single_benchmark(
     benchmark_name: str,
     dataset_dir: Path,
@@ -121,6 +141,9 @@ def run_single_benchmark(
     # Get benchmark source directory
     benchmark_src_dir = dataset_dir / benchmark_name
 
+    # Clean dst before running
+    clean_dst(benchmark_src_dir, benchmark_name)
+
     # Initialize result record
     result = {
         "agent": agent_config['name'],
@@ -142,6 +165,10 @@ def run_single_benchmark(
     result["time_seconds"] = agent_result.get("elapsed_seconds", 0)
     result["commits"] = agent_result.get("commits", 0)
     result["termination_reason"] = agent_result.get("termination_reason", "unknown")
+
+    # Save dst after agent finishes (only on success)
+    if agent_result.get("success", False):
+        save_dst(benchmark_src_dir, benchmark_output_dir, benchmark_name)
 
     # Run tests
     print(f"  [{benchmark_name}] Running Tests...")

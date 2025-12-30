@@ -20,7 +20,7 @@ gemini-cli:
 codex-cli:
   name: "Codex CLI"
   cli_version: "0.77.0"
-  model: "gpt-5.2-codex"
+  model: "gpt-5.2"
   api_key_env: "OPENAI_API_KEY"
-  install_cmd: "npm install -g @openai/codex@{cli_version} && echo ${api_key_env} | codex login --with-api-key"
+  install_cmd: "npm install -g @openai/codex@{cli_version} && echo {api_key_env} | codex login --with-api-key"
   cmd_template: "cat prompt.md | codex exec - --model {model} --json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check"
