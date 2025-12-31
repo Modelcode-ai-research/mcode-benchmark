@@ -53,20 +53,22 @@ python3 scripts/aggregate_results.py
 
 ---
 
-## Phase 3: Cost Tracking ⚠️ PARTIAL
+## Phase 3: Cost Tracking ✅ COMPLETE
+
+**Date:** 2025-12-31
 
 ### Completed Tasks
 - [x] Extract cost/tokens from Claude Code output - uses actual `total_cost_usd`
+- [x] Calculate cost for Codex CLI from token counts with GPT-5.2 pricing
+- [x] Calculate cost for Gemini CLI from token counts with Gemini 2.5 Pro pricing
 - [x] Add `cost_usd` and token counts to result schema
-- [x] Basic token extraction from Codex/Gemini logs
 
-### Remaining Tasks
-- [ ] Get accurate cost for Codex CLI (currently estimated from tokens)
-- [ ] Get accurate cost for Gemini CLI (currently estimated from tokens)
-
-### Notes
-- Claude Code provides actual cost via `total_cost_usd` in result ✅
-- Codex/Gemini costs are rough estimates using assumed API pricing ⚠️
+### Pricing Used (December 2025)
+| Model | Input | Output | Cached |
+|-------|-------|--------|--------|
+| Claude Opus 4.5 | (actual from API) | | |
+| GPT-5.2 | $1.75/1M | $14.00/1M | $0.175/1M |
+| Gemini 2.5 Pro | $1.25/1M | $10.00/1M | $0.125/1M |
 
 ---
 
@@ -125,7 +127,7 @@ Based on goal: solid experiment framework → data for paper
 3. ~~**Benchmark Validation** - All 10 benchmarks validated~~ ✅
 4. ~~**Gemini CLI Setup** - Vertex AI ADC + OAuth credentials~~ ✅
 5. ~~**Results Processing (Phase 2)** - Paper tables generated~~ ✅
-6. **Cost Tracking (Phase 3)** - Claude Code actual cost ✅, Codex/Gemini estimated ⚠️
+6. ~~**Cost Tracking (Phase 3)** - All agents with accurate pricing~~ ✅
 
 ### In Progress 🔄
 7. **Gemini CLI Experiment** - Running with gemini-2.5-pro

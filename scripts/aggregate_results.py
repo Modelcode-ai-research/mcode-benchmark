@@ -80,9 +80,9 @@ def extract_cost_tokens_codex(agent_log: list[dict]) -> dict:
             tokens_output += usage.get("output_tokens", 0)
             tokens_cached += usage.get("cached_input_tokens", 0)
 
-    # Estimate cost for GPT-5.2 (assuming similar to GPT-4o pricing)
-    # Input: $2.50/1M, Output: $10/1M, Cached: $1.25/1M
-    cost_usd = (tokens_input * 2.50 + tokens_output * 10.0 + tokens_cached * 1.25) / 1_000_000
+    # GPT-5.2 pricing (December 2025)
+    # Input: $1.75/1M, Output: $14.00/1M, Cached: $0.175/1M (90% discount)
+    cost_usd = (tokens_input * 1.75 + tokens_output * 14.0 + tokens_cached * 0.175) / 1_000_000
 
     return {
         "cost_usd": cost_usd,
@@ -106,9 +106,9 @@ def extract_cost_tokens_gemini(agent_log: list[dict]) -> dict:
             tokens_cached = stats.get("cached", 0)
             break
 
-    # Estimate cost for Gemini 2.5 Pro (Vertex AI pricing)
-    # Input: $1.25/1M (<128k), Output: $5/1M
-    cost_usd = (tokens_input * 1.25 + tokens_output * 5.0) / 1_000_000
+    # Gemini 2.5 Pro pricing (Vertex AI, December 2025)
+    # Input: $1.25/1M, Output: $10.00/1M, Cached: $0.125/1M (90% discount)
+    cost_usd = (tokens_input * 1.25 + tokens_output * 10.0 + tokens_cached * 0.125) / 1_000_000
 
     return {
         "cost_usd": cost_usd,
