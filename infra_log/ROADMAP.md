@@ -27,39 +27,46 @@ This document tracks all implementation phases for the MCode benchmark experimen
 
 ---
 
-## Phase 2: Results Processing ⏳ PENDING
+## Phase 2: Results Processing ✅ COMPLETE
 
-### Tasks
-- [ ] Create `scripts/merge_results.py` - Join agent logs with test results
-- [ ] Create `scripts/aggregate_results.py` - Generate paper tables
-- [ ] Define unified result schema matching experiment design doc
+**Date:** 2025-12-31
 
-### Expected Output Schema
-```json
-{
-  "agent": "claude-code",
-  "benchmark": "jq-gojq",
-  "run_id": 1,
-  "build_success": true,
-  "tests_passed": 782,
-  "tests_total": 847,
-  "pass_rate": 0.923,
-  "cost_usd": 15.30,
-  "time_seconds": 2847,
-  "commits": 34,
-  "termination_reason": "success"
-}
+### Completed Tasks
+- [x] Create `scripts/aggregate_results.py` - Generate paper tables and unified results
+- [x] Define unified result schema with all metrics
+- [x] Generate Table 1: Main Results by Agent
+- [x] Generate Table 2: Per-Benchmark Breakdown with cost
+
+### Output Files
+```
+experiments/results/
+├── all_results.jsonl           # Unified results, one per benchmark
+├── table1_main_results.json    # Aggregated by agent
+├── table2_benchmark_breakdown.json  # Per benchmark × agent
+└── tables.md                   # Markdown tables for paper
+```
+
+### Usage
+```bash
+python3 scripts/aggregate_results.py
 ```
 
 ---
 
-## Phase 3: Cost Tracking ⏳ PENDING
+## Phase 3: Cost Tracking ⚠️ PARTIAL
 
-### Tasks
-- [ ] Extract cost/tokens from Claude Code output (stream-json)
-- [ ] Extract cost/tokens from Gemini CLI output
-- [ ] Extract cost/tokens from Codex CLI output
-- [ ] Add `cost_usd` and token counts to result schema
+### Completed Tasks
+- [x] Extract cost/tokens from Claude Code output - uses actual `total_cost_usd`
+- [x] Add `cost_usd` and token counts to result schema
+- [x] Basic token extraction from Codex/Gemini logs
+
+### Remaining Tasks
+- [ ] Get accurate cost for Codex CLI (currently estimated from tokens)
+- [ ] Get accurate cost for Gemini CLI (currently estimated from tokens)
+
+### Notes
+- Claude Code provides actual cost via `total_cost_usd` in result ✅
+- Codex/Gemini costs are rough estimates using assumed API pricing ⚠️
 
 ---
 
@@ -96,13 +103,15 @@ This document tracks all implementation phases for the MCode benchmark experimen
 
 ---
 
-## Phase 6: Benchmark Validation ⏳ PENDING
+## Phase 6: Benchmark Validation ✅ COMPLETE
 
-### Tasks
-- [ ] Verify all 10+ benchmarks are ready for experiments
-- [ ] Run source tests to ensure 100% pass rate
-- [ ] Document benchmark metadata (LOC, test count)
-- [ ] Ensure all Dockerfiles have Node.js for agent CLI installation
+**Date:** 2025-12-31
+
+### Completed Tasks
+- [x] Verify all 10 benchmarks are ready for experiments
+- [x] Run source tests to ensure 100% pass rate
+- [x] Document benchmark metadata (LOC, test count) in metadata.yml
+- [x] Ensure all Dockerfiles have Node.js for agent CLI installation
 
 ---
 
@@ -110,21 +119,21 @@ This document tracks all implementation phases for the MCode benchmark experimen
 
 Based on goal: solid experiment framework → data for paper
 
-### Immediate
-1. ~~**Workspace Isolation** - Copy workspace per experiment to enable parallel agent runs and repeated experiments~~ ✅ COMPLETE
-2. ~~**Run Codex CLI** - After isolation implemented, run in background~~ ✅ COMPLETE
-3. **Benchmark Validation** - Fix issues (e.g., toml build failure), verify src passes 100%
-4. ~~**Gemini CLI Setup** - Configured with Vertex AI ADC authentication, tested on hello-world-api (100% pass rate)~~ ✅ COMPLETE
+### Completed ✅
+1. ~~**Workspace Isolation** - Copy workspace per experiment~~ ✅
+2. ~~**Run Codex CLI** - Full experiment completed~~ ✅
+3. ~~**Benchmark Validation** - All 10 benchmarks validated~~ ✅
+4. ~~**Gemini CLI Setup** - Vertex AI ADC + OAuth credentials~~ ✅
+5. ~~**Results Processing (Phase 2)** - Paper tables generated~~ ✅
+6. **Cost Tracking (Phase 3)** - Claude Code actual cost ✅, Codex/Gemini estimated ⚠️
 
-### Then
-5. **Prompt Iteration** - Improve prompts to avoid issues like:
-   - Agents "cheating" by using external libraries (e.g., Codex using `jmespath` crate)
-   - Agents not examining src test files for guidance
-   - Make benchmark instructions reliable and robust
-6. **Multiple Runs** - Run each benchmark × agent pair multiple times (N=3 or N=5) for statistical reliability
-7. **Cost Tracking (Phase 3)** - Extract tokens/cost from agent logs
-8. **Results Processing (Phase 2)** - Aggregate into paper tables
-9. **Error Analysis** - Re-test capability, inspect failures
+### In Progress 🔄
+7. **Gemini CLI Experiment** - Running with gemini-2.5-pro
+
+### Remaining
+8. **Error Analysis** - Inspect why some benchmarks failed (e.g., Claude: toml build fail)
+9. **Multiple Runs (N=3-5)** - Statistical reliability (can defer)
+10. **Prompt Iteration** - Prevent agents "cheating" with external libs (can defer)
 
 ---
 
