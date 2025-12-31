@@ -11,11 +11,18 @@ claude-code:
 
 gemini-cli:
   name: "Gemini CLI"
-  cli_version: "0.21.1"
-  model: "gemini-3-flash-preview"
-  api_key_env: "GEMINI_API_KEY"
+  cli_version: "0.22.5"
+  model: "gemini-2.5-pro"
+  # Uses Vertex AI with Application Default Credentials (ADC)
+  auth_type: "vertex_ai_adc"
+  env_vars:
+    GOOGLE_CLOUD_PROJECT: "mcode-dev"
+    GOOGLE_CLOUD_LOCATION: "us-central1"
+    GOOGLE_GENAI_USE_VERTEXAI: "true"
+  # Run this before first use to set up ADC credentials
+  auth_cmd: "gcloud auth application-default login"
   install_cmd: "npm install -g @google/gemini-cli@{cli_version}"
-  cmd_template: "cat prompt.md | gemini -p --model {model} --output-format stream-json"
+  cmd_template: "cat prompt.md | gemini -m {model} --yolo --output-format stream-json"
 
 codex-cli:
   name: "Codex CLI"

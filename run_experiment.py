@@ -99,24 +99,25 @@ def get_agent_config(agents: dict, agent_name: str, model_override: Optional[str
     return process_agent_config(agent_config)
 
 
-def clean_dst(benchmark_dir: Path, benchmark_name: str):
-    """Clean the dst directory before running agent."""
-    dst_dir = benchmark_dir / "workspace" / "dst"
+def copy_workspace(benchmark_dir: Path, output_dir: Path, benchmark_name: str) -> Path:
+    """
+    Copy workspace to experiment folder for isolation.
+    Returns path to the copied workspace.
+    """
+    src_workspace = benchmark_dir / "workspace"
+    dest_workspace = output_dir / "workspace"
+
+    # Copy entire workspace
+    shutil.copytree(src_workspace, dest_workspace)
+
+    # Ensure dst is empty (clean slate for agent)
+    dst_dir = dest_workspace / "dst"
     if dst_dir.exists():
         shutil.rmtree(dst_dir)
     dst_dir.mkdir(parents=True, exist_ok=True)
-    print(f"  [{benchmark_name}] Cleaned workspace/dst")
 
-
-def save_dst(benchmark_dir: Path, output_dir: Path, benchmark_name: str):
-    """Save the dst directory to experiment output after agent finishes."""
-    src_dst = benchmark_dir / "workspace" / "dst"
-    dest_dst = output_dir / "dst"
-    if src_dst.exists() and any(src_dst.iterdir()):
-        shutil.copytree(src_dst, dest_dst)
-        print(f"  [{benchmark_name}] Saved dst to experiment folder")
-    else:
-        print(f"  [{benchmark_name}] No dst output to save")
+    print(f"  [{benchmark_name}] Copied workspace to experiment folder")
+    return dest_workspace
 
 
 def run_single_benchmark(
@@ -129,6 +130,7 @@ def run_single_benchmark(
     """
     Run agent and tests for a single benchmark.
     This function is designed to be called in parallel.
+    Workspace is copied to experiment folder for isolation.
     """
     print(f"\n{'=' * 70}")
     print(f"[START] Benchmark: {benchmark_name}")
@@ -141,8 +143,8 @@ def run_single_benchmark(
     # Get benchmark source directory
     benchmark_src_dir = dataset_dir / benchmark_name
 
-    # Clean dst before running
-    clean_dst(benchmark_src_dir, benchmark_name)
+    # Copy workspace to experiment folder for isolation
+    workspace_dir = copy_workspace(benchmark_src_dir, benchmark_output_dir, benchmark_name)
 
     # Initialize result record
     result = {
@@ -152,31 +154,29 @@ def run_single_benchmark(
         "benchmark": benchmark_name,
     }
 
-    # Run agent
+    # Run agent (uses isolated workspace)
     print(f"  [{benchmark_name}] Running Agent...")
     agent_result = run_agent_for_benchmark(
         benchmark_name=benchmark_name,
         benchmark_dir=benchmark_src_dir,
         agent_config=agent_config,
         output_dir=benchmark_output_dir,
-        timeout=timeout
+        timeout=timeout,
+        workspace_dir=workspace_dir
     )
 
     result["time_seconds"] = agent_result.get("elapsed_seconds", 0)
     result["commits"] = agent_result.get("commits", 0)
     result["termination_reason"] = agent_result.get("termination_reason", "unknown")
 
-    # Save dst after agent finishes (only on success)
-    if agent_result.get("success", False):
-        save_dst(benchmark_src_dir, benchmark_output_dir, benchmark_name)
-
-    # Run tests
+    # Run tests (uses isolated workspace)
     print(f"  [{benchmark_name}] Running Tests...")
     test_result = run_tests_for_benchmark(
         benchmark_name=benchmark_name,
         benchmark_dir=benchmark_src_dir,
         output_dir=benchmark_output_dir,
-        test_target="dst"
+        test_target="dst",
+        workspace_dir=workspace_dir
     )
 
     result["build_success"] = test_result.get("build_success", False)

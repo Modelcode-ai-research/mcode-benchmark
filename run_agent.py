@@ -114,7 +114,7 @@ def run_cmd(cmd: list, **kwargs) -> subprocess.CompletedProcess:
 class AgentRunner:
     """Runs the AI agent for a single benchmark."""
 
-    def __init__(self, benchmark_id: str, benchmark_info: dict, log_file: Path, timeout: int, agent_config: dict):
+    def __init__(self, benchmark_id: str, benchmark_info: dict, log_file: Path, timeout: int, agent_config: dict, workspace_dir: Path = None):
         self.benchmark_id = benchmark_id
         self.benchmark_info = benchmark_info
         self.benchmark_dir = benchmark_info["dir"]
@@ -122,6 +122,8 @@ class AgentRunner:
         self.timeout = timeout
         self.agent_config = agent_config
         self.temp_compose_file = None
+        # Use custom workspace_dir if provided, otherwise default to benchmark_dir/workspace
+        self.workspace_dir = workspace_dir if workspace_dir else self.benchmark_dir / "workspace"
 
     def setup(self):
         """Prepare docker-compose file for running commands."""
@@ -138,6 +140,16 @@ class AgentRunner:
         compose_content = compose_content.replace(
             "    ports:\n      - \"3000:3000\"\n",
             ""
+        )
+
+        # Replace workspace mount with custom workspace path for isolation
+        # Original: ./workspace:/workspace
+        # New: /absolute/path/to/experiment/workspace:/workspace
+        import re
+        compose_content = re.sub(
+            r'\./workspace:/workspace',
+            f'{self.workspace_dir.absolute()}:/workspace',
+            compose_content
         )
 
         with open(self.temp_compose_file, "w") as f:
@@ -158,7 +170,7 @@ class AgentRunner:
 
     def count_commits(self) -> int:
         """Count the number of commits in workspace/dst."""
-        dst_dir = self.benchmark_dir / "workspace" / "dst"
+        dst_dir = self.workspace_dir / "dst"
         if not (dst_dir / ".git").exists():
             return 0
         result = run_cmd(
@@ -176,11 +188,34 @@ class AgentRunner:
 
     def run(self) -> bool:
         """Run the agent and return success status."""
-        api_key_env = self.agent_config["api_key_env"]
-        api_key = os.environ.get(api_key_env)
-        if not api_key:
-            print(f"  ❌ {api_key_env} not set")
-            return False
+        # Build environment variables to pass to container
+        env_flags = []
+
+        # Handle traditional API key authentication
+        api_key_env = self.agent_config.get("api_key_env")
+        if api_key_env:
+            api_key = os.environ.get(api_key_env)
+            if not api_key:
+                print(f"  ❌ {api_key_env} not set")
+                return False
+            env_flags.extend(["-e", f"{api_key_env}={api_key}"])
+
+        # Handle additional env_vars (e.g., for Vertex AI)
+        env_vars = self.agent_config.get("env_vars", {})
+        for key, value in env_vars.items():
+            env_flags.extend(["-e", f"{key}={value}"])
+
+        # For Vertex AI ADC, we need to mount the gcloud credentials
+        auth_type = self.agent_config.get("auth_type")
+        gcloud_mount = []
+        if auth_type == "vertex_ai_adc":
+            # Mount the Application Default Credentials from host
+            adc_path = Path.home() / ".config" / "gcloud"
+            if not adc_path.exists():
+                print(f"  ❌ gcloud config not found at {adc_path}")
+                print(f"  Run: gcloud auth application-default login")
+                return False
+            gcloud_mount = ["-v", f"{adc_path}:/root/.config/gcloud:ro"]
 
         try:
             if not self.setup():
@@ -190,7 +225,7 @@ class AgentRunner:
 
             # Temp output file inside container (workspace is mounted)
             container_output = "/workspace/agent_output.jsonl"
-            host_output = self.benchmark_dir / "workspace" / "agent_output.jsonl"
+            host_output = self.workspace_dir / "agent_output.jsonl"
 
             # Run agent headless inside container using 'run' (creates container, runs command, exits)
             # Agent output is redirected to a file inside container to keep it separate from Docker build logs
@@ -201,7 +236,8 @@ class AgentRunner:
                 "docker", "compose", "-f", str(self.temp_compose_file), "run",
                 "--rm",  # Remove container after it exits
                 "--build",  # Build image if needed
-                "-e", f"{api_key_env}={api_key}",
+                *env_flags,  # Environment variables
+                *gcloud_mount,  # Mount gcloud credentials for Vertex AI
                 "-T",  # Disable pseudo-TTY
                 "dev", "bash", "-c",
                 f"{install_cmd} && cd /workspace && touch {container_output} && ({run_cmd_str}) > {container_output} 2>&1"
@@ -287,7 +323,8 @@ def run_agent_for_benchmark(
     benchmark_dir: Path,
     agent_config: dict,
     output_dir: Path,
-    timeout: int = 3600
+    timeout: int = 3600,
+    workspace_dir: Path = None
 ) -> dict:
     """
     Run agent for a single benchmark. Designed to be called from run_experiment.py.
@@ -298,6 +335,7 @@ def run_agent_for_benchmark(
         agent_config: Agent configuration dict (from agents.yml, already processed)
         output_dir: Directory to save agent_log.jsonl
         timeout: Timeout in seconds
+        workspace_dir: Optional custom workspace path for isolation
 
     Returns:
         dict with keys: success, elapsed_seconds, commits, termination_reason
@@ -323,7 +361,7 @@ def run_agent_for_benchmark(
     log_file = output_dir / "agent_log.jsonl"
 
     # Run agent
-    runner = AgentRunner(benchmark_id, benchmark_info, log_file, timeout, agent_config)
+    runner = AgentRunner(benchmark_id, benchmark_info, log_file, timeout, agent_config, workspace_dir)
     success = runner.run()
 
     # Read back the status from the log file to get full results
