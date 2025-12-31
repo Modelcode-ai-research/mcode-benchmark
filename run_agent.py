@@ -206,8 +206,9 @@ class AgentRunner:
             env_flags.extend(["-e", f"{key}={value}"])
 
         # For Vertex AI ADC, we need to mount the gcloud credentials
+        # Also mount ~/.gemini for cached OAuth credentials (needed for Gemini 3 models)
         auth_type = self.agent_config.get("auth_type")
-        gcloud_mount = []
+        extra_mounts = []
         if auth_type == "vertex_ai_adc":
             # Mount the Application Default Credentials from host
             adc_path = Path.home() / ".config" / "gcloud"
@@ -215,7 +216,12 @@ class AgentRunner:
                 print(f"  ❌ gcloud config not found at {adc_path}")
                 print(f"  Run: gcloud auth application-default login")
                 return False
-            gcloud_mount = ["-v", f"{adc_path}:/root/.config/gcloud:ro"]
+            extra_mounts.extend(["-v", f"{adc_path}:/root/.config/gcloud:ro"])
+
+            # Mount ~/.gemini for cached OAuth credentials (read-write needed for tmp files)
+            gemini_path = Path.home() / ".gemini"
+            if gemini_path.exists():
+                extra_mounts.extend(["-v", f"{gemini_path}:/root/.gemini"])
 
         try:
             if not self.setup():
@@ -237,7 +243,7 @@ class AgentRunner:
                 "--rm",  # Remove container after it exits
                 "--build",  # Build image if needed
                 *env_flags,  # Environment variables
-                *gcloud_mount,  # Mount gcloud credentials for Vertex AI
+                *extra_mounts,  # Mount gcloud and gemini credentials
                 "-T",  # Disable pseudo-TTY
                 "dev", "bash", "-c",
                 f"{install_cmd} && cd /workspace && touch {container_output} && ({run_cmd_str}) > {container_output} 2>&1"
