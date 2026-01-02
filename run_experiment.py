@@ -38,6 +38,7 @@ def load_experiment_config(config_path: Path) -> dict:
     config.setdefault('timeout', 3600)
     config.setdefault('description', '')
     config.setdefault('parallel', 1)
+    config.setdefault('template_version', None)  # None = use existing prompt.md
 
     return config
 
@@ -125,12 +126,16 @@ def run_single_benchmark(
     dataset_dir: Path,
     exp_dir: Path,
     agent_config: dict,
-    timeout: int
+    timeout: int,
+    template_version: str = None
 ) -> dict:
     """
     Run agent and tests for a single benchmark.
     This function is designed to be called in parallel.
     Workspace is copied to experiment folder for isolation.
+
+    Args:
+        template_version: Template version for prompt generation (None = use existing prompt.md)
     """
     print(f"\n{'=' * 70}")
     print(f"[START] Benchmark: {benchmark_name}")
@@ -152,6 +157,7 @@ def run_single_benchmark(
         "cli_version": agent_config.get('cli_version', 'unknown'),
         "model": agent_config.get('model', 'unknown'),
         "benchmark": benchmark_name,
+        "template_version": template_version or "existing",
     }
 
     # Run agent (uses isolated workspace)
@@ -162,7 +168,8 @@ def run_single_benchmark(
         agent_config=agent_config,
         output_dir=benchmark_output_dir,
         timeout=timeout,
-        workspace_dir=workspace_dir
+        workspace_dir=workspace_dir,
+        template_version=template_version
     )
 
     result["time_seconds"] = agent_result.get("elapsed_seconds", 0)
@@ -233,9 +240,11 @@ def run_experiment(config_path: Path):
     print(f"CLI Version: {agent_config.get('cli_version', 'unknown')}")
     print(f"Model: {agent_config.get('model', 'unknown')}")
     parallel = experiment_config['parallel']
+    template_version = experiment_config.get('template_version')
     print(f"Benchmarks: {', '.join(experiment_config['benchmarks'])}")
     print(f"Timeout: {experiment_config['timeout']}s per benchmark")
     print(f"Parallel: {parallel}")
+    print(f"Template: {template_version or 'existing prompt.md'}")
     print("=" * 70)
 
     # Results collector
@@ -250,7 +259,8 @@ def run_experiment(config_path: Path):
                 dataset_dir=dataset_dir,
                 exp_dir=exp_dir,
                 agent_config=agent_config,
-                timeout=experiment_config['timeout']
+                timeout=experiment_config['timeout'],
+                template_version=template_version
             )
             results.append(result)
     else:
@@ -265,7 +275,8 @@ def run_experiment(config_path: Path):
                     dataset_dir=dataset_dir,
                     exp_dir=exp_dir,
                     agent_config=agent_config,
-                    timeout=experiment_config['timeout']
+                    timeout=experiment_config['timeout'],
+                    template_version=template_version
                 ): benchmark_name
                 for benchmark_name in benchmarks
             }

@@ -2,6 +2,8 @@
 """
 Run AI agent to generate destination implementations for MCode benchmarks.
 Reads config.toml for benchmark selection, runs claude headless inside docker container.
+
+Prompts are generated on-the-fly from templates in templates/<version>/.
 """
 
 import yaml
@@ -16,6 +18,8 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 from typing import Optional, Dict, List
+
+from generate_prompts import generate_prompt, load_benchmark_config, DEFAULT_TEMPLATE_VERSION
 
 def process_agent_config(config: dict) -> dict:
     """
@@ -114,7 +118,7 @@ def run_cmd(cmd: list, **kwargs) -> subprocess.CompletedProcess:
 class AgentRunner:
     """Runs the AI agent for a single benchmark."""
 
-    def __init__(self, benchmark_id: str, benchmark_info: dict, log_file: Path, timeout: int, agent_config: dict, workspace_dir: Path = None):
+    def __init__(self, benchmark_id: str, benchmark_info: dict, log_file: Path, timeout: int, agent_config: dict, workspace_dir: Path = None, template_version: str = None):
         self.benchmark_id = benchmark_id
         self.benchmark_info = benchmark_info
         self.benchmark_dir = benchmark_info["dir"]
@@ -124,6 +128,36 @@ class AgentRunner:
         self.temp_compose_file = None
         # Use custom workspace_dir if provided, otherwise default to benchmark_dir/workspace
         self.workspace_dir = workspace_dir if workspace_dir else self.benchmark_dir / "workspace"
+        # Template version for prompt generation (None means use existing prompt.md)
+        self.template_version = template_version
+
+    def generate_prompt_file(self) -> bool:
+        """Generate prompt.md on-the-fly from template."""
+        if self.template_version is None:
+            # No template version specified, use existing prompt.md
+            prompt_path = self.workspace_dir / "prompt.md"
+            if not prompt_path.exists():
+                print(f"  ❌ No prompt.md found and no template_version specified")
+                return False
+            print(f"  Using existing prompt.md")
+            return True
+
+        # Load benchmark config to generate prompt
+        benchmark_config = load_benchmark_config(self.benchmark_dir)
+        if benchmark_config is None:
+            print(f"  ❌ Failed to load benchmark config from {self.benchmark_dir}")
+            return False
+
+        try:
+            prompt_content = generate_prompt(benchmark_config, self.template_version)
+            prompt_path = self.workspace_dir / "prompt.md"
+            with open(prompt_path, 'w') as f:
+                f.write(prompt_content)
+            print(f"  Generated prompt.md (template: {self.template_version})")
+            return True
+        except Exception as e:
+            print(f"  ❌ Failed to generate prompt: {e}")
+            return False
 
     def setup(self):
         """Prepare docker-compose file for running commands."""
@@ -222,6 +256,10 @@ class AgentRunner:
             gemini_path = Path.home() / ".gemini"
             if gemini_path.exists():
                 extra_mounts.extend(["-v", f"{gemini_path}:/root/.gemini"])
+
+        # Generate prompt on-the-fly if template_version is specified
+        if not self.generate_prompt_file():
+            return False
 
         try:
             if not self.setup():
@@ -330,7 +368,8 @@ def run_agent_for_benchmark(
     agent_config: dict,
     output_dir: Path,
     timeout: int = 3600,
-    workspace_dir: Path = None
+    workspace_dir: Path = None,
+    template_version: str = None
 ) -> dict:
     """
     Run agent for a single benchmark. Designed to be called from run_experiment.py.
@@ -342,6 +381,7 @@ def run_agent_for_benchmark(
         output_dir: Directory to save agent_log.jsonl
         timeout: Timeout in seconds
         workspace_dir: Optional custom workspace path for isolation
+        template_version: Template version for prompt generation (None = use existing prompt.md)
 
     Returns:
         dict with keys: success, elapsed_seconds, commits, termination_reason
@@ -367,7 +407,7 @@ def run_agent_for_benchmark(
     log_file = output_dir / "agent_log.jsonl"
 
     # Run agent
-    runner = AgentRunner(benchmark_id, benchmark_info, log_file, timeout, agent_config, workspace_dir)
+    runner = AgentRunner(benchmark_id, benchmark_info, log_file, timeout, agent_config, workspace_dir, template_version)
     success = runner.run()
 
     # Read back the status from the log file to get full results

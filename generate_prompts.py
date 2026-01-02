@@ -3,13 +3,24 @@
 Generate prompt.md files for MCode benchmarks.
 Reads config.toml to determine which benchmarks to process.
 Supports both 'server' and 'cli' benchmark types.
+
+Templates are stored in templates/<version>/ directory as Jinja2 files:
+- prompt_cli.md.j2    - Template for CLI benchmark prompts
+- prompt_server.md.j2 - Template for server benchmark prompts
+
+Template versions:
+- v1: Original minimal template (used by initial experiments)
+- v2: Improved template with drop-in replacement emphasis
 """
+
+DEFAULT_TEMPLATE_VERSION = "v1"  # Default to v1 for backward compatibility
 import yaml
 import tomllib
 import argparse
 import sys
 from pathlib import Path
 from typing import Optional
+from jinja2 import Environment, FileSystemLoader, TemplateNotFound
 
 
 def load_config(config_path: Path) -> dict:
@@ -58,8 +69,26 @@ def discover_benchmarks(dataset_dir: Path) -> dict:
     return benchmarks
 
 
-def generate_prompt(config: dict) -> str:
-    """Generate prompt.md content from benchmark configuration."""
+# Cache for Jinja2 environments (one per version)
+_jinja_envs = {}
+
+def get_jinja_env(version: str = DEFAULT_TEMPLATE_VERSION) -> Environment:
+    """Get or create the Jinja2 environment for a specific template version."""
+    global _jinja_envs
+    if version not in _jinja_envs:
+        templates_dir = Path(__file__).parent / "templates" / version
+        if not templates_dir.exists():
+            raise ValueError(f"Template version '{version}' not found at {templates_dir}")
+        _jinja_envs[version] = Environment(
+            loader=FileSystemLoader(templates_dir),
+            trim_blocks=True,
+            lstrip_blocks=True,
+        )
+    return _jinja_envs[version]
+
+
+def generate_prompt(config: dict, template_version: str = DEFAULT_TEMPLATE_VERSION) -> str:
+    """Generate prompt.md content from benchmark configuration using Jinja2 templates."""
     benchmark_type = config['benchmark']['type']
     source_lang = config['source']['language'].capitalize()
     source_desc = config['source']['description']
@@ -77,50 +106,34 @@ def generate_prompt(config: dict) -> str:
         build_steps.append(f"Build: `{build_cmd}`")
 
     if not build_steps:
-        build_instructions = "   - No build steps required."
+        build_instructions = "No build steps required."
     else:
-        build_instructions = "\n".join(f"   - {step}" for step in build_steps)
+        build_instructions = "\n".join(f"- {step}" for step in build_steps)
 
-    # Generate prompt based on benchmark type
+    # Load and render template based on benchmark type
+    env = get_jinja_env(template_version)
+    template_name = f"prompt_{benchmark_type}.md.j2"
+
+    try:
+        template = env.get_template(template_name)
+    except TemplateNotFound:
+        raise ValueError(f"Unknown benchmark type: {benchmark_type} (template {template_name} not found)")
+
+    # Prepare template variables
+    template_vars = {
+        'source_lang': source_lang,
+        'source_desc': source_desc,
+        'target_lang': target_lang,
+        'target_desc': target_desc,
+        'build_instructions': build_instructions,
+        'run_cmd': config['destination'].get('run_cmd', ''),
+    }
+
+    # Add server-specific variables
     if benchmark_type == 'server':
-        run_cmd = config['destination']['run_cmd']
-        port_env_var = config['destination']['port_env_var']
+        template_vars['port_env_var'] = config['destination'].get('port_env_var', 'SERVER_PORT')
 
-        prompt = f"""Task: Translate the {source_desc} ({source_lang}) to {target_desc} ({target_lang}).
-
-Source: The {source_lang} implementation is located at `/workspace/src/`
-Target: Create the {target_lang} implementation in the `/workspace/dst/` directory.
-
-Requirements:
-1. Build steps:
-{build_instructions}
-2. Must be runnable with: `{run_cmd}`
-3. The application must read the port from the `{port_env_var}` environment variable
-4. The {target_lang} implementation must produce identical API responses to the {source_lang} version
-5. Ensure the build succeeds without errors
-"""
-
-    elif benchmark_type == 'cli':
-        run_cmd = config['destination'].get('run_cmd', '')
-
-        prompt = f"""Task: Translate the {source_desc} ({source_lang}) to {target_desc} ({target_lang}).
-
-Source: The {source_lang} implementation is located at `/workspace/src/`
-Target: Create the {target_lang} implementation in the `/workspace/dst/` directory.
-
-Requirements:
-1. Build steps:
-{build_instructions}
-2. Run with: `{run_cmd}` (from the `/workspace/dst/` directory)
-3. The {target_lang} implementation must produce identical CLI behavior and outputs to the {source_lang} version
-4. All commands, flags, and options should work the same way
-5. Ensure the build succeeds without errors
-"""
-
-    else:
-        raise ValueError(f"Unknown benchmark type: {benchmark_type}")
-
-    return prompt
+    return template.render(**template_vars)
 
 
 def main():
@@ -131,6 +144,8 @@ def main():
                         help='Generate prompts for all benchmarks, ignoring config.toml filter')
     parser.add_argument('--benchmark', type=str,
                         help='Generate prompt for a specific benchmark ID only')
+    parser.add_argument('--template-version', type=str, default=DEFAULT_TEMPLATE_VERSION,
+                        help=f'Template version to use (default: {DEFAULT_TEMPLATE_VERSION})')
     args = parser.parse_args()
 
     # Setup paths
@@ -169,6 +184,7 @@ def main():
     sorted_benchmarks = sorted(benchmarks.items(), key=lambda x: x[0])
 
     print(f"Generating prompts for {len(sorted_benchmarks)} benchmark(s)...")
+    print(f"Using template version: {args.template_version}")
     print("=" * 60)
 
     for benchmark_id, config in sorted_benchmarks:
@@ -179,7 +195,7 @@ def main():
         print(f"[{benchmark_id}] {benchmark_name} ({benchmark_type})")
 
         try:
-            prompt = generate_prompt(config)
+            prompt = generate_prompt(config, args.template_version)
             prompt_path = benchmark_dir / "workspace" / "prompt.md"
 
             # Ensure workspace directory exists
