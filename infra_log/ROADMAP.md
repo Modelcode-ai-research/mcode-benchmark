@@ -150,9 +150,18 @@ template_version: v2    # Use improved templates
 
 ---
 
-## Current Priority (2026-01-02)
+## Current Priority (2026-01-03)
 
-Based on goal: solid experiment framework → data for paper
+Based on goal: Paper submission with validated experimental results
+
+### Paper Goal & Contributions
+
+**Title:** Functional Equivalence Through Language-Agnostic Interface Testing: A New Paradigm for Code Translation Benchmarks
+
+**Key Differentiators from Existing Work:**
+- SWE-bench: Issue fixing, not translation
+- TransRepo/RepoTransBench: Single language pair, small repos (~100s LOC), target-language tests
+- **Ours:** 7 languages, large repos (up to 127K LOC), language-agnostic hidden tests
 
 ### Completed ✅
 1. ~~**Workspace Isolation** - Copy workspace per experiment~~ ✅
@@ -163,11 +172,32 @@ Based on goal: solid experiment framework → data for paper
 6. ~~**Cost Tracking (Phase 3)** - All agents with accurate pricing~~ ✅
 7. ~~**Gemini CLI Experiment** - Completed with gemini-3-flash-preview~~ ✅
 8. ~~**Prompt Template System (Phase 7)** - Versioned templates with on-the-fly generation~~ ✅
+9. ~~**Investigate Codex CLI behavior** - Confirmed cheating (wrapping src code)~~ ✅
+10. ~~**Update prompt with anti-cheat instruction** - Added to v2 templates~~ ✅
 
-### Remaining
-9. **Error Analysis** - Inspect why some benchmarks failed (e.g., Claude: toml build fail)
-10. **Multiple Runs (N=3-5)** - Statistical reliability (can defer)
-11. **Re-run with v2 templates** - Test improved prompts on all benchmarks
+### Must Do (Critical for Paper)
+- [ ] **Re-run all agents with new prompt (anti-cheat)**
+  - [ ] Claude Code - re-run all 10 benchmarks
+  - [ ] Codex CLI - re-run all 10 benchmarks
+  - [ ] Gemini CLI - re-run all 10 benchmarks (also fix scaffold issues)
+
+### Should Do (Strengthens Paper)
+- [ ] **Multiple runs for valid agents** *(Priority 1)*
+  - At least 3 runs per agent-benchmark pair
+  - Report mean ± std deviation
+- [ ] **Demonstrate language-agnostic property** *(Priority 2)*
+  - Show same benchmark tests work for different target languages
+- [ ] **Cost tracking for all agents** *(Priority 3)*
+  - Currently only have Claude Code costs
+
+### Nice to Have (If Time Permits)
+- [ ] **Detailed failure analysis** *(Priority 1)*
+  - Categorize build failures
+  - Analyze test failure patterns
+  - Document agent-specific failure modes
+- [ ] More agents (open-source options)
+- [ ] Ablation studies
+- [ ] Fine-grained metrics beyond pass rate
 
 ---
 

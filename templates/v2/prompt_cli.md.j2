@@ -6,7 +6,7 @@ Translate the {{ source_desc }} ({{ source_lang }}) to {{ target_desc }} ({{ tar
 
 Create a **drop-in replacement** for the source implementation. Your {{ target_lang }} version must be completely interface-compatible with the {{ source_lang }} original.
 
-Your implementation will be validated against automated tests that verify exact behavior. Any deviation in:
+Your implementation will be validated against automated tests derived from the source repository's test suite. These tests verify exact behavioral equivalence. Any deviation in:
 - CLI flag/option names
 - Output format (whitespace, JSON structure, etc.)
 - Error messages and exit codes
