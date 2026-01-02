@@ -89,7 +89,7 @@ python3 scripts/aggregate_results.py
 - [ ] Support batch runs: all agents × all benchmarks × N repetitions
 - [ ] Add `--run-id` parameter for repeated runs
 - [ ] Add progress tracking and resume capability
-- [ ] **Workspace isolation** - Copy workspace per experiment to allow parallel agent runs (currently blocked by shared workspace/dst)
+- [x] ~~**Workspace isolation** - Copy workspace per experiment~~ ✅ Done
 
 ---
 
@@ -227,3 +227,20 @@ Based on `experiment design.pdf`:
 
 ### Table 3: Performance vs. Iteration (Deferred)
 - N=1, N=5, N=10, N=20, N=∞
+
+---
+
+## Future Work
+
+These items are deferred for potential future implementation:
+
+### Infrastructure Improvements
+- [ ] **Share pre-built Docker images** - Push images to registry (Docker Hub/ECR) for faster setup
+- [ ] **Use GitHub links for source code** - Store repo URL + commit hash instead of bundling src code
+
+### Benchmark-Specific
+- [ ] **charcoal-cli skipped tests** - Fix conditional test skipping based on scene type (21 tests skipped per run)
+
+### Experiment Design
+- [ ] **Iteration limit experiments** - Support N=1, N=5, N=10, N=20, N=∞ configurations
+- [ ] **Multiple runs for statistical reliability** - N=3-5 runs per agent/benchmark
