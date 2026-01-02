@@ -117,7 +117,40 @@ python3 scripts/aggregate_results.py
 
 ---
 
-## Current Priority (2025-12-31)
+## Phase 7: Prompt Template System ✅ COMPLETE
+
+**Date:** 2026-01-02
+
+### Completed Tasks
+- [x] Create versioned template system (`templates/v1/`, `templates/v2/`)
+- [x] Implement Jinja2-based template rendering in `generate_prompts.py`
+- [x] Add on-the-fly prompt generation in `run_agent.py`
+- [x] Support `template_version` in experiment config
+- [x] Record template version in experiment results
+
+### Template Versions
+| Version | Description |
+|---------|-------------|
+| v1 | Original minimal template (backward compatible) |
+| v2 | Improved "drop-in replacement" emphasis, test warnings |
+
+### Usage
+```yaml
+# In experiment config
+template_version: v2    # Use improved templates
+
+# Or omit for backward compatibility (uses existing prompt.md)
+```
+
+### Key Improvements in v2
+- Emphasizes "drop-in replacement" and interface compatibility
+- Warns that automated tests verify exact behavior
+- Lists specific deviations that cause failures (CLI vs server)
+- Includes anti-cheating constraints
+
+---
+
+## Current Priority (2026-01-02)
 
 Based on goal: solid experiment framework → data for paper
 
@@ -128,14 +161,13 @@ Based on goal: solid experiment framework → data for paper
 4. ~~**Gemini CLI Setup** - Vertex AI ADC + OAuth credentials~~ ✅
 5. ~~**Results Processing (Phase 2)** - Paper tables generated~~ ✅
 6. ~~**Cost Tracking (Phase 3)** - All agents with accurate pricing~~ ✅
-
-### In Progress 🔄
-7. **Gemini CLI Experiment** - Running with gemini-2.5-pro
+7. ~~**Gemini CLI Experiment** - Completed with gemini-3-flash-preview~~ ✅
+8. ~~**Prompt Template System (Phase 7)** - Versioned templates with on-the-fly generation~~ ✅
 
 ### Remaining
-8. **Error Analysis** - Inspect why some benchmarks failed (e.g., Claude: toml build fail)
-9. **Multiple Runs (N=3-5)** - Statistical reliability (can defer)
-10. **Prompt Iteration** - Prevent agents "cheating" with external libs (can defer)
+9. **Error Analysis** - Inspect why some benchmarks failed (e.g., Claude: toml build fail)
+10. **Multiple Runs (N=3-5)** - Statistical reliability (can defer)
+11. **Re-run with v2 templates** - Test improved prompts on all benchmarks
 
 ---
 
@@ -173,6 +205,9 @@ python run_benchmarks.py --test dst
 | `agents.yml` | Agent versions and model config |
 | `experiments/*.yml` | Experiment configuration files |
 | `config.toml` | Benchmark selection (for standalone runs) |
+| `templates/v1/` | Original prompt templates |
+| `templates/v2/` | Improved prompt templates |
+| `generate_prompts.py` | Generate prompts from templates |
 
 ---
 
