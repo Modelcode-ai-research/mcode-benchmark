@@ -195,6 +195,11 @@ Based on goal: Paper submission with validated experimental results
   - Categorize build failures
   - Analyze test failure patterns
   - Document agent-specific failure modes
+- [ ] **Add Cursor agent support** *(Priority 2)*
+  - Research Cursor CLI/API integration options
+  - Add cursor agent configuration to `agents.yml`
+  - Implement cost tracking for Cursor
+  - Run experiments with Cursor agent
 - [ ] More agents (open-source options)
 - [ ] Ablation studies
 - [ ] Fine-grained metrics beyond pass rate
