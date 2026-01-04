@@ -271,7 +271,12 @@ These items are deferred for potential future implementation:
 
 ### Infrastructure Improvements
 - [ ] **Share pre-built Docker images** - Push images to registry (Docker Hub/ECR) for faster setup
-- [ ] **Use GitHub links for source code** - Store repo URL + commit hash instead of bundling src code
+- [ ] **Git clone workspace initialization** - Replace bundled source code with git clone
+  - Currently: ~850MB of source code committed in `workspace/src/` directories
+  - Proposed: Store `git_repo` + `git_ref` (tag/commit SHA) in `benchmark.yml`
+  - Create `setup_workspace.py` script to clone repos on first use
+  - Benefits: Smaller repo, clear provenance, works for public release
+  - Requirements: Pin to specific commit/tag for reproducibility
 
 ### Benchmark-Specific
 - [ ] **charcoal-cli skipped tests** - Fix conditional test skipping based on scene type (21 tests skipped per run)
