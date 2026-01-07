@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime
+from statistics import mean, stdev
 
 import yaml
 
@@ -213,8 +214,14 @@ def parse_test_result(result_path: Path) -> dict:
     }
 
 
-def collect_all_results(experiments_dir: Path, dataset_dir: Path) -> list[dict]:
-    """Collect results from all experiments."""
+def collect_all_results(experiments_dir: Path, dataset_dir: Path, filter_pattern: str = None) -> list[dict]:
+    """Collect results from all experiments.
+
+    Args:
+        experiments_dir: Path to experiments directory
+        dataset_dir: Path to dataset directory with benchmark metadata
+        filter_pattern: Optional string to filter experiment folders (e.g., "v3" to match "test-v3-claude")
+    """
     benchmark_metadata = load_benchmark_metadata(dataset_dir)
     all_results = []
 
@@ -225,6 +232,10 @@ def collect_all_results(experiments_dir: Path, dataset_dir: Path) -> list[dict]:
 
         # Check if it's an experiment folder (has timestamp prefix)
         if not exp_path.name[:8].isdigit():
+            continue
+
+        # Apply filter if specified
+        if filter_pattern and filter_pattern not in exp_path.name:
             continue
 
         experiment_id = exp_path.name
@@ -268,62 +279,103 @@ def collect_all_results(experiments_dir: Path, dataset_dir: Path) -> list[dict]:
     return all_results
 
 
-def generate_table1(results: list[dict]) -> dict:
-    """Generate Table 1: Main Results aggregated by agent."""
-    agent_stats = defaultdict(lambda: {
-        "benchmarks": 0,
-        "build_successes": 0,
-        "total_pass_rate": 0.0,
-        "total_time": 0.0,
-        "total_cost": 0.0,
-        "model": None,
-        "cli_version": None,
-    })
+def generate_table1(results: list[dict], agents_to_include: list[str] = None) -> dict:
+    """Generate Table 1: Main Results aggregated by agent with mean ± std across runs.
+
+    Args:
+        results: List of result dicts
+        agents_to_include: Optional list of agents to include (e.g., ["claude-code", "codex-cli"])
+    """
+    # Group results by agent -> experiment_id -> list of benchmark results
+    agent_run_results = defaultdict(lambda: defaultdict(list))
 
     for r in results:
         agent = r["agent"]
-        stats = agent_stats[agent]
-        stats["benchmarks"] += 1
-        stats["build_successes"] += 1 if r["build_success"] else 0
-        stats["total_pass_rate"] += r["pass_rate"]
-        stats["total_time"] += r["time_seconds"] or 0
-        stats["total_cost"] += r["cost_usd"] or 0
-        stats["model"] = r["model"]
-        stats["cli_version"] = r["cli_version"]
+        if agents_to_include and agent not in agents_to_include:
+            continue
+        exp_id = r["experiment_id"]
+        agent_run_results[agent][exp_id].append(r)
+
+    def fmt_mean_std(values: list, multiplier: float = 1, decimals: int = 1) -> str:
+        """Format as 'mean ± std' or just 'mean' if only one value."""
+        if not values:
+            return "0"
+        scaled = [v * multiplier for v in values]
+        m = mean(scaled)
+        if len(scaled) > 1:
+            s = stdev(scaled)
+            return f"{m:.{decimals}f} ± {s:.{decimals}f}"
+        return f"{m:.{decimals}f}"
 
     table1 = []
-    for agent, stats in sorted(agent_stats.items()):
-        n = stats["benchmarks"]
+    for agent in sorted(agent_run_results.keys()):
+        run_results = agent_run_results[agent]
+
+        # Calculate per-run averages (average across benchmarks for each run)
+        run_pass_rates = []
+        run_times = []
+        run_costs = []
+        run_build_successes = []
+        model = None
+        cli_version = None
+        total_benchmarks = 0
+
+        for exp_id, benchmarks in run_results.items():
+            # Average across benchmarks for this run
+            pass_rates = [r["pass_rate"] for r in benchmarks]
+            times = [r["time_seconds"] or 0 for r in benchmarks]
+            costs = [r["cost_usd"] or 0 for r in benchmarks]
+            build_success = sum(1 for r in benchmarks if r["build_success"]) / len(benchmarks)
+
+            run_pass_rates.append(mean(pass_rates))
+            run_times.append(mean(times))
+            run_costs.extend(costs)  # Collect all benchmark costs
+            run_build_successes.append(build_success)
+            model = benchmarks[0]["model"]
+            cli_version = benchmarks[0]["cli_version"]
+            total_benchmarks = len(benchmarks)
+
+        n_runs = len(run_results)
+
         table1.append({
             "agent": agent,
-            "model": stats["model"],
-            "cli_version": stats["cli_version"],
-            "benchmarks_run": n,
-            "build_success_pct": round(stats["build_successes"] / n * 100, 1) if n else 0,
-            "avg_pass_rate_pct": round(stats["total_pass_rate"] / n * 100, 1) if n else 0,
-            "avg_time_minutes": round(stats["total_time"] / n / 60, 1) if n else 0,
-            "total_cost_usd": round(stats["total_cost"], 2),
-            "avg_cost_usd": round(stats["total_cost"] / n, 2) if n else 0,
+            "model": model,
+            "cli_version": cli_version,
+            "benchmarks_run": total_benchmarks,
+            "n_runs": n_runs,
+            "build_success_pct": round(mean(run_build_successes) * 100, 1) if run_build_successes else 0,
+            "avg_pass_rate_pct": fmt_mean_std(run_pass_rates, 100),
+            "avg_time_minutes": round(mean(run_times) / 60, 1),  # No std, just mean
+            "total_cost_usd": round(sum(run_costs), 2),
+            "avg_cost_usd": round(mean(run_costs), 2),  # Avg cost per benchmark, no std
         })
 
     return {"table": table1, "generated_at": datetime.now().isoformat()}
 
 
-def generate_table2(results: list[dict], benchmark_metadata: dict) -> dict:
-    """Generate Table 2: Per-benchmark breakdown with agent columns."""
-    # Group results by benchmark
-    by_benchmark = defaultdict(dict)
+def generate_table2(results: list[dict], benchmark_metadata: dict, agents_to_include: list[str] = None) -> dict:
+    """Generate Table 2: Per-benchmark breakdown with agent columns and mean ± std.
+
+    Args:
+        results: List of result dicts
+        benchmark_metadata: Dict of benchmark metadata
+        agents_to_include: Optional list of agents to include (e.g., ["claude-code", "codex-cli"])
+    """
+    # Group results by benchmark -> agent -> list of runs
+    by_benchmark = defaultdict(lambda: defaultdict(list))
 
     for r in results:
         benchmark = r["benchmark"]
         agent = r["agent"]
-        by_benchmark[benchmark][agent] = {
+        if agents_to_include and agent not in agents_to_include:
+            continue
+        by_benchmark[benchmark][agent].append({
             "pass_rate": r["pass_rate"],
             "build_success": r["build_success"],
             "cost_usd": r["cost_usd"],
             "time_seconds": r["time_seconds"],
-        }
-        # Store benchmark info
+        })
+        # Store benchmark info (from first result)
         if "_meta" not in by_benchmark[benchmark]:
             by_benchmark[benchmark]["_meta"] = {
                 "type": r["benchmark_type"],
@@ -333,7 +385,18 @@ def generate_table2(results: list[dict], benchmark_metadata: dict) -> dict:
 
     # Build table rows
     table2 = []
-    agents = ["claude-code", "gemini-cli", "codex-cli"]
+    agents = agents_to_include or ["claude-code", "codex-cli"]
+
+    def fmt_mean_std(values: list, multiplier: float = 1, decimals: int = 1) -> str:
+        """Format as 'mean ± std' or just 'mean' if only one value."""
+        if not values:
+            return "-"
+        scaled = [v * multiplier for v in values]
+        m = mean(scaled)
+        if len(scaled) > 1:
+            s = stdev(scaled)
+            return f"{m:.{decimals}f} ± {s:.{decimals}f}"
+        return f"{m:.{decimals}f}"
 
     for benchmark in sorted(by_benchmark.keys()):
         data = by_benchmark[benchmark]
@@ -347,62 +410,71 @@ def generate_table2(results: list[dict], benchmark_metadata: dict) -> dict:
         }
 
         for agent in agents:
-            agent_data = data.get(agent, {})
-            if agent_data:
-                if agent_data.get("build_success"):
-                    row[f"{agent}_pass_rate"] = round(agent_data["pass_rate"] * 100, 1)
-                else:
-                    row[f"{agent}_pass_rate"] = "Build Failed"
-                row[f"{agent}_cost"] = round(agent_data.get("cost_usd") or 0, 2)
+            runs = data.get(agent, [])
+            if runs:
+                # Build failure = 0% pass rate (included in mean)
+                pass_rates = [r["pass_rate"] for r in runs]
+                row[f"{agent}_pass_rate"] = fmt_mean_std(pass_rates, 100)
+                costs = [r["cost_usd"] or 0 for r in runs]
+                row[f"{agent}_cost"] = fmt_mean_std(costs, 1, 2)
+                times = [r["time_seconds"] or 0 for r in runs]
+                row[f"{agent}_time"] = fmt_mean_std(times, 1/60, 1)  # Convert to minutes
             else:
                 row[f"{agent}_pass_rate"] = "-"
                 row[f"{agent}_cost"] = "-"
+                row[f"{agent}_time"] = "-"
 
         table2.append(row)
 
     return {"table": table2, "generated_at": datetime.now().isoformat()}
 
 
-def generate_markdown_tables(table1: dict, table2: dict) -> str:
-    """Generate markdown formatted tables for paper."""
+def generate_markdown_tables(table1: dict, table2: dict, agents: list[str] = None) -> str:
+    """Generate markdown formatted tables for paper.
+
+    Args:
+        table1: Table 1 data (agent summary)
+        table2: Table 2 data (per-benchmark breakdown)
+        agents: List of agents to include in Table 2
+    """
+    agents = agents or ["claude-code", "codex-cli"]
     md = []
     md.append("# Experiment Results\n")
     md.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
 
     # Table 1: Main Results
     md.append("## Table 1: Main Results by Agent\n")
-    md.append("| Agent | Model | Build Success | Pass Rate | Avg Time (min) | Avg Cost ($) |")
-    md.append("|-------|-------|---------------|-----------|----------------|--------------|")
+    md.append("| Agent | Model | N Runs | Build Success (%) | Pass Rate (%) | Avg Time (min) | Avg Cost ($) |")
+    md.append("|-------|-------|--------|-------------------|---------------|----------------|--------------|")
 
     for row in table1["table"]:
-        md.append(f"| {row['agent']} | {row['model']} | {row['build_success_pct']}% | {row['avg_pass_rate_pct']}% | {row['avg_time_minutes']} | ${row['avg_cost_usd']} |")
+        md.append(f"| {row['agent']} | {row['model']} | {row.get('n_runs', 1)} | {row['build_success_pct']} | {row['avg_pass_rate_pct']} | {row['avg_time_minutes']} | {row['avg_cost_usd']} |")
 
     md.append("")
 
-    # Table 2: Per-Benchmark Breakdown
+    # Table 2: Per-Benchmark Breakdown (2 agents only)
     md.append("## Table 2: Per-Benchmark Breakdown\n")
-    md.append("| Benchmark | Type | LOC | Tests | Claude Code | Cost | Gemini CLI | Cost | Codex CLI | Cost |")
-    md.append("|-----------|------|-----|-------|-------------|------|------------|------|-----------|------|")
+
+    # Build header based on agents
+    header = "| Benchmark | Type | Tests |"
+    separator = "|-----------|------|-------|"
+    for agent in agents:
+        short_name = agent.replace("-code", "").replace("-cli", "").title()
+        header += f" {short_name} Pass (%) | {short_name} Time (min) | {short_name} Cost ($) |"
+        separator += "--------------|----------------|--------------|"
+    md.append(header)
+    md.append(separator)
 
     for row in table2["table"]:
-        cc_pr = row.get("claude-code_pass_rate", "-")
-        cc_cost = row.get("claude-code_cost", "-")
-        gc_pr = row.get("gemini-cli_pass_rate", "-")
-        gc_cost = row.get("gemini-cli_cost", "-")
-        cx_pr = row.get("codex-cli_pass_rate", "-")
-        cx_cost = row.get("codex-cli_cost", "-")
+        line = f"| {row['benchmark']} | {row['type']} | {row['tests']} |"
+        for agent in agents:
+            pr = row.get(f"{agent}_pass_rate", "-")
+            time_min = row.get(f"{agent}_time", "-")
+            cost = row.get(f"{agent}_cost", "-")
 
-        # Format pass rate
-        cc_pr_str = f"{cc_pr}%" if isinstance(cc_pr, (int, float)) else cc_pr
-        gc_pr_str = f"{gc_pr}%" if isinstance(gc_pr, (int, float)) else gc_pr
-        cx_pr_str = f"{cx_pr}%" if isinstance(cx_pr, (int, float)) else cx_pr
-
-        # Format cost
-        cc_cost_str = f"${cc_cost}" if isinstance(cc_cost, (int, float)) else cc_cost
-        gc_cost_str = f"${gc_cost}" if isinstance(gc_cost, (int, float)) else gc_cost
-        cx_cost_str = f"${cx_cost}" if isinstance(cx_cost, (int, float)) else cx_cost
-
-        md.append(f"| {row['benchmark']} | {row['type']} | {row['loc']} | {row['tests']} | {cc_pr_str} | {cc_cost_str} | {gc_pr_str} | {gc_cost_str} | {cx_pr_str} | {cx_cost_str} |")
+            # Values already formatted with mean ± std, no extra symbols needed
+            line += f" {pr} | {time_min} | {cost} |"
+        md.append(line)
 
     return "\n".join(md)
 
@@ -411,7 +483,12 @@ def main():
     parser = argparse.ArgumentParser(description="Aggregate experiment results")
     parser.add_argument("--experiments-dir", default="experiments", help="Experiments directory")
     parser.add_argument("--dataset-dir", default="dataset", help="Dataset directory with benchmark metadata")
+    parser.add_argument("--filter", default=None, help="Filter experiments by folder name (e.g., 'v3' to match 'test-v3-claude')")
+    parser.add_argument("--agents", default="claude-code,codex-cli", help="Comma-separated list of agents to include")
     args = parser.parse_args()
+
+    # Parse agents
+    agents_to_include = [a.strip() for a in args.agents.split(",")]
 
     # Resolve paths
     script_dir = Path(__file__).parent
@@ -425,9 +502,12 @@ def main():
 
     print(f"Scanning experiments in: {experiments_dir}")
     print(f"Loading benchmark metadata from: {dataset_dir}")
+    if args.filter:
+        print(f"Filtering experiments containing: '{args.filter}'")
+    print(f"Including agents: {agents_to_include}")
 
     # Collect all results
-    all_results = collect_all_results(experiments_dir, dataset_dir)
+    all_results = collect_all_results(experiments_dir, dataset_dir, filter_pattern=args.filter)
     print(f"Found {len(all_results)} benchmark results")
 
     if not all_results:
@@ -442,7 +522,7 @@ def main():
     print(f"Wrote: {results_file}")
 
     # Generate and write Table 1
-    table1 = generate_table1(all_results)
+    table1 = generate_table1(all_results, agents_to_include=agents_to_include)
     table1_file = results_dir / "table1_main_results.json"
     with open(table1_file, "w") as f:
         json.dump(table1, f, indent=2)
@@ -450,14 +530,14 @@ def main():
 
     # Generate and write Table 2
     benchmark_metadata = load_benchmark_metadata(dataset_dir)
-    table2 = generate_table2(all_results, benchmark_metadata)
+    table2 = generate_table2(all_results, benchmark_metadata, agents_to_include=agents_to_include)
     table2_file = results_dir / "table2_benchmark_breakdown.json"
     with open(table2_file, "w") as f:
         json.dump(table2, f, indent=2)
     print(f"Wrote: {table2_file}")
 
     # Generate and write markdown tables
-    markdown = generate_markdown_tables(table1, table2)
+    markdown = generate_markdown_tables(table1, table2, agents=agents_to_include)
     tables_md_file = results_dir / "tables.md"
     with open(tables_md_file, "w") as f:
         f.write(markdown)

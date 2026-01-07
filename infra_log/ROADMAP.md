@@ -284,3 +284,4 @@ These items are deferred for potential future implementation:
 ### Experiment Design
 - [ ] **Iteration limit experiments** - Support N=1, N=5, N=10, N=20, N=∞ configurations
 - [ ] **Multiple runs for statistical reliability** - N=3-5 runs per agent/benchmark
+- [ ] **Rerun crashed Codex experiments** - First Codex run (`20260104_144023_test-v3-codex`) had Exit 137 (SIGKILL) crashes on 4 benchmarks: charcoal-cli, gitleaks, httpie-xh, jmespath. Need to investigate cause (Docker memory limit? Agent crash?) and rerun.
