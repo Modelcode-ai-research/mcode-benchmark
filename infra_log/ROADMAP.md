@@ -86,10 +86,8 @@ python3 scripts/aggregate_results.py
 - [x] Create example experiment configs (`example.yml`, `claude-code-full.yml`)
 
 ### Deferred Tasks
-- [ ] Support batch runs: all agents × all benchmarks × N repetitions
-- [ ] Add `--run-id` parameter for repeated runs
-- [ ] Add progress tracking and resume capability
-- [x] ~~**Workspace isolation** - Copy workspace per experiment~~ ✅ Done
+- [x] ~~**Workspace isolation** - Copy workspace per experiment~~ ✅
+- ~~Batch runs, run-id, progress tracking~~ - Moved to Future Work (current workflow sufficient)
 
 ---
 
@@ -175,31 +173,22 @@ Based on goal: Paper submission with validated experimental results
 9. ~~**Investigate Codex CLI behavior** - Confirmed cheating (wrapping src code)~~ ✅
 10. ~~**Update prompt with anti-cheat instruction** - Added to v2 templates~~ ✅
 
-### Must Do (Critical for Paper)
-- [ ] **Re-run all agents with new prompt (anti-cheat)**
-  - [ ] Claude Code - re-run all 10 benchmarks
-  - [ ] Codex CLI - re-run all 10 benchmarks
-  - [ ] Gemini CLI - re-run all 10 benchmarks (also fix scaffold issues)
-
-### Should Do (Strengthens Paper)
-- [ ] **Multiple runs for valid agents** *(Priority 1)*
-  - At least 3 runs per agent-benchmark pair
-  - Report mean ± std deviation
-- [ ] **Demonstrate language-agnostic property** *(Priority 2)*
-  - Show same benchmark tests work for different target languages
-- [ ] **Cost tracking for all agents** *(Priority 3)*
-  - Currently only have Claude Code costs
+### Completed ✅
+- [x] **Re-run all agents with new prompt (anti-cheat)**
+  - [x] Claude Code - re-run all 10 benchmarks
+  - [x] Codex CLI - re-run all 10 benchmarks
+  - ~~Gemini CLI~~ - excluded from experiments
+- [x] **Multiple runs for valid agents** - 3 runs per agent-benchmark pair, report mean ± std
+- [x] **Cost tracking for all agents** - Claude Code and Codex CLI with accurate pricing
+- [x] **Detailed failure analysis** - Build failures categorized, test failure patterns analyzed
 
 ### Nice to Have (If Time Permits)
-- [ ] **Detailed failure analysis** *(Priority 1)*
-  - Categorize build failures
-  - Analyze test failure patterns
-  - Document agent-specific failure modes
-- [ ] **Add Cursor agent support** *(Priority 2)*
-  - Research Cursor CLI/API integration options
-  - Add cursor agent configuration to `agents.yml`
-  - Implement cost tracking for Cursor
-  - Run experiments with Cursor agent
+- [ ] **Add OpenCode agent support**
+  - Research OpenCode CLI integration
+  - Add opencode agent configuration to `agents.yml`
+  - Implement cost tracking for OpenCode
+  - Run experiments with OpenCode agent
+- [ ] **Demonstrate language-agnostic property** - Only pursue if convenient (e.g., existing alternative implementation like `jaq` for jq)
 - [ ] More agents (open-source options)
 - [ ] Ablation studies
 - [ ] Fine-grained metrics beyond pass rate
@@ -277,6 +266,8 @@ These items are deferred for potential future implementation:
   - Create `setup_workspace.py` script to clone repos on first use
   - Benefits: Smaller repo, clear provenance, works for public release
   - Requirements: Pin to specific commit/tag for reproducibility
+- [ ] **Batch run orchestration** - Support all agents × all benchmarks × N repetitions, `--run-id` parameter, progress tracking/resume
+  - *Note: Current workflow (individual runs + `aggregate_results.py` filtering by name) is sufficient for now*
 
 ### Benchmark-Specific
 - [ ] **charcoal-cli skipped tests** - Fix conditional test skipping based on scene type (21 tests skipped per run)

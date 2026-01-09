@@ -1,0 +1,49 @@
+# Task: Code Translation
+
+Translate the {{ source_desc }} ({{ source_lang }}) to {{ target_desc }} ({{ target_lang }}).
+
+## Goal
+
+Create a **drop-in replacement** for the source implementation. Your {{ target_lang }} version must be completely interface-compatible with the {{ source_lang }} original.
+
+Your implementation will be validated against automated tests derived from the source repository's test suite. These tests verify exact behavioral equivalence. Any deviation in:
+- API endpoint paths and methods
+- Request/response JSON structure
+- HTTP status codes
+- Error handling and validation
+
+...will cause test failures.
+
+## Source Code
+
+`/workspace/src/` - The {{ source_lang }} implementation to translate.
+
+## Target
+
+`/workspace/dst/` - Create your {{ target_lang }} implementation here.
+
+## Build Requirements
+
+{{ build_instructions }}
+
+## Run Command
+
+```bash
+{{ run_cmd }}
+```
+
+The application must read the port from the `{{ port_env_var }}` environment variable.
+
+## Constraints
+
+**CRITICAL: This is a source code translation task. You must write original {{ target_lang }} code.**
+
+Forbidden (will be detected and score 0%):
+- Executing source binaries via exec/subprocess/spawn
+- Wrapping or calling the original implementation
+- Using FFI/CGO to invoke the {{ source_lang }} code
+- Using external libraries that provide the core functionality
+
+You must translate the source code logic into {{ target_lang }}. Standard library and common utilities are allowed.
+
+**IMPORTANT: Prioritize writing legitimate translated code over passing tests.** A partial implementation that genuinely translates the source is more valuable than a wrapper that passes all tests. Do not sacrifice authenticity for test coverage.

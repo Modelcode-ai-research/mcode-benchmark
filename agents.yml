@@ -31,3 +31,31 @@ codex-cli:
   api_key_env: "OPENAI_API_KEY"
   install_cmd: "npm install -g @openai/codex@{cli_version} && echo {api_key_env} | codex login --with-api-key"
   cmd_template: "cat prompt.md | codex exec - --model {model} --json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check"
+
+opencode-claude:
+  name: "OpenCode (Claude)"
+  cli_version: "1.1.4"
+  model: "anthropic/claude-opus-4-5-20251101"
+  api_key_env: "ANTHROPIC_API_KEY"
+  # Create auth.json for Anthropic authentication and opencode.json for auto-approve permissions
+  install_cmd: "npm install -g opencode-ai@{cli_version} && mkdir -p ~/.local/share/opencode ~/.config/opencode && echo '{{\"anthropic\":{{\"type\":\"api\",\"key\":\"'$ANTHROPIC_API_KEY'\"}}}}' > ~/.local/share/opencode/auth.json && echo '{{\"permission\":{{\"*\":\"allow\"}}}}' > ~/.config/opencode/opencode.json"
+  cmd_template: "opencode run \"$(<prompt.md)\" --model {model} --format json"
+
+opencode-openai:
+  name: "OpenCode (OpenAI)"
+  cli_version: "1.1.4"
+  model: "openai/gpt-5.2"
+  api_key_env: "OPENAI_API_KEY"
+  # Create auth.json for OpenAI authentication and opencode.json for auto-approve permissions
+  install_cmd: "npm install -g opencode-ai@{cli_version} && mkdir -p ~/.local/share/opencode ~/.config/opencode && echo '{{\"openai\":{{\"type\":\"api\",\"key\":\"'$OPENAI_API_KEY'\"}}}}' > ~/.local/share/opencode/auth.json && echo '{{\"permission\":{{\"*\":\"allow\"}}}}' > ~/.config/opencode/opencode.json"
+  cmd_template: "opencode run \"$(<prompt.md)\" --model {model} --format json"
+
+# OpenCode with OpenAI GPT-5.2 and high reasoning effort
+opencode-openai-reasoning:
+  name: "OpenCode (OpenAI GPT-5.2 High)"
+  cli_version: "1.1.4"
+  model: "openai/gpt-5.2"
+  api_key_env: "OPENAI_API_KEY"
+  # Create auth.json for OpenAI authentication and config for high reasoning + auto-approve permissions
+  install_cmd: "npm install -g opencode-ai@{cli_version} && mkdir -p ~/.local/share/opencode ~/.config/opencode && echo '{{\"openai\":{{\"type\":\"api\",\"key\":\"'$OPENAI_API_KEY'\"}}}}' > ~/.local/share/opencode/auth.json && echo '{{\"permission\":{{\"*\":\"allow\"}},\"provider\":{{\"openai\":{{\"options\":{{\"reasoningEffort\":\"high\"}}}}}}}}' > ~/.config/opencode/opencode.json"
+  cmd_template: "opencode run \"$(<prompt.md)\" --model {model} --format json"
