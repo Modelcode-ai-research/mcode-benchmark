@@ -148,7 +148,7 @@ template_version: v2    # Use improved templates
 
 ---
 
-## Current Priority (2026-01-03)
+## Current Priority (2026-01-09)
 
 Based on goal: Paper submission with validated experimental results
 
@@ -182,16 +182,39 @@ Based on goal: Paper submission with validated experimental results
 - [x] **Cost tracking for all agents** - Claude Code and Codex CLI with accurate pricing
 - [x] **Detailed failure analysis** - Build failures categorized, test failure patterns analyzed
 
-### Nice to Have (If Time Permits)
-- [ ] **Add OpenCode agent support**
-  - Research OpenCode CLI integration
-  - Add opencode agent configuration to `agents.yml`
-  - Implement cost tracking for OpenCode
-  - Run experiments with OpenCode agent
-- [ ] **Demonstrate language-agnostic property** - Only pursue if convenient (e.g., existing alternative implementation like `jaq` for jq)
-- [ ] More agents (open-source options)
-- [ ] Ablation studies
-- [ ] Fine-grained metrics beyond pass rate
+### Completed ✅ (OpenCode Experiments)
+- [x] **Add OpenCode agent support** (2026-01-09)
+  - Added opencode-claude and opencode-openai agent configurations to `agents.yml`
+  - OpenCode CLI v1.1.4 with permission auto-allow config
+  - Completed 6 experiment runs:
+    - 3 runs with Claude Opus 4.5: **69.9% ± 7.0%** avg pass rate
+    - 3 runs with GPT-5.2: **54.4% ± 11.1%** avg pass rate
+  - Results aggregated via `scripts/aggregate_results.py --filter opencode`
+
+### Known Issues
+- [ ] **OpenCode manual execution hangs** - OpenCode experiments can only be run via Claude Code. When run manually (e.g., `python run_experiment.py`), the agent gets stuck forever and generates no output. Needs investigation.
+
+---
+
+## Definition of Done (Remaining Tasks)
+
+### Priority 1: Required for Paper
+- [ ] **Demonstrate language-agnostic property** - Small experiment with subset of repos showing same tests work for different target languages (e.g., jq → gojq AND jq → jaq)
+- [ ] **Paper writing** - Write up results and methodology
+
+### Priority 2: Before Public Release
+- [ ] **Reproduced by team members** - Experiments reproduced independently by other team members
+- [ ] **Repo cleanup** - Remove candidate repos from mono repo, clean up experimental artifacts
+
+### Priority 3: Expand Coverage
+- [ ] **Add more benchmark repos** - Expand benchmark suite with additional translation tasks
+- [ ] **Validate experimental results & metadata** - Verify LOC counts, test counts, and other metadata are accurate
+- [ ] **OpenCode with open-source models** - Run experiments with OpenCode using open-source models (e.g., Llama, DeepSeek)
+
+### Deferred (Post-Paper)
+- [x] **Iteration limit experiments (Ralph Wiggum / For loop with -r)** - Partially complete via Ralph Wiggum style method
+- [x] **More agents (open-source options)** - OpenCode added with Claude and GPT backends
+- [ ] Cost tracking for OpenCode - Currently $0 (OpenCode doesn't report token usage in compatible format)
 
 ---
 
@@ -266,13 +289,6 @@ These items are deferred for potential future implementation:
   - Create `setup_workspace.py` script to clone repos on first use
   - Benefits: Smaller repo, clear provenance, works for public release
   - Requirements: Pin to specific commit/tag for reproducibility
-- [ ] **Batch run orchestration** - Support all agents × all benchmarks × N repetitions, `--run-id` parameter, progress tracking/resume
-  - *Note: Current workflow (individual runs + `aggregate_results.py` filtering by name) is sufficient for now*
 
 ### Benchmark-Specific
 - [ ] **charcoal-cli skipped tests** - Fix conditional test skipping based on scene type (21 tests skipped per run)
-
-### Experiment Design
-- [ ] **Iteration limit experiments** - Support N=1, N=5, N=10, N=20, N=∞ configurations
-- [ ] **Multiple runs for statistical reliability** - N=3-5 runs per agent/benchmark
-- [ ] **Rerun crashed Codex experiments** - First Codex run (`20260104_144023_test-v3-codex`) had Exit 137 (SIGKILL) crashes on 4 benchmarks: charcoal-cli, gitleaks, httpie-xh, jmespath. Need to investigate cause (Docker memory limit? Agent crash?) and rerun.

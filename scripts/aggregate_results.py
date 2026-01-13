@@ -152,8 +152,20 @@ def parse_agent_log(log_path: Path) -> dict:
         return None
 
     # Determine agent and extract cost/tokens
-    agent_key = metadata.get("agent", "").lower().replace(" ", "-")
-    if "claude" in agent_key:
+    agent_name = metadata.get("agent", "")
+    agent_key = agent_name.lower().replace(" ", "-")
+
+    # Handle OpenCode agents (must check before generic claude/openai checks)
+    if "opencode" in agent_key:
+        if "claude" in agent_key:
+            cost_tokens = extract_cost_tokens_claude(lines)
+            agent_key = "opencode-claude"
+        elif "openai" in agent_key:
+            cost_tokens = extract_cost_tokens_codex(lines)  # Uses same API as Codex
+            agent_key = "opencode-openai"
+        else:
+            cost_tokens = {"cost_usd": None, "tokens_input": 0, "tokens_output": 0, "tokens_cached": 0}
+    elif "claude" in agent_key:
         cost_tokens = extract_cost_tokens_claude(lines)
         agent_key = "claude-code"
     elif "codex" in agent_key:
