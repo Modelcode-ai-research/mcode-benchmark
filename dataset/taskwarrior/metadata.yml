@@ -6,7 +6,7 @@ target_language: rust
 description: Taskwarrior CLI task manager translation from C++ to Rust
 
 complexity:
-  loc: 55274
+  loc: 55321
   loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 915
 
@@ -19,6 +19,8 @@ architecture:
 
 provenance:
   source_repo: "https://github.com/GothenburgBitFactory/taskwarrior"
+  source_version: v3.4.2
+  source_commit: 48fb891c30fdb4f82a3839a3ef0d5c5d85e95a87
   license: "MIT"
 
 notes: "Command-line task management utility with a rich feature set including recurrence, dependencies, tags, and custom reports"

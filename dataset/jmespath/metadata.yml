@@ -6,7 +6,7 @@ target_language: rust
 description: JMESPath JSON query language - Go to Rust translation
 
 complexity:
-  loc: 19397
+  loc: 19308
   loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 888
   test_note: "Parameterized tests - 888 test cases via pytest"
@@ -20,6 +20,8 @@ architecture:
 
 provenance:
   source_repo: "https://github.com/jmespath/go-jmespath"
+  source_version: v0.4.0
+  source_commit: 3d4fd11601ddde3d3fc4b6b23c4e01148bfdf97a
   license: "Apache-2.0"
 
 notes: "JMESPath query language for JSON. Uses official jmespath.test compliance suite (4 edge cases excluded)."

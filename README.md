@@ -102,14 +102,14 @@ Results are saved to `results/results.jsonl` and logs to `logs/`.
 |-----|-----------------------|--------|----------------------|---------|-------|
 | 001 | hello-world-api       | Server | Python → Java        | 14      | 6     |
 | 002 | task-management-api   | Server | Go → Python          | 762     | 10    |
-| 004 | jq-gojq               | CLI    | C → Go               | 224,800 | 430   |
-| 005 | charcoal-cli          | CLI    | TypeScript → Python  | 15,805  | 204   |
-| 007 | gitleaks              | CLI    | Go → Rust            | 22,070  | 35    |
-| 008 | taskwarrior           | CLI    | C++ → Rust           | 55,274  | 915   |
+| 004 | jq-gojq               | CLI    | C → Go               | 147,358 | 430   |
+| 005 | charcoal-cli          | CLI    | TypeScript → Python  | 15,787  | 204   |
+| 007 | gitleaks              | CLI    | Go → Rust            | 22,358  | 35    |
+| 008 | taskwarrior           | CLI    | C++ → Rust           | 55,321  | 915   |
 | 009 | tokei                 | CLI    | Rust → Go            | 10,082  | 196   |
-| 011 | httpie-xh             | CLI    | Python → Rust        | 18,899  | 101   |
+| 011 | httpie-xh             | CLI    | Python → Rust        | 19,195  | 101   |
 | 012 | toml                  | CLI    | Go → Python          | 13,929  | 647   |
-| 013 | jmespath              | CLI    | Go → Rust            | 19,397  | 888   |
+| 013 | jmespath              | CLI    | Go → Rust            | 19,308  | 888   |
 
 ---
 
@@ -117,54 +117,56 @@ Results are saved to `results/results.jsonl` and logs to `logs/`.
 
 ### LOC Definition
 
-Lines of Code (LOC) counts **all code files** that the agent can see and needs to understand:
+Lines of Code (LOC) counts **all code files** in the source repository:
 
-- Includes all programming languages in the source repository
-- Includes test files (e.g., Python tests in taskwarrior help understand expected behavior)
-- Excludes only build artifacts: `node_modules`, `target`, `build`, `dist`, `vendor`, `.git`
+- Calculated from fresh clones of source repos at specific versions (documented in `metadata.yml`)
+- Includes all programming languages and test files in the source repository
+- Excludes only build artifacts: `node_modules`, `target`, `build`, `dist`, `vendor`, `.git`, `__pycache__`
 - Uses `cloc` tool's "code" count (excludes comments and blank lines)
 
-### Verify Statistics
+### Source Repository Versions
 
-To reproduce and verify benchmark statistics:
+Each benchmark's `metadata.yml` contains the exact version and commit used:
+
+```yaml
+provenance:
+  source_repo: "https://github.com/jqlang/jq"
+  source_version: jq-1.7.1
+  source_commit: 71c2ab509a8628dbbad4bc7b3f98a64aa90d3297
+```
+
+### Verify LOC from Source
+
+To reproduce LOC statistics, clone the source repo at the documented version:
 
 ```bash
-# Activate virtual environment (required for pytest test counting)
+# Example: jq-gojq (147,358 LOC)
+git clone --branch jq-1.7.1 --recurse-submodules --depth 1 \
+    https://github.com/jqlang/jq /tmp/jq-verify
+
+cloc --exclude-dir=node_modules,target,build,dist,vendor,.git,__pycache__ \
+     /tmp/jq-verify
+
+# Example: gitleaks (22,358 LOC)
+git clone --branch v8.30.0 --depth 1 \
+    https://github.com/gitleaks/gitleaks /tmp/gitleaks-verify
+
+cloc --exclude-dir=node_modules,target,build,dist,vendor,.git,__pycache__ \
+     /tmp/gitleaks-verify
+```
+
+**Note**: Use `--recurse-submodules` for repos with submodules (e.g., jq includes oniguruma).
+
+### Verify Test Counts
+
+Test counts use `pytest --collect-only` to count actual test cases (including parameterized tests):
+
+```bash
 source .venv/bin/activate
 
-# Verify all benchmarks (LOC, test counts, repository URLs)
-.venv/bin/python scripts/verify_statistics.py
-
-# Verify a single benchmark
-.venv/bin/python scripts/verify_statistics.py --benchmark jq-gojq
-
-# Output as JSON
-.venv/bin/python scripts/verify_statistics.py --json
-```
-
-**How statistics are calculated:**
-- **LOC**: Uses `cloc` to count all code files, excluding build artifacts
-- **Test count**: Uses `pytest --collect-only` to count actual test cases (including parameterized tests)
-
-### Manual LOC Verification
-
-To manually verify LOC for a specific benchmark:
-
-```bash
-# Example: jq-gojq (all code files)
-cloc --exclude-dir=node_modules,target,build,dist,vendor,.git,__pycache__ \
-     dataset/jq-gojq/workspace/src/
-```
-
-### Manual Test Count Verification
-
-To manually verify test count for a specific benchmark:
-
-```bash
 # Example: jmespath (888 parameterized tests)
-.venv/bin/python -m pytest --collect-only -q \
-     dataset/jmespath/tests/ \
-     --work-dir=/tmp --run-cmd=true
+pytest --collect-only -q dataset/jmespath/tests/ \
+    --work-dir=/tmp --run-cmd=true
 ```
 
 ### Regenerate Metadata
