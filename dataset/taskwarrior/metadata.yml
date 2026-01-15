@@ -7,6 +7,7 @@ description: Taskwarrior CLI task manager translation from C++ to Rust
 
 complexity:
   loc: 55274
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 915
 
 architecture:

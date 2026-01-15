@@ -246,9 +246,11 @@ def collect_all_results(experiments_dir: Path, dataset_dir: Path, filter_pattern
         if not exp_path.name[:8].isdigit():
             continue
 
-        # Apply filter if specified
-        if filter_pattern and filter_pattern not in exp_path.name:
-            continue
+        # Apply filter if specified (supports comma-separated patterns with OR logic)
+        if filter_pattern:
+            patterns = [p.strip() for p in filter_pattern.split(",")]
+            if not any(p in exp_path.name for p in patterns):
+                continue
 
         experiment_id = exp_path.name
 

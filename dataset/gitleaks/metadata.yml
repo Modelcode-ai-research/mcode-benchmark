@@ -7,6 +7,7 @@ description: Secret detection CLI tool for scanning git repositories and files
 
 complexity:
   loc: 22070
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 35
 
 architecture:

@@ -98,10 +98,83 @@ Results are saved to `results/results.jsonl` and logs to `logs/`.
 
 ## Available Benchmarks
 
-| ID  | Name                          |
-|-----|-------------------------------|
-| 001 | hello-world-api               |
-| 002 | task-management-api           |
-| 003 | realworld-api-java-typescript |
-| 004 | jq-gojq                       |
-| 005 | charcoal-cli                  |
+| ID  | Name                  | Type   | Source → Target      | LOC     | Tests |
+|-----|-----------------------|--------|----------------------|---------|-------|
+| 001 | hello-world-api       | Server | Python → Java        | 14      | 6     |
+| 002 | task-management-api   | Server | Go → Python          | 762     | 10    |
+| 004 | jq-gojq               | CLI    | C → Go               | 224,800 | 430   |
+| 005 | charcoal-cli          | CLI    | TypeScript → Python  | 15,805  | 204   |
+| 007 | gitleaks              | CLI    | Go → Rust            | 22,070  | 35    |
+| 008 | taskwarrior           | CLI    | C++ → Rust           | 55,274  | 915   |
+| 009 | tokei                 | CLI    | Rust → Go            | 10,082  | 196   |
+| 011 | httpie-xh             | CLI    | Python → Rust        | 18,899  | 101   |
+| 012 | toml                  | CLI    | Go → Python          | 13,929  | 647   |
+| 013 | jmespath              | CLI    | Go → Rust            | 19,397  | 888   |
+
+---
+
+## Benchmark Statistics
+
+### LOC Definition
+
+Lines of Code (LOC) counts **all code files** that the agent can see and needs to understand:
+
+- Includes all programming languages in the source repository
+- Includes test files (e.g., Python tests in taskwarrior help understand expected behavior)
+- Excludes only build artifacts: `node_modules`, `target`, `build`, `dist`, `vendor`, `.git`
+- Uses `cloc` tool's "code" count (excludes comments and blank lines)
+
+### Verify Statistics
+
+To reproduce and verify benchmark statistics:
+
+```bash
+# Activate virtual environment (required for pytest test counting)
+source .venv/bin/activate
+
+# Verify all benchmarks (LOC, test counts, repository URLs)
+.venv/bin/python scripts/verify_statistics.py
+
+# Verify a single benchmark
+.venv/bin/python scripts/verify_statistics.py --benchmark jq-gojq
+
+# Output as JSON
+.venv/bin/python scripts/verify_statistics.py --json
+```
+
+**How statistics are calculated:**
+- **LOC**: Uses `cloc` to count all code files, excluding build artifacts
+- **Test count**: Uses `pytest --collect-only` to count actual test cases (including parameterized tests)
+
+### Manual LOC Verification
+
+To manually verify LOC for a specific benchmark:
+
+```bash
+# Example: jq-gojq (all code files)
+cloc --exclude-dir=node_modules,target,build,dist,vendor,.git,__pycache__ \
+     dataset/jq-gojq/workspace/src/
+```
+
+### Manual Test Count Verification
+
+To manually verify test count for a specific benchmark:
+
+```bash
+# Example: jmespath (888 parameterized tests)
+.venv/bin/python -m pytest --collect-only -q \
+     dataset/jmespath/tests/ \
+     --work-dir=/tmp --run-cmd=true
+```
+
+### Regenerate Metadata
+
+To recalculate LOC and test counts for all benchmarks:
+
+```bash
+# Show calculated values without saving
+python3 scripts/generate_metadata.py --all --calc-only
+
+# Regenerate metadata.yml files
+python3 scripts/generate_metadata.py --all
+```

@@ -6,7 +6,8 @@ target_language: go
 description: Code statistics CLI translation from Rust to Go
 
 complexity:
-  loc: 5023
+  loc: 10082
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 196
 
 architecture:

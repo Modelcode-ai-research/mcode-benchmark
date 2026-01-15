@@ -7,7 +7,8 @@ description: HTTP CLI client translation from HTTPie (Python) to xh (Rust)
 
 complexity:
   loc: 18899
-  test_count: 103
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
+  test_count: 101
 
 architecture:
   frameworks:

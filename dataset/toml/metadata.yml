@@ -7,7 +7,9 @@ description: TOML parser - Go to Python translation using toml-test suite
 
 complexity:
   loc: 13929
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 647
+  test_note: "Parameterized tests - 647 test cases via pytest"
 
 architecture:
   frameworks:

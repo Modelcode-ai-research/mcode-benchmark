@@ -7,6 +7,7 @@ description: jq JSON processor translation from C to Go
 
 complexity:
   loc: 224800
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 430
 
 architecture:

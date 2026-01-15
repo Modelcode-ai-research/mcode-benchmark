@@ -2,40 +2,51 @@
 """
 Generate metadata.yml for benchmark instances.
 Auto-calculates LOC and test_count.
+
+LOC Definition:
+- Count all code files that the agent can see and needs to understand
+- Exclude only build artifacts: node_modules, target, build, dist, vendor, .git
+- Uses cloc tool's "code" count (excludes comments and blank lines)
 """
 
 import os
 import re
+import json
 import yaml
 import subprocess
 from pathlib import Path
 
 
+# Directories to exclude from LOC counting (build artifacts only)
+EXCLUDE_DIRS = ["node_modules", "target", "build", "dist", "vendor", ".git", "__pycache__"]
+
+
 def count_loc(src_dir: Path) -> int:
-    """Count lines of code in source directory using cloc or fallback to wc -l."""
+    """
+    Count lines of code in source directory using cloc.
+    Counts all code files, excluding only build artifacts.
+    """
     if not src_dir.exists():
         return 0
 
-    # Try cloc first (more accurate, excludes comments/blanks)
+    # Build cloc command
+    exclude_arg = ",".join(EXCLUDE_DIRS)
+    cmd = ["cloc", "--json", f"--exclude-dir={exclude_arg}", str(src_dir)]
+
     try:
-        result = subprocess.run(
-            ["cloc", "--json", str(src_dir)],
-            capture_output=True,
-            text=True
-        )
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode == 0:
-            import json
             data = json.loads(result.stdout)
             return data.get("SUM", {}).get("code", 0)
-    except (FileNotFoundError, json.JSONDecodeError):
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, FileNotFoundError):
         pass
 
     # Fallback: count lines in common source files
     total = 0
-    extensions = {'.py', '.java', '.go', '.ts', '.tsx', '.js', '.jsx', '.c', '.h', '.rs', '.rb'}
+    extensions = {'.py', '.java', '.go', '.ts', '.tsx', '.js', '.jsx', '.c', '.h', '.rs', '.rb', '.cpp', '.hpp'}
     for root, _, files in os.walk(src_dir):
-        # Skip common non-source directories
-        if any(skip in root for skip in ['node_modules', 'target', 'build', 'dist', '__pycache__', '.git', 'vendor']):
+        # Skip excluded directories
+        if any(skip in root for skip in EXCLUDE_DIRS):
             continue
         for f in files:
             if Path(f).suffix in extensions:
@@ -88,6 +99,7 @@ def generate_metadata(benchmark_dir: Path, manual_data: dict = None) -> dict:
     src_dir = benchmark_dir / "workspace" / "src"
     test_dir = benchmark_dir / "tests"
 
+    # Count LOC for all code files
     loc = count_loc(src_dir)
     test_count = count_tests(test_dir)
 
@@ -100,6 +112,7 @@ def generate_metadata(benchmark_dir: Path, manual_data: dict = None) -> dict:
 
         "complexity": {
             "loc": loc,
+            "loc_note": "All code files, excludes build artifacts (node_modules, target, etc.)",
             "test_count": test_count,
         },
 

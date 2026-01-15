@@ -6,8 +6,10 @@ target_language: rust
 description: JMESPath JSON query language - Go to Rust translation
 
 complexity:
-  loc: 2450
+  loc: 19397
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 888
+  test_note: "Parameterized tests - 888 test cases via pytest"
 
 architecture:
   frameworks:
