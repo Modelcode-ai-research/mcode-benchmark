@@ -44,8 +44,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
     apt-get install -y nodejs && \
     rm -rf /var/lib/apt/lists/*
 
-# Install Claude Code CLI
-RUN npm install -g @anthropic-ai/claude-code
+# Node.js is available for installing AI agent CLIs at runtime
 
 # Set up working directory
 WORKDIR /workspace
@@ -55,8 +54,7 @@ RUN python --version && \
     java -version && \
     mvn --version && \
     node --version && \
-    npm --version && \
-    claude --version
+    npm --version
 
 # Keep container running
 CMD ["/bin/bash"]

@@ -1,0 +1,42 @@
+benchmark:
+  name: "taskwarrior"
+  description: "Taskwarrior CLI task manager translation from C++ to Rust"
+  type: cli  # server | cli - determines which runtime fields are required
+  source_language: cpp
+  target_language: rust
+
+source:
+  language: cpp
+  description: "Taskwarrior - C++ command-line task manager"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "git submodule update --init && cmake -S . -B build && cmake --build build"
+
+  # CLI type - command to run (relative to src/ dir)
+  run_cmd: "./build/src/task"
+
+  # Optional environment variables for build/run
+  # env:
+  #   KEY: "value"
+
+destination:
+  language: rust
+  description: "Taskwarrior - Rust implementation"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release"
+
+  # CLI type - command to run (relative to dst/ dir)
+  run_cmd: "./target/release/task"
+
+  # Optional environment variables for build/run
+  # env:
+  #   KEY: "value"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_task.py"
+  test_dir: "tests"

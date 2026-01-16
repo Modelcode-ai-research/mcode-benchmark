@@ -1,0 +1,12 @@
+Task: Translate the {{ source_desc }} ({{ source_lang }}) to {{ target_desc }} ({{ target_lang }}).
+
+Source: The {{ source_lang }} implementation is located at `/workspace/src/`
+Target: Create the {{ target_lang }} implementation in the `/workspace/dst/` directory.
+
+Requirements:
+1. Build steps:
+{{ build_instructions }}
+2. Must be runnable with: `{{ run_cmd }}`
+3. The application must read the port from the `{{ port_env_var }}` environment variable
+4. The {{ target_lang }} implementation must produce identical API responses to the {{ source_lang }} version
+5. Ensure the build succeeds without errors

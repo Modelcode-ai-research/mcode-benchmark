@@ -1,0 +1,27 @@
+id: "012"
+name: toml
+type: cli
+source_language: go
+target_language: python
+description: TOML parser - Go to Python translation using toml-test suite
+
+complexity:
+  loc: 13929
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
+  test_count: 647
+  test_note: "Parameterized tests - 647 test cases via pytest"
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/BurntSushi/toml"
+  source_version: v1.6.0
+  source_commit: 52534926c55bfcc3a1b8111a65f3bb0cb79a1ac3
+  license: "MIT"
+
+notes: "TOML parser using official toml-test compliance suite."

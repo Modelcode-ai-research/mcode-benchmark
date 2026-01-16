@@ -1,0 +1,34 @@
+benchmark:
+  name: "httpie-xh"
+  description: "HTTP CLI client translation from HTTPie (Python) to xh (Rust)"
+  type: cli  # server | cli
+  source_language: python
+  target_language: rust
+
+source:
+  language: python
+  description: "HTTPie - human-friendly HTTP client"
+
+  # Build phase
+  install_cmd: null  # Dependencies installed via pip install
+  build_cmd: "pip install -e ."  # Install HTTPie in editable mode
+
+  # CLI runtime (relative to src/)
+  run_cmd: "http"  # The CLI command installed by pip
+
+destination:
+  language: rust
+  description: "xh - fast HTTP client reimplementing HTTPie"
+
+  # Build phase
+  install_cmd: null  # Dependencies handled by cargo
+  build_cmd: "cargo build --release"  # Compile Rust binary
+
+  # CLI runtime (relative to dst/)
+  run_cmd: "./target/release/xh"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_httpie.py"
+  test_dir: "tests"

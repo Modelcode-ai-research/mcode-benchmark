@@ -1,0 +1,34 @@
+benchmark:
+  name: "tokei"
+  description: "Code statistics CLI translation from Rust to Go"
+  type: cli  # server | cli - determines which runtime fields are required
+  source_language: rust
+  target_language: go
+
+source:
+  language: rust
+  description: "tokei - fast code statistics tool"
+
+  # Build phase (both optional, run in order if present)
+  install_cmd: null  # Install dependencies (e.g., pip install, npm install, go mod download)
+  build_cmd: "cargo build --release --features all"  # Compile/build step (e.g., mvn package, go build, npm run build)
+
+  # CLI type: command to run the CLI (relative to src/ dir)
+  run_cmd: "./target/release/tokei"
+
+destination:
+  language: go
+  description: "tokei - Go port with identical behavior"
+
+  # Build phase (both optional, run in order if present)
+  install_cmd: null  # Install dependencies
+  build_cmd: "go build -o tokei ."  # Compile/build step
+
+  # CLI type: command to run the CLI (relative to dst/ dir)
+  run_cmd: "./tokei"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_tokei.py"
+  test_dir: "tests"

@@ -6,8 +6,9 @@ target_language: python
 description: CLI tool for managing stacked pull requests (Graphite CLI fork)
 
 complexity:
-  loc: 15805
-  test_count: 103
+  loc: 15787
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
+  test_count: 204
 
 architecture:
   frameworks:
@@ -18,6 +19,8 @@ architecture:
 
 provenance:
   source_repo: https://github.com/danerwilliams/charcoal
+  source_version: v0.2.4
+  source_commit: 79162a317544091e2de1ebb47a7b10879c5e044f
   license: MIT
 
 notes: Git workflow CLI with complex command structure and Git integration
