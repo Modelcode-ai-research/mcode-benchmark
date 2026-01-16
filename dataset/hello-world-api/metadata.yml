@@ -7,6 +7,7 @@ description: A simple REST API that returns personalized Hello messages
 
 complexity:
   loc: 14
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 6
 
 architecture:
@@ -18,6 +19,8 @@ architecture:
 
 provenance:
   source_repo: https://github.com/alankrantas/hello-world-rest-apis
+  source_version: null  # Subset of multi-language repo
+  source_commit: null   # workspace/src contains only Python implementation
   license: MIT
 
-notes: Simple starter benchmark for basic REST API translation
+notes: Simple starter benchmark for basic REST API translation. Source repo contains multiple language implementations; we use only the Python Flask version.

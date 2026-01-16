@@ -1,0 +1,2 @@
+# Test requirements for taskwarrior benchmark
+# pytest is already installed in Docker image

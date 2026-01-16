@@ -7,6 +7,7 @@ description: Task Management REST API with CRUD operations, pagination, filterin
 
 complexity:
   loc: 762
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
   test_count: 10
 
 architecture:
@@ -18,6 +19,8 @@ architecture:
 
 provenance:
   source_repo: https://github.com/cloudstreet-dev/REST-gRPC-in-33-Languages
+  source_version: null  # Subset of multi-language repo
+  source_commit: null   # workspace/src contains only Go implementation
   license: MIT
 
-notes: Medium complexity API with CRUD, pagination, and filtering logic
+notes: Medium complexity API with CRUD, pagination, and filtering logic. Source repo contains 33 language implementations; we use only the Go Gin version.

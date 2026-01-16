@@ -1,0 +1,34 @@
+benchmark:
+  name: "gitleaks"
+  description: "Secret detection CLI tool for scanning git repos"
+  type: cli
+  source_language: go
+  target_language: rust
+
+source:
+  language: go
+  description: "Go-based gitleaks implementation"
+
+  # Build phase
+  install_cmd: null  # Go downloads dependencies during build
+  build_cmd: "go build -o gitleaks"
+
+  # CLI runtime
+  run_cmd: "./gitleaks"
+
+destination:
+  language: rust
+  description: "Rust-based gitleaks implementation"
+
+  # Build phase
+  install_cmd: null  # Cargo downloads dependencies during build
+  build_cmd: "cargo build --release"
+
+  # CLI runtime
+  run_cmd: "./target/release/gitleaks"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_gitleaks.py"
+  test_dir: "tests"

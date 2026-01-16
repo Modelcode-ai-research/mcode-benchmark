@@ -1,0 +1,27 @@
+id: "009"
+name: tokei
+type: cli
+source_language: rust
+target_language: go
+description: Code statistics CLI translation from Rust to Go
+
+complexity:
+  loc: 10082
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
+  test_count: 196
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: https://github.com/XAMPPRocky/tokei
+  source_version: v13.0.0
+  source_commit: 6f3556bd664cc2bf7dd84b8c3f97c5f5a39e1628
+  target_repo: null  # Agent-generated Go port
+  license: MIT/Apache-2.0
+
+notes: Code counting CLI tool that counts lines of code, comments, and blanks across 150+ programming languages. Tests verify counting accuracy using embedded expected values.

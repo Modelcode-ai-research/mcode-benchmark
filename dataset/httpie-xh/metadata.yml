@@ -1,0 +1,27 @@
+id: "011"
+name: httpie-xh
+type: cli
+source_language: python
+target_language: rust
+description: HTTP CLI client translation from HTTPie (Python) to xh (Rust)
+
+complexity:
+  loc: 19195
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
+  test_count: 101
+
+architecture:
+  frameworks:
+    source: ["requests", "pygments"]
+    target: ["reqwest", "syntect"]
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/httpie/cli"
+  source_version: "3.2.4"
+  source_commit: 2105caa49bae7a51f4e96f88f67ed5cc67ffe52c
+  target_repo: "https://github.com/ducaale/xh"
+  license: "BSD-3-Clause"
+
+notes: "xh explicitly reimplements HTTPie's CLI design with focus on performance. Tests use --offline mode for request building verification."
