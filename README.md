@@ -94,6 +94,77 @@ python3 run_benchmarks.py --test both
 
 Results are saved to `results/results.jsonl` and logs to `logs/`.
 
+## 5. Running Experiments (Reproducible)
+
+For reproducible experiments that combine agent runs with testing, use `run_experiment.py`:
+
+### Experiment Configuration
+
+Create a YAML config file (e.g., `my_experiment.yml`):
+
+```yaml
+name: my-experiment
+agent: claude-code          # Agent from agents.yml
+benchmarks:                 # Benchmarks to run
+  - hello-world-api
+  - task-management-api
+  - charcoal-cli
+timeout: 3600               # Timeout per iteration (seconds)
+parallel: 3                 # Number of parallel workers
+template_version: v3        # Prompt template version (optional)
+description: "My experiment description"
+```
+
+Available agents (defined in `agents.yml`):
+- `claude-code` - Claude Code CLI with Claude Opus 4.5
+- `codex-cli` - OpenAI Codex CLI with GPT-5.2
+- `opencode-claude` - OpenCode with Claude Opus 4.5
+- `opencode-openai` - OpenCode with GPT-5.2
+- `gemini-cli` - Gemini CLI with Gemini 3 Flash
+
+### Run Experiment
+
+```bash
+python3 run_experiment.py my_experiment.yml
+```
+
+This:
+1. Creates `experiments/<timestamp>_<name>/` directory
+2. Copies workspaces for isolation
+3. Runs agent on each benchmark
+4. Runs tests automatically
+5. Saves results to `summary.jsonl`
+
+### Multi-Iteration Experiments
+
+For experiments that measure improvement over multiple iterations:
+
+```yaml
+name: iteration-experiment
+agent: claude-code
+benchmarks:
+  - jq-gojq
+  - charcoal-cli
+iterations: 5              # Run 5 iterations per benchmark
+test_each_iteration: true  # Test after each iteration (for accuracy curves)
+timeout: 10800             # Higher timeout for multi-iteration
+```
+
+### Output Structure
+
+```
+experiments/
+└── 20260115_120000_my-experiment/
+    ├── experiment.yml       # Config snapshot
+    ├── agents.yml           # Agent config snapshot
+    ├── summary.jsonl        # Results for all benchmarks
+    ├── hello-world-api/
+    │   ├── workspace/       # Isolated workspace copy
+    │   └── agent_log.jsonl  # Agent execution log
+    └── task-management-api/
+        └── ...
+```
+
 ---
 
 ## Available Benchmarks
