@@ -184,17 +184,21 @@ experiments/
 
 ---
 
-## Selecting New Benchmarks
+## Selecting and Adding New Benchmarks
 
-See [SELECTING_BENCHMARKS.md](SELECTING_BENCHMARKS.md) for criteria to evaluate whether a repository is a good benchmark candidate.
+Use Claude Code commands to streamline the process:
 
-## Adding New Benchmarks
+```bash
+# Step 1: Evaluate if a repo meets selection criteria
+/evaluate-benchmark https://github.com/user/repo
 
-See [ADDING_BENCHMARKS.md](ADDING_BENCHMARKS.md) for instructions on:
-- Creating benchmarks from the template
-- Configuring `benchmark.yml` and `metadata.yml`
-- Writing implementation-agnostic tests
-- Setting up multi-runtime Docker containers
+# Step 2: If approved, add it as a benchmark
+/add-benchmark https://github.com/user/repo <target-language>
+```
+
+For detailed criteria and manual process, see:
+- [SELECTING_BENCHMARKS.md](SELECTING_BENCHMARKS.md) - Selection criteria
+- [ADDING_BENCHMARKS.md](ADDING_BENCHMARKS.md) - Manual setup instructions
 
 ---
 
