@@ -184,6 +184,20 @@ experiments/
 
 ---
 
+## Selecting New Benchmarks
+
+See [SELECTING_BENCHMARKS.md](SELECTING_BENCHMARKS.md) for criteria to evaluate whether a repository is a good benchmark candidate.
+
+## Adding New Benchmarks
+
+See [ADDING_BENCHMARKS.md](ADDING_BENCHMARKS.md) for instructions on:
+- Creating benchmarks from the template
+- Configuring `benchmark.yml` and `metadata.yml`
+- Writing implementation-agnostic tests
+- Setting up multi-runtime Docker containers
+
+---
+
 ## Reproducing Results
 
 See [REPRODUCE.md](REPRODUCE.md) for instructions on:
