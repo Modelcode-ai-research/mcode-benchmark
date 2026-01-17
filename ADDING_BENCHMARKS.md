@@ -201,9 +201,16 @@ notes: "What makes this benchmark notable"
 
 ---
 
-## Writing Tests
+## Converting Tests
 
-Tests must be **implementation-agnostic** - they verify behavior through the standardized interface, not internal implementation details.
+Tests must be **converted from the source repository's existing test suite** - not written from scratch. The converted tests should be implementation-agnostic, verifying behavior through the standardized interface.
+
+### Conversion Process
+
+1. Locate tests in the source repository
+2. Identify tests that use the external interface (CLI args, HTTP endpoints)
+3. Convert to pytest format
+4. Exclude tests that rely on internal implementation details
 
 ### Server Tests
 

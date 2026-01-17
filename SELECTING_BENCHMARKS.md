@@ -22,7 +22,7 @@ Evaluate repositories against these criteria **before** creating a new benchmark
 
 ```
 □ Interface type: CLI / REST API / gRPC / File processor
-□ Can tests run without importing internal modules?
+□ Has good coverage of implementation-agnostic tests (or easily convertible)?
 □ Is behavior deterministic (or tests handle variability)?
 □ No database, auth, or external service dependencies?
 □ LOC between 50k - 200k?
