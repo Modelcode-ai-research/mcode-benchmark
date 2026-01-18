@@ -1,0 +1,12 @@
+# Ralph Wiggum: N=10 iterations on taskwarrior
+name: "iteration-n10-taskwarrior"
+description: "Ralph Wiggum: N=10 iterations on taskwarrior"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - taskwarrior
+
+timeout: 10800  # 3 hours per iteration
+iterations: 10

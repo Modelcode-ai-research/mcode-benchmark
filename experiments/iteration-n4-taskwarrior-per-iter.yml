@@ -1,0 +1,13 @@
+# Per-iteration testing with N=4 on taskwarrior
+name: "iteration-n4-taskwarrior-per-iter"
+description: "N=4 iterations on taskwarrior with test after each iteration for accuracy curves"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - taskwarrior
+
+timeout: 10800  # 3 hours per iteration
+iterations: 4
+test_each_iteration: true

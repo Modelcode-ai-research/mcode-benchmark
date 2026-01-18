@@ -1,0 +1,21 @@
+# Run all benchmarks with Claude Code
+name: "all-claude-code"
+description: "Validate all benchmarks with Claude Code in parallel"
+
+agent: claude-code
+template_version: v2
+
+benchmarks:
+  - hello-world-api
+  - task-management-api
+  - charcoal-cli
+  - gitleaks
+  - httpie-xh
+  - jmespath
+  - jq-gojq
+  - taskwarrior
+  - tokei
+  - toml
+
+timeout: 10800  # 3 hours
+parallel: 5

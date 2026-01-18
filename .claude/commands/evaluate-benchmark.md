@@ -31,14 +31,19 @@ Evaluate the GitHub repository at $ARGUMENTS against our benchmark selection cri
    - Well-documented?
    - Actively maintained?
 
+5. **Save evaluation report** to `candidates/<repo-name>/evaluation.md`
+
 ## Output Format
 
-Provide a summary report:
+Write the following report to `candidates/<repo-name>/evaluation.md`:
 
-```
-## Benchmark Candidate Evaluation: [repo-name]
+```markdown
+# Benchmark Candidate Evaluation: [repo-name]
 
-### Required Criteria
+**URL**: [github-url]
+**Evaluated**: [date]
+
+## Required Criteria
 | Criteria | Status | Notes |
 |----------|--------|-------|
 | Interface type | ✅/❌ | [CLI/API/etc or why not] |
@@ -47,13 +52,15 @@ Provide a summary report:
 | Self-contained | ✅/❌ | [dependencies found] |
 | Size (50k-200k LOC) | ✅/❌ | [actual LOC from cloc] |
 
-### Bonus Factors
+## Bonus Factors
 - Alternative implementation: [yes/no, link if exists]
 - Documentation: [quality assessment]
 - Maintenance: [last commit, activity level]
 
-### Recommendation
+## Recommendation
 [ACCEPT / REJECT / NEEDS DISCUSSION]
 
 [Brief reasoning]
 ```
+
+Also display the summary in the conversation.

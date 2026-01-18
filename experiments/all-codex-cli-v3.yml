@@ -1,0 +1,21 @@
+# Full experiment with Codex CLI using v3 anti-cheat template
+name: "all-codex-cli-v3"
+description: "All benchmarks with Codex CLI using v3 anti-cheat prompt"
+
+agent: codex-cli
+template_version: v3
+
+benchmarks:
+  - hello-world-api
+  - task-management-api
+  - charcoal-cli
+  - gitleaks
+  - httpie-xh
+  - jmespath
+  - jq-gojq
+  - taskwarrior
+  - tokei
+  - toml
+
+timeout: 10800  # 3 hours
+parallel: 5

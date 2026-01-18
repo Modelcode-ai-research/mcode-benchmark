@@ -1,0 +1,8 @@
+name: "test-opencode"
+description: "Test OpenCode agent on hello-world-api"
+agent: opencode-claude
+template_version: v3
+benchmarks:
+  - hello-world-api
+timeout: 600
+parallel: 1

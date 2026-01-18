@@ -1,0 +1,12 @@
+# Test iteration infrastructure with N=1 (baseline)
+name: "iteration-n1-hello"
+description: "Ralph Wiggum test: N=1 iteration baseline on hello-world-api"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - hello-world-api
+
+timeout: 600  # 10 min per iteration
+iterations: 1

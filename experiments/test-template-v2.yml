@@ -1,0 +1,12 @@
+# Test experiment for on-the-fly prompt generation
+name: "test-template-v2"
+description: "Test v2 template with Claude Code"
+
+agent: claude-code
+template_version: v2
+
+benchmarks:
+  - hello-world-api
+
+timeout: 600  # 10 minutes for quick test
+parallel: 1

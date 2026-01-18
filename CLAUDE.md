@@ -230,6 +230,21 @@ python3 scripts/generate_metadata.py --all               # All benchmarks
 - Docker and Docker Compose
 - Python 3 with dependencies: `pip3 install pyyaml pytest`
 
+### Python Virtual Environment
+
+Always use the `.venv` virtual environment for Python operations:
+
+```bash
+# Activate the virtual environment before running Python commands
+source .venv/bin/activate
+
+# Then run commands
+python3 scripts/init_benchmark.py ...
+python3 test.py --test src
+```
+
+All Python commands in this repository should be run with the virtual environment activated.
+
 ## Testing with pytest
 
 All benchmarks use pytest for testing. Tests should be implementation-agnostic.

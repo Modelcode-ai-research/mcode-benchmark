@@ -1,0 +1,17 @@
+name: "opencode-gpt52-full"
+description: "Full benchmark run with OpenCode GPT-5.2 High Reasoning"
+agent: opencode-openai-reasoning
+template_version: v3
+benchmarks:
+  - hello-world-api
+  - task-management-api
+  - charcoal-cli
+  - jq-gojq
+  - jmespath
+  - tokei
+  - toml
+  - gitleaks
+  - taskwarrior
+  - httpie-xh
+timeout: 10800
+parallel: 5

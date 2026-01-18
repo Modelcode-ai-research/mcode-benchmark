@@ -1,0 +1,12 @@
+# Test iteration infrastructure with N=5
+name: "iteration-n5-hello"
+description: "Ralph Wiggum test: N=5 iterations on hello-world-api"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - hello-world-api
+
+timeout: 600  # 10 min per iteration (50 min total max)
+iterations: 5

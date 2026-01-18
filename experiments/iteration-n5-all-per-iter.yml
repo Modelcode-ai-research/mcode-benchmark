@@ -1,0 +1,23 @@
+# Full experiment with N=5 iterations, testing after each iteration
+name: "iteration-n5-all-per-iter"
+description: "All benchmarks with N=5 iterations, test after each iteration for accuracy curves"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - hello-world-api
+  - task-management-api
+  - charcoal-cli
+  - gitleaks
+  - httpie-xh
+  - jmespath
+  - jq-gojq
+  - taskwarrior
+  - tokei
+  - toml
+
+timeout: 10800  # 3 hours per iteration
+iterations: 5
+test_each_iteration: true
+parallel: 5

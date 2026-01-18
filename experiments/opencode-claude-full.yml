@@ -1,0 +1,17 @@
+name: "opencode-claude-full"
+description: "Full experiment with OpenCode using Claude Opus 4.5"
+agent: opencode-claude
+template_version: v3
+benchmarks:
+  - hello-world-api
+  - task-management-api
+  - charcoal-cli
+  - jq-gojq
+  - jmespath
+  - tokei
+  - toml
+  - gitleaks
+  - taskwarrior
+  - httpie-xh
+timeout: 10800
+parallel: 5
