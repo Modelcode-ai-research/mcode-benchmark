@@ -165,6 +165,18 @@ experiments/
         └── ...
 ```
 
+### Experiment Configs Used in Paper
+
+The following experiment configs in `experiments/` were used to generate paper results:
+
+| Config File | Agent | Description |
+|-------------|-------|-------------|
+| `opencode-claude-full.yml` | OpenCode | All benchmarks with Claude Opus 4.5 |
+| `opencode-openai-full.yml` | OpenCode | All benchmarks with GPT-5.2 |
+| `test-v3-claude.yml` | Claude Code | Test runs with v3 template |
+| `test-v3-codex.yml` | Codex CLI | Test runs with v3 template |
+| `iteration-n5-all-per-iter.yml` | Claude Code | Multi-iteration experiment (5 iterations) |
+
 ---
 
 ## Available Benchmarks
