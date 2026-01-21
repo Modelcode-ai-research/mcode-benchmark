@@ -1,0 +1,3 @@
+[submodule "dataset/lz4/workspace/src"]
+	path = dataset/lz4/workspace/src
+	url = https://github.com/lz4/lz4.git

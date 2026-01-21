@@ -16,9 +16,12 @@ Each benchmark has:
 ## 2. Setup
 
 ```bash
-# Clone the repository
-git clone <repo-url>
+# Clone the repository (with submodules)
+git clone --recurse-submodules <repo-url>
 cd mcode-benchmark
+
+# If you already cloned without --recurse-submodules, initialize submodules:
+git submodule update --init --recursive
 
 # Create virtual environment (requires Python 3.12+)
 uv venv

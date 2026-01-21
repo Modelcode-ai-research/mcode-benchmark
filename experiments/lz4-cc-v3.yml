@@ -1,0 +1,12 @@
+# Full experiment with Codex CLI using v3 anti-cheat template
+name: "lz4-cc-v3"
+description: "LZ4 compression CLI tool translation from C to Rust using v3 anti-cheat prompt"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - lz4
+
+timeout: 10800  # 3 hours
+parallel: 1

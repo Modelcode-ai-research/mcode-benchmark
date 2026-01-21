@@ -1,0 +1,24 @@
+id: "014"
+name: lz4
+type: cli
+source_language: c
+target_language: rust
+description: LZ4 compression CLI tool translation from C to Rust
+
+complexity:
+  loc: 25863
+  loc_note: "All code files, excludes build artifacts (node_modules, target, etc.)"
+  test_count: 50
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: https://github.com/lz4/lz4
+  license: BSD-2-Clause
+
+notes: High-performance compression CLI with multiple compression levels, block sizes, and checksum options
