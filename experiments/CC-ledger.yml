@@ -1,0 +1,12 @@
+# Test iteration infrastructure with N=1 (baseline)
+name: "CC-ledger"
+description: "Claude Code translation of ledger from C++ to Ruby"
+
+agent: claude-code
+template_version: v3
+
+benchmarks:
+  - ledger
+
+timeout: 10800  # 3 hours
+parallel: 1

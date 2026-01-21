@@ -1,0 +1,20 @@
+id: "014"
+name: ledger
+type: cli
+source_language: cpp
+target_language: ruby
+description: Double-entry accounting CLI translation
+complexity:
+  loc: 47747
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 893
+architecture:
+  frameworks:
+    source: ["Boost"]
+    target: []
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: "https://github.com/ledger/ledger"
+  license: "BSD-3-Clause"
+notes: "Double-entry accounting system with powerful command-line reporting. Text files as input, generates various financial reports."
