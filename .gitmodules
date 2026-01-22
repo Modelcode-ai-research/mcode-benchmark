@@ -1,0 +1,3 @@
+[submodule "dataset/hugo/workspace/src"]
+	path = dataset/hugo/workspace/src
+	url = https://github.com/gohugoio/hugo

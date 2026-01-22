@@ -1,0 +1,22 @@
+id: "015"
+name: hugo
+type: cli
+source_language: go
+target_language: rust
+description: Static site generator CLI translation
+complexity:
+  loc: 122182
+  loc_note: Source LOC excluding tests. Total with tests is 214910.
+  test_count: 37
+  test_count_note: Implementation-agnostic tests generated from 33 of 64 testscript files. Remaining files skipped due to server/watch mode requirements or behavior differences.
+architecture:
+  frameworks:
+    source: ["Go standard library", "cobra", "afero"]
+    target: ["Rust standard library"]
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: "https://github.com/gohugoio/hugo"
+  license: "Apache-2.0"
+notes: "Fast static site generator. Takes Markdown content, templates, and config as input, produces complete static HTML website. File processor interface (files in → files out)."
+
