@@ -17,6 +17,8 @@ architecture:
   has_authentication: false
 provenance:
   source_repo: "https://github.com/gohugoio/hugo"
+  source_version: v0.154.5
+  source_commit: e569dd59a02ec1c39e6183dba30d1b3821857e00
   license: "Apache-2.0"
 notes: "Fast static site generator. Takes Markdown content, templates, and config as input, produces complete static HTML website. File processor interface (files in → files out)."
 
