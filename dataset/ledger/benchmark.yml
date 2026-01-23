@@ -1,0 +1,33 @@
+benchmark:
+  name: "ledger"
+  description: "Double-entry accounting CLI translation"
+  type: cli
+  source_language: cpp
+  target_language: ruby
+
+source:
+  language: cpp
+  description: "C++ ledger - double-entry accounting system with command-line reporting interface"
+
+  # Build phase - run cmake from the source root
+  install_cmd: null
+  build_cmd: "mkdir -p build && cd build && cmake .. -DBUILD_DOCS=OFF -DCMAKE_BUILD_TYPE=Release && make -j4"
+
+  # CLI run command (relative to workspace directory)
+  run_cmd: "./build/ledger"
+
+destination:
+  language: ruby
+  description: "Ruby ledger - double-entry accounting system"
+
+  # Build phase (Ruby typically doesn't need compilation)
+  install_cmd: "bundle install --path vendor/bundle || true"
+  build_cmd: null
+
+  # CLI run command
+  run_cmd: "ruby ledger.rb"
+
+testing:
+  tool: pytest
+  test_dir: "tests"
+  pytest_args: "-v --tb=short"
