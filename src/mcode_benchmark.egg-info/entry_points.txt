@@ -1,0 +1,2 @@
+[console_scripts]
+mcode-bench = mcode_benchmark.cli:main
