@@ -1,0 +1,24 @@
+[submodule "dataset/jmespath/workspace/src"]
+	path = dataset/jmespath/workspace/src
+	url = https://github.com/jmespath/go-jmespath
+[submodule "dataset/httpie-xh/workspace/src"]
+	path = dataset/httpie-xh/workspace/src
+	url = https://github.com/httpie/cli
+[submodule "dataset/gitleaks/workspace/src"]
+	path = dataset/gitleaks/workspace/src
+	url = https://github.com/gitleaks/gitleaks
+[submodule "dataset/tokei/workspace/src"]
+	path = dataset/tokei/workspace/src
+	url = https://github.com/XAMPPRocky/tokei
+[submodule "dataset/toml/workspace/src"]
+	path = dataset/toml/workspace/src
+	url = https://github.com/BurntSushi/toml
+[submodule "dataset/jq-gojq/workspace/src"]
+	path = dataset/jq-gojq/workspace/src
+	url = https://github.com/jqlang/jq
+[submodule "dataset/charcoal-cli/workspace/src"]
+	path = dataset/charcoal-cli/workspace/src
+	url = https://github.com/danerwilliams/charcoal
+[submodule "dataset/taskwarrior/workspace/src"]
+	path = dataset/taskwarrior/workspace/src
+	url = https://github.com/GothenburgBitFactory/taskwarrior
