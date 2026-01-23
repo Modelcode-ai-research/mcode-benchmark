@@ -1,0 +1,13 @@
+# Run Hugo benchmark with Claude Code
+name: "hugo-claude-code"
+description: "Hugo static site generator Go to Rust translation"
+
+agent: claude-code
+template_version: v2
+
+benchmarks:
+  - hugo
+
+timeout: 10800  # 3 hours
+parallel: 1
+

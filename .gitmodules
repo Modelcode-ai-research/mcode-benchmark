@@ -1,3 +1,6 @@
 [submodule "dataset/ledger/workspace/src"]
 	path = dataset/ledger/workspace/src
 	url = https://github.com/ledger/ledger
+[submodule "dataset/hugo/workspace/src"]
+	path = dataset/hugo/workspace/src
+	url = https://github.com/gohugoio/hugo
