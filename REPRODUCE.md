@@ -28,6 +28,17 @@ Outputs:
 - `table3_iteration.tex` - LaTeX version
 - `iteration_curves.csv` - Per-round pass rates
 
+### Experiment Runs
+
+Experiments run 3 times for statistical reliability:
+
+| Experiment | Agent | Description |
+|------------|-------|-------------|
+| `test-v3-claude` | Claude Code | v3 anti-cheat template testing |
+| `test-v3-codex` | Codex CLI | v3 anti-cheat template testing |
+| `v3-opencode-claude-full` | OpenCode (Claude) | Full benchmark with OpenCode + Claude Opus 4.5 |
+| `v3-opencode-openai-full` | OpenCode (OpenAI) | Full benchmark with OpenCode + GPT-5.2 |
+
 ---
 
 ## Benchmark Statistics
