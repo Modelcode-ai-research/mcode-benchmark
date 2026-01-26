@@ -23,6 +23,11 @@ destination:
   language: java
   description: "Spring Boot-based REST API"
 
+
+  # Version requirements
+  java_version: "17"
+  spring_boot_version: "3.2.0"
+  
   # Build phase
   install_cmd: null  # Maven handles dependencies during build
   build_cmd: "mvn clean package -DskipTests"  # Compile and package
