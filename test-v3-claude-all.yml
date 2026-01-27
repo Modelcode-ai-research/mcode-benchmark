@@ -1,0 +1,45 @@
+# MCode Experiment Configuration - Test v3 Claude - All Repos
+# Complete set of all available benchmarks with Claude Code agent
+
+name: "test-v3-claude-all"
+description: "Test v3 Claude Code agent on all available benchmarks"
+
+# Agent configuration
+agent: "claude-code"  # References agents.yml
+model: "claude-opus-4-5-20251101"  # Can override model from agents.yml
+timeout: 10800  # Per-benchmark timeout in seconds (3 hours)
+
+# Benchmark selection
+benchmarks:
+  - "hello-world-api"
+  - "task-management-api"
+  - "jq-gojq"
+  - "charcoal-cli"
+  - "gitleaks"
+  - "taskwarrior"
+  - "tokei"
+  - "httpie-xh"
+  - "toml"
+  - "jmespath"
+  - "ledger"
+  - "hugo"
+  - "prettier"
+  - "bc"
+  - "bcal"
+  - "wabt"
+  - "pdfcpu"
+  - "lightningcss"
+  - "qalculate"
+  - "lepton"
+  - "verible"
+  - "uncrustify"
+
+# Prompt template version (v3 uses improved prompt format)
+template_version: "v3"
+
+# Parallelization
+parallel: 4  # Number of benchmarks to run in parallel
+
+# Iteration settings (for Ralph Wiggum style experiments)
+iterations: 1  # Number of agent iterations per benchmark
+test_each_iteration: false  # Test after each iteration (true) or once at end (false)

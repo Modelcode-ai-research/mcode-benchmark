@@ -153,64 +153,75 @@ class BenchmarkRunner:
         self.owns_workspace = workspace_dir is None  # Only cleanup workspace if we created it
 
     def initialize_workspace(self) -> bool:
-        """Initialize workspace by cloning src and creating dst with git."""
-        print(f"  Initializing workspace from scratch...")
+        """Initialize empty workspace - will clone inside container."""
+        print(f"  Initializing workspace...")
 
         self.temp_workspace.mkdir(parents=True, exist_ok=True)
 
-        temp_src = self.temp_workspace / "src"
-        if self.config.source_repo and self.config.source_commit:
-            print(f"    Cloning {self.config.source_repo}...")
-            result = subprocess.run(
-                ["git", "clone", "--recurse-submodules",
-                 self.config.source_repo, str(temp_src)],
-                capture_output=True, text=True
-            )
-            if result.returncode != 0:
-                print(f"    Clone failed: {result.stderr}")
-                return False
+        # Create empty src and dst directories
+        (self.temp_workspace / "src").mkdir(exist_ok=True)
+        (self.temp_workspace / "dst").mkdir(exist_ok=True)
 
-            result = subprocess.run(
-                ["git", "checkout", self.config.source_commit],
-                cwd=temp_src, capture_output=True, text=True
-            )
-            if result.returncode != 0:
-                print(f"    Checkout failed: {result.stderr}")
-                return False
-
-            subprocess.run(
-                ["git", "submodule", "update", "--init", "--recursive"],
-                cwd=temp_src, capture_output=True
-            )
-            print(f"    Cloned at {self.config.source_commit[:8]}")
-        else:
-            workspace_src = self.benchmark_dir / "workspace" / "src"
-            if workspace_src.exists():
-                shutil.copytree(workspace_src, temp_src)
-                print(f"    Copied workspace/src (no provenance)")
-            else:
-                print(f"    No source_repo in metadata and no workspace/src")
-                return False
-
-        # Create dst/ with git repo
-        temp_dst = self.temp_workspace / "dst"
-        temp_dst.mkdir(exist_ok=True)
-        subprocess.run(["git", "init"], cwd=temp_dst, capture_output=True)
-        subprocess.run(
-            ["git", "config", "user.email", "agent@benchmark.local"],
-            cwd=temp_dst, capture_output=True
-        )
-        subprocess.run(
-            ["git", "config", "user.name", "Benchmark Agent"],
-            cwd=temp_dst, capture_output=True
-        )
-
-        # Generate prompt.md from benchmark.yml
+        # Generate prompt.md from benchmark.yml (do this before container starts)
         benchmark_config = load_benchmark_config_for_prompt(self.benchmark_dir)
         if benchmark_config:
             prompt_content = generate_prompt(benchmark_config, "v1")
             with open(self.temp_workspace / "prompt.md", 'w') as f:
                 f.write(prompt_content)
+
+        return True
+
+    def clone_and_setup_in_container(self) -> bool:
+        """Clone repository and setup git inside the container."""
+        print(f"  Setting up source repository in container...")
+
+        if self.config.source_repo and self.config.source_commit:
+            print(f"    Cloning {self.config.source_repo}...")
+
+            # Clone inside container
+            clone_cmd = f"cd /workspace && rm -rf src && git clone --recurse-submodules {self.config.source_repo} src"
+            exit_code, stdout, stderr = self.docker_exec(clone_cmd, capture_output=True)
+
+            if exit_code != 0:
+                print(f"    Clone failed: {stderr}")
+                return False
+
+            # Checkout specific commit
+            checkout_cmd = f"cd /workspace/src && git checkout {self.config.source_commit}"
+            exit_code, stdout, stderr = self.docker_exec(checkout_cmd, capture_output=True)
+
+            if exit_code != 0:
+                print(f"    Checkout failed: {stderr}")
+                return False
+
+            # Update submodules
+            submodule_cmd = "cd /workspace/src && git submodule update --init --recursive"
+            self.docker_exec(submodule_cmd, capture_output=True)
+
+            print(f"    Cloned at {self.config.source_commit[:8]}")
+        else:
+            # Copy from workspace/src if it exists (for benchmarks without provenance)
+            workspace_src = self.benchmark_dir / "workspace" / "src"
+            if workspace_src.exists():
+                print(f"    Copying workspace/src (no provenance)...")
+                # Copy files into mounted workspace
+                shutil.copytree(workspace_src, self.temp_workspace / "src", dirs_exist_ok=True)
+            else:
+                print(f"    No source_repo in metadata and no workspace/src")
+                return False
+
+        # Initialize dst/ with git repo inside container
+        print(f"    Initializing destination directory...")
+        init_dst_cmd = """
+            cd /workspace/dst && \
+            git init && \
+            git config user.email "agent@benchmark.local" && \
+            git config user.name "Benchmark Agent"
+        """
+        exit_code, stdout, stderr = self.docker_exec(init_dst_cmd, capture_output=True)
+
+        if exit_code != 0:
+            print(f"    Warning: Failed to initialize dst/: {stderr}")
 
         return True
 
@@ -326,6 +337,11 @@ class BenchmarkRunner:
         if not check_result.stdout.strip():
             print(f"  ❌ Container is not running")
             return False
+
+        # Clone repository and setup inside container (only if not using provided workspace)
+        if not self.provided_workspace:
+            if not self.clone_and_setup_in_container():
+                return False
 
         return True
 
