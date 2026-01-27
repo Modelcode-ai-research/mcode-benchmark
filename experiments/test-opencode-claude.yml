@@ -1,8 +1,0 @@
-name: "test-opencode-claude"
-description: "Quick test of OpenCode with Claude"
-agent: opencode-claude
-template_version: v3
-benchmarks:
-  - hello-world-api
-timeout: 1800
-parallel: 1

@@ -1,8 +1,0 @@
-name: "test-opencode-openai"
-description: "Test OpenCode with OpenAI GPT-5.2-Codex High Reasoning"
-agent: opencode-openai-reasoning
-template_version: v3
-benchmarks:
-  - hello-world-api
-timeout: 600
-parallel: 1
