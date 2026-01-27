@@ -1,0 +1,35 @@
+benchmark:
+  name: "lightningcss"
+  description: "CSS parser, transformer, and minifier"
+  type: cli
+  source_language: rust
+  target_language: go
+
+source:
+  language: rust
+  description: "Rust-based CSS parser, transformer, and minifier using cssparser crate"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release --features cli"
+
+  # CLI command to run (relative to src dir)
+  run_cmd: "./target/release/lightningcss"
+
+destination:
+  language: go
+  description: "Go implementation of CSS parser, transformer, and minifier"
+
+  # Build phase
+  install_cmd: "go mod download"
+  build_cmd: "go build -o lightningcss ./cmd/lightningcss"
+
+  # CLI command to run (relative to dst dir)
+  run_cmd: "./lightningcss"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_lightningcss.py"
+    - "test_generated.py"
+  test_dir: "tests"

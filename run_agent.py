@@ -177,31 +177,97 @@ class AgentRunner:
 
     def generate_prompt_file(self) -> bool:
         """Generate prompt.md on-the-fly from template."""
-        if self.template_version is None:
-            # No template version specified, use existing prompt.md
-            prompt_path = self.workspace_dir / "prompt.md"
-            if not prompt_path.exists():
-                print(f"  ❌ No prompt.md found and no template_version specified")
-                return False
+        prompt_path = self.workspace_dir / "prompt.md"
+
+        # If no template version specified and prompt.md exists, use it
+        if self.template_version is None and prompt_path.exists():
             print(f"  Using existing prompt.md")
             return True
 
-        # Load benchmark config to generate prompt
+        # Otherwise generate from template (default to v1)
+        template_version = self.template_version or "v1"
+
         benchmark_config = load_benchmark_config(self.benchmark_dir)
         if benchmark_config is None:
             print(f"  ❌ Failed to load benchmark config from {self.benchmark_dir}")
             return False
 
         try:
-            prompt_content = generate_prompt(benchmark_config, self.template_version)
-            prompt_path = self.workspace_dir / "prompt.md"
+            prompt_content = generate_prompt(benchmark_config, template_version)
             with open(prompt_path, 'w') as f:
                 f.write(prompt_content)
-            print(f"  Generated prompt.md (template: {self.template_version})")
+            print(f"  Generated prompt.md (template: {template_version})")
             return True
         except Exception as e:
             print(f"  ❌ Failed to generate prompt: {e}")
             return False
+
+    def initialize_workspace(self) -> bool:
+        """Initialize workspace by cloning src and creating dst with git."""
+        import subprocess
+
+        print(f"  Initializing workspace from scratch...")
+
+        self.workspace_dir.mkdir(parents=True, exist_ok=True)
+
+        # Load metadata for provenance
+        metadata_file = self.benchmark_dir / "metadata.yml"
+        source_repo = None
+        source_commit = None
+        if metadata_file.exists():
+            with open(metadata_file) as f:
+                metadata = yaml.safe_load(f)
+                provenance = metadata.get("provenance", {})
+                source_repo = provenance.get("source_repo")
+                source_commit = provenance.get("source_commit")
+
+        temp_src = self.workspace_dir / "src"
+        if source_repo and source_commit:
+            print(f"    Cloning {source_repo}...")
+            result = subprocess.run(
+                ["git", "clone", "--recurse-submodules", source_repo, str(temp_src)],
+                capture_output=True, text=True
+            )
+            if result.returncode != 0:
+                print(f"    Clone failed: {result.stderr}")
+                return False
+
+            result = subprocess.run(
+                ["git", "checkout", source_commit],
+                cwd=temp_src, capture_output=True, text=True
+            )
+            if result.returncode != 0:
+                print(f"    Checkout failed: {result.stderr}")
+                return False
+
+            subprocess.run(
+                ["git", "submodule", "update", "--init", "--recursive"],
+                cwd=temp_src, capture_output=True
+            )
+            print(f"    Cloned at {source_commit[:8]}")
+        else:
+            workspace_src = self.benchmark_dir / "workspace" / "src"
+            if workspace_src.exists():
+                shutil.copytree(workspace_src, temp_src)
+                print(f"    Copied workspace/src (no provenance)")
+            else:
+                print(f"    No source_repo in metadata and no workspace/src")
+                return False
+
+        # Create dst/ with git repo
+        temp_dst = self.workspace_dir / "dst"
+        temp_dst.mkdir(exist_ok=True)
+        subprocess.run(["git", "init"], cwd=temp_dst, capture_output=True)
+        subprocess.run(
+            ["git", "config", "user.email", "agent@benchmark.local"],
+            cwd=temp_dst, capture_output=True
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "Benchmark Agent"],
+            cwd=temp_dst, capture_output=True
+        )
+
+        return True
 
     def setup(self):
         """Prepare docker-compose file for running commands."""
@@ -300,6 +366,11 @@ class AgentRunner:
             gemini_path = Path.home() / ".gemini"
             if gemini_path.exists():
                 extra_mounts.extend(["-v", f"{gemini_path}:/root/.gemini"])
+
+        # Initialize workspace if it doesn't exist (standalone mode)
+        if not self.workspace_dir.exists():
+            if not self.initialize_workspace():
+                return False
 
         # Generate prompt on-the-fly if template_version is specified
         if not self.generate_prompt_file():

@@ -194,6 +194,8 @@ architecture:
 
 provenance:
   source_repo: "https://github.com/..."
+  source_commit: "abc123..."  # Required - exact commit SHA
+  source_version: "v1.0.0"    # Optional - tag if cloned from release
   license: "MIT"
 
 notes: "What makes this benchmark notable"

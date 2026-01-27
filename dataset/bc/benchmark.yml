@@ -1,0 +1,34 @@
+benchmark:
+  name: "bc"
+  description: "POSIX bc arbitrary precision calculator"
+  type: cli
+  source_language: c
+  target_language: rust
+
+source:
+  language: c
+  description: "C implementation of bc with GNU and BSD extensions"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "./configure.sh -O3 && make"
+
+  # CLI run command (relative to src dir)
+  run_cmd: "./bin/bc"
+
+destination:
+  language: rust
+  description: "Rust implementation of bc"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release"
+
+  # CLI run command (relative to dst dir)
+  run_cmd: "./target/release/bc"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_bc.py"
+  test_dir: "tests"

@@ -21,7 +21,7 @@ architecture:
 provenance:
   source_repo: "https://github.com/BurntSushi/toml"
   source_version: v1.6.0
-  source_commit: 52534926c55bfcc3a1b8111a65f3bb0cb79a1ac3
+  source_commit: ddcbbe200187bfa6e6d694cb992b27cc35b54dd7
   license: "MIT"
 
 notes: "TOML parser using official toml-test compliance suite."

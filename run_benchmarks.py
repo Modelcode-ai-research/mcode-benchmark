@@ -14,10 +14,13 @@ import json
 import re
 import os
 import tomllib
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional, Dict, List
+
+from generate_prompts import generate_prompt, load_benchmark_config as load_benchmark_config_for_prompt
 
 
 @dataclass
@@ -45,6 +48,8 @@ class BenchmarkConfig:
     test_dir: str
     benchmark_dir: Path
     pytest_args: Optional[str] = None
+    source_repo: Optional[str] = None
+    source_commit: Optional[str] = None
 
 
 @dataclass
@@ -78,12 +83,17 @@ def load_benchmark_config(benchmark_dir: Path) -> Optional[BenchmarkConfig]:
     if 'type' not in config.get('benchmark', {}):
         return None
 
-    # Load ID from metadata.yml
+    # Load ID and provenance from metadata.yml
     benchmark_id = "000"
+    source_repo = None
+    source_commit = None
     if metadata_file.exists():
         with open(metadata_file) as f:
             metadata = yaml.safe_load(f)
             benchmark_id = metadata.get("id", "000")
+            provenance = metadata.get("provenance", {})
+            source_repo = provenance.get("source_repo")
+            source_commit = provenance.get("source_commit")
 
     def extract_impl_config(impl_dict) -> ImplConfig:
         return ImplConfig(
@@ -107,6 +117,8 @@ def load_benchmark_config(benchmark_dir: Path) -> Optional[BenchmarkConfig]:
         test_dir=config['testing']['test_dir'],
         benchmark_dir=benchmark_dir,
         pytest_args=config['testing'].get('pytest_args'),
+        source_repo=source_repo,
+        source_commit=source_commit,
     )
 
 
@@ -140,6 +152,68 @@ class BenchmarkRunner:
         self.provided_workspace = workspace_dir
         self.owns_workspace = workspace_dir is None  # Only cleanup workspace if we created it
 
+    def initialize_workspace(self) -> bool:
+        """Initialize workspace by cloning src and creating dst with git."""
+        print(f"  Initializing workspace from scratch...")
+
+        self.temp_workspace.mkdir(parents=True, exist_ok=True)
+
+        temp_src = self.temp_workspace / "src"
+        if self.config.source_repo and self.config.source_commit:
+            print(f"    Cloning {self.config.source_repo}...")
+            result = subprocess.run(
+                ["git", "clone", "--recurse-submodules",
+                 self.config.source_repo, str(temp_src)],
+                capture_output=True, text=True
+            )
+            if result.returncode != 0:
+                print(f"    Clone failed: {result.stderr}")
+                return False
+
+            result = subprocess.run(
+                ["git", "checkout", self.config.source_commit],
+                cwd=temp_src, capture_output=True, text=True
+            )
+            if result.returncode != 0:
+                print(f"    Checkout failed: {result.stderr}")
+                return False
+
+            subprocess.run(
+                ["git", "submodule", "update", "--init", "--recursive"],
+                cwd=temp_src, capture_output=True
+            )
+            print(f"    Cloned at {self.config.source_commit[:8]}")
+        else:
+            workspace_src = self.benchmark_dir / "workspace" / "src"
+            if workspace_src.exists():
+                shutil.copytree(workspace_src, temp_src)
+                print(f"    Copied workspace/src (no provenance)")
+            else:
+                print(f"    No source_repo in metadata and no workspace/src")
+                return False
+
+        # Create dst/ with git repo
+        temp_dst = self.temp_workspace / "dst"
+        temp_dst.mkdir(exist_ok=True)
+        subprocess.run(["git", "init"], cwd=temp_dst, capture_output=True)
+        subprocess.run(
+            ["git", "config", "user.email", "agent@benchmark.local"],
+            cwd=temp_dst, capture_output=True
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "Benchmark Agent"],
+            cwd=temp_dst, capture_output=True
+        )
+
+        # Generate prompt.md from benchmark.yml
+        benchmark_config = load_benchmark_config_for_prompt(self.benchmark_dir)
+        if benchmark_config:
+            prompt_content = generate_prompt(benchmark_config, "v1")
+            with open(self.temp_workspace / "prompt.md", 'w') as f:
+                f.write(prompt_content)
+
+        return True
+
     def docker_exec(self, cmd: str, env: Dict[str, str] = None, detached: bool = False, capture_output: bool = False) -> tuple:
         """Execute a command inside the Docker container."""
         docker_cmd = ["docker", "compose", "-f", str(self.temp_compose_file), "exec"]
@@ -165,35 +239,14 @@ class BenchmarkRunner:
         self.temp_compose_file = self.benchmark_dir / f"docker-compose-{timestamp}.yml"
         self.container_name = f"{self.benchmark_dir.name}-dev-{timestamp}"
 
-        # Use provided workspace or create temp copy
+        # Use provided workspace or initialize from scratch
         if self.provided_workspace:
             print(f"  Using provided workspace...")
             self.temp_workspace = self.provided_workspace
         else:
-            print(f"  Creating temp workspace...")
             self.temp_workspace = self.benchmark_dir / f"workspace-{timestamp}"
-
-            # Copy workspace, handling permission errors gracefully
-            # Files may be owned by root from Docker containers
-            workspace_path = self.benchmark_dir / "workspace"
-
-            try:
-                # Try normal copy first
-                shutil.copytree(workspace_path, self.temp_workspace)
-            except (PermissionError, shutil.Error):
-                # If permission error, use sudo to copy, then fix ownership
-                try:
-                    run_cmd(["sudo", "cp", "-r", str(workspace_path), str(self.temp_workspace)], capture_output=True)
-                    # Fix ownership of copied files to current user
-                    uid = os.getuid()
-                    gid = os.getgid()
-                    run_cmd(["sudo", "chown", "-R", f"{uid}:{gid}", str(self.temp_workspace)], capture_output=True)
-                    # Fix permissions
-                    run_cmd(["chmod", "-R", "u+rwX", str(self.temp_workspace)], capture_output=True)
-                except Exception as copy_error:
-                    print(f"  ❌ Failed to copy workspace: {copy_error}")
-                    print(f"     Fix permissions manually: sudo chmod -R u+rwX {workspace_path}")
-                    return False
+            if not self.initialize_workspace():
+                return False
 
         # Copy tests into workspace
         shutil.copytree(self.benchmark_dir / self.config.test_dir, self.temp_workspace / "tests", dirs_exist_ok=True)
@@ -656,19 +709,48 @@ def load_config(config_path: Path) -> dict:
         return tomllib.load(f)
 
 
+def run_single_benchmark(benchmark_id: str, benchmark_dir: Path, log_session_dir: Path, test_target: str) -> dict:
+    """Run a single benchmark and return results."""
+    config = load_benchmark_config(benchmark_dir)
+    if not config:
+        return {
+            "id": benchmark_id,
+            "benchmark": benchmark_dir.name,
+            "type": "unknown",
+            "timestamp": datetime.now().isoformat(),
+            "error": "Failed to load benchmark config",
+        }
+
+    log_file = log_session_dir / f"{config.name}.log"
+    with open(log_file, 'w') as f:
+        f.write("MCode Benchmark Log\n")
+        f.write(f"Benchmark: {config.name}\n")
+        f.write(f"ID: {benchmark_id}\n")
+        f.write(f"Timestamp: {datetime.now().isoformat()}\n")
+
+    runner = BenchmarkRunner(config, log_file)
+    return runner.run(test_target)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Run MCode benchmarks')
     parser.add_argument('--config', type=str, default='config.toml',
                         help='Path to config file (default: config.toml)')
     parser.add_argument('--test', choices=['src', 'dst', 'both'], default='src',
                         help='Which implementation to test (default: src)')
+    parser.add_argument('--results-dir', type=str, default='results',
+                        help='Results output directory (default: results)')
+    parser.add_argument('--logs-dir', type=str, default='logs',
+                        help='Logs output directory (default: logs)')
+    parser.add_argument('--parallel', type=int, default=1,
+                        help='Number of parallel workers (default: 1)')
     args = parser.parse_args()
 
     # Setup paths
     root_dir = Path(__file__).parent
     dataset_dir = root_dir / "dataset"
-    results_dir = root_dir / "results"
-    logs_dir = root_dir / "logs"
+    results_dir = root_dir / args.results_dir
+    logs_dir = root_dir / args.logs_dir
     config_path = root_dir / args.config
 
     # Load config
@@ -703,28 +785,58 @@ def main():
     print("MCode Benchmark Runner")
     print(f"Running {len(sorted_benchmarks)} benchmark(s)")
     print(f"Test target: {args.test}")
+    print(f"Parallel: {args.parallel}")
     print("="*70)
 
     results = []
 
-    for benchmark_id, config in sorted_benchmarks:
-        print(f"\n{'='*70}")
-        print(f"[{benchmark_id}] {config.name}")
-        print(f"Type: {config.benchmark_type} | {config.source.language} → {config.destination.language}")
-        print("="*70)
+    if args.parallel <= 1:
+        for benchmark_id, config in sorted_benchmarks:
+            print(f"\n{'='*70}")
+            print(f"[{benchmark_id}] {config.name}")
+            print(f"Type: {config.benchmark_type} | {config.source.language} → {config.destination.language}")
+            print("="*70)
 
-        log_file = log_session_dir / f"{config.name}.log"
-        with open(log_file, 'w') as f:
-            f.write(f"MCode Benchmark Log\n")
-            f.write(f"Benchmark: {config.name}\n")
-            f.write(f"ID: {benchmark_id}\n")
-            f.write(f"Timestamp: {datetime.now().isoformat()}\n")
+            log_file = log_session_dir / f"{config.name}.log"
+            with open(log_file, 'w') as f:
+                f.write("MCode Benchmark Log\n")
+                f.write(f"Benchmark: {config.name}\n")
+                f.write(f"ID: {benchmark_id}\n")
+                f.write(f"Timestamp: {datetime.now().isoformat()}\n")
 
-        runner = BenchmarkRunner(config, log_file)
-        result = runner.run(args.test)
-        results.append(result)
+            runner = BenchmarkRunner(config, log_file)
+            result = runner.run(args.test)
+            results.append(result)
+    else:
+        print(f"\nRunning {len(sorted_benchmarks)} benchmark(s) with {args.parallel} workers...")
+        with ProcessPoolExecutor(max_workers=args.parallel) as executor:
+            future_to_benchmark = {
+                executor.submit(
+                    run_single_benchmark,
+                    benchmark_id,
+                    config.benchmark_dir,
+                    log_session_dir,
+                    args.test
+                ): (benchmark_id, config.name)
+                for benchmark_id, config in sorted_benchmarks
+            }
+
+            for future in as_completed(future_to_benchmark):
+                benchmark_id, benchmark_name = future_to_benchmark[future]
+                try:
+                    result = future.result()
+                    results.append(result)
+                except Exception as e:
+                    results.append({
+                        "id": benchmark_id,
+                        "benchmark": benchmark_name,
+                        "type": "unknown",
+                        "timestamp": datetime.now().isoformat(),
+                        "error": str(e),
+                    })
 
     # Save results
+    results = sorted(results, key=lambda r: r.get("id", ""))
     results_file = results_dir / "results.jsonl"
     with open(results_file, 'w') as f:
         for r in results:

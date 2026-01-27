@@ -1,5 +1,5 @@
 *DS_Store
-candidate
+candidate*
 logs
 results
 .venv
@@ -10,3 +10,4 @@ dataset/*/docker-compose-agent-*.yml
 config.toml
 experiments/*/
 MCode-Benchmark-Paper
+batch-configs

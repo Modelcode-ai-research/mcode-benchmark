@@ -1,0 +1,32 @@
+id: "027"
+name: verible
+type: cli
+source_language: cpp
+target_language: rust
+description: SystemVerilog parser, formatter, linter, and related tools
+complexity:
+  loc: 190649
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 82
+architecture:
+  frameworks:
+    source:
+      - Bazel
+      - Abseil
+      - flex/bison
+    target: []
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: 'https://github.com/chipsalliance/verible'
+  source_commit: 9fdb4057dadf4478307591ae2c77db8357a74864
+  source_version: 'v0.0-4051-g9fdb4057'
+  license: 'Apache-2.0'
+notes: |
+  Verible provides multiple CLI tools for SystemVerilog development:
+  - verible-verilog-format: Code formatter
+  - verible-verilog-lint: Style linter with autofix
+  - verible-verilog-syntax: Syntax parser with JSON export
+  - verible-verilog-diff: Lexical diff tool
+  - verible-verilog-obfuscate: Code obfuscator
+  All tools share a common parser infrastructure built with flex/bison.

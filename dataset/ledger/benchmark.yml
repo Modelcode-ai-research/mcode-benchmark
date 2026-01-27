@@ -1,0 +1,43 @@
+benchmark:
+  name: "ledger"
+  description: "Double-entry accounting CLI tool translation"
+  type: cli  # server | cli - determines which runtime fields are required
+  source_language: cpp
+  target_language: go
+
+source:
+  language: cpp
+  description: "Ledger - C++ command-line double-entry accounting system"
+
+  # Build phase
+  install_cmd: null  # Dependencies installed via Dockerfile
+  build_cmd: "mkdir -p build && cd build && cmake .. -DBUILD_DOCS=OFF && make -j$(nproc)"
+
+  # CLI type: run_cmd is the path to the binary
+  run_cmd: "./build/ledger"
+
+  # Optional environment variables for build/run
+  # env:
+  #   KEY: "value"
+
+destination:
+  language: go
+  description: "Go implementation of Ledger accounting CLI"
+
+  # Build phase
+  install_cmd: "go mod download"
+  build_cmd: "go build -o ledger ."
+
+  # CLI type: run_cmd is the path to the binary
+  run_cmd: "./ledger"
+
+  # Optional environment variables for build/run
+  # env:
+  #   KEY: "value"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_ledger.py"
+  test_dir: "tests"
+  # pytest_args: "-v --tb=short"  # Optional pytest arguments

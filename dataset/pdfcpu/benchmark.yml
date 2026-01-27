@@ -1,0 +1,34 @@
+benchmark:
+  name: "pdfcpu"
+  description: "PDF processing CLI tool translation from Go to Rust"
+  type: cli
+  source_language: go
+  target_language: rust
+
+source:
+  language: go
+  description: "pdfcpu - Go-based PDF processor with 50+ commands for PDF manipulation"
+
+  # Build phase
+  install_cmd: "go mod download"
+  build_cmd: "go build -o pdfcpu ./cmd/pdfcpu"
+
+  # CLI configuration
+  run_cmd: "./pdfcpu"
+
+destination:
+  language: rust
+  description: "Rust-based PDF processor implementation"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release && cp target/release/pdfcpu ."
+
+  # CLI configuration
+  run_cmd: "./pdfcpu"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_pdfcpu.py"
+  test_dir: "tests"

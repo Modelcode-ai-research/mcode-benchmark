@@ -1,0 +1,39 @@
+benchmark:
+  name: "verible"
+  description: "SystemVerilog parser, formatter, linter, and related tools"
+  type: cli
+  source_language: cpp
+  target_language: rust
+
+source:
+  language: cpp
+  description: "C++ implementation using flex/bison parser"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "bazel build -c opt //verible/verilog/tools/..."
+
+  # Run command (used by test runner to locate binaries)
+  # For multi-binary projects, this is the base path; tests derive specific binary paths
+  run_cmd: "./bazel-bin/verible/verilog/tools"
+
+destination:
+  language: rust
+  description: "Rust implementation"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release"
+
+  # Run command (base path for binaries)
+  run_cmd: "./target/release"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_format.py"
+    - "test_lint.py"
+    - "test_syntax.py"
+    - "test_diff.py"
+    - "test_obfuscate.py"
+  test_dir: "tests"

@@ -20,7 +20,7 @@ architecture:
 provenance:
   source_repo: "https://github.com/GothenburgBitFactory/taskwarrior"
   source_version: v3.4.2
-  source_commit: 48fb891c30fdb4f82a3839a3ef0d5c5d85e95a87
+  source_commit: 2603d07bfe0250211dd62aee516a49fe9650b002
   license: "MIT"
 
 notes: "Command-line task management utility with a rich feature set including recurrence, dependencies, tags, and custom reports"

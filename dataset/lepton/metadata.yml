@@ -1,0 +1,22 @@
+id: "026"
+name: lepton
+type: cli
+source_language: cpp
+target_language: rust
+description: Lossless JPEG compression tool translation
+complexity:
+  loc: 29407
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 49
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: "https://github.com/dropbox/lepton"
+  source_commit: f34c7f42d2e0d688239cb880648dc152713c4eae
+  source_version: "1.2.1"
+  license: "Apache-2.0"
+notes: "Lepton achieves ~22% lossless compression on JPEGs. This benchmark tests translation of a mature compression tool with complex bit manipulation. Microsoft has a reference Rust implementation at https://github.com/microsoft/lepton_jpeg_rust"

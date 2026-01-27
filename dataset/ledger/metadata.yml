@@ -1,0 +1,25 @@
+id: "014"  # Unique ID for this benchmark
+name: ledger
+type: cli
+source_language: cpp
+target_language: go
+description: Double-entry accounting CLI tool translation
+
+complexity:
+  loc: 50026  # Lines of C++ code
+  test_count: 483  # Number of pytest test cases
+
+architecture:
+  frameworks:
+    source: ["Boost"]  # Uses Boost for various utilities
+    target: []  # Pure Go implementation
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/ledger/ledger"
+  source_commit: 08808b964a2c4cd1a6ed90b9fa3d75c3e0a2f78a
+  source_version: v3.4.1
+  license: "BSD-3-Clause"
+
+notes: "Ledger is a mature command-line double-entry accounting system. Tests cover balance reports, register reports, CSV export, account listings, and various formatting options."

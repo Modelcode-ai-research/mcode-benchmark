@@ -1,0 +1,45 @@
+benchmark:
+  name: "prettier"
+  description: "Code formatter CLI translation - JavaScript to Rust"
+  type: cli
+  source_language: javascript
+  target_language: rust
+
+source:
+  language: javascript
+  description: "Prettier - opinionated code formatter for JavaScript, TypeScript, CSS, HTML, and more"
+
+  # Build phase
+  install_cmd: "yarn install"
+  build_cmd: "yarn build"
+
+  # CLI run command (relative to src dir)
+  run_cmd: "node bin/prettier.cjs"
+
+destination:
+  language: rust
+  description: "Rust implementation of Prettier code formatter"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release"
+
+  # CLI run command (relative to dst dir)
+  run_cmd: "./target/release/prettier"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_js.py"
+    - "test_jsx.py"
+    - "test_typescript.py"
+    - "test_css.py"
+    - "test_scss.py"
+    - "test_less.py"
+    - "test_html.py"
+    - "test_markdown.py"
+    - "test_yaml.py"
+    - "test_json.py"
+    - "test_graphql.py"
+  test_dir: "tests"
+  pytest_args: "-v --tb=short"

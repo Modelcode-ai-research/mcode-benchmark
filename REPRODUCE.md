@@ -54,14 +54,16 @@ Lines of Code (LOC) counts **all code files** in the source repository:
 
 ### Source Repository Versions
 
-Each benchmark's `metadata.yml` contains the exact version and commit used:
+Each benchmark's `metadata.yml` contains the exact commit used:
 
 ```yaml
 provenance:
   source_repo: "https://github.com/jqlang/jq"
-  source_version: jq-1.7.1
-  source_commit: 71c2ab509a8628dbbad4bc7b3f98a64aa90d3297
+  source_commit: 71c2ab509a8628dbbad4bc7b3f98a64aa90d3297  # Required
+  source_version: jq-1.7.1  # Optional - tag/version if available
 ```
+
+The `source_commit` is the authoritative identifier for reproducibility. The `source_version` is optional and included when cloning from a release tag.
 
 ### Verify LOC from Source
 

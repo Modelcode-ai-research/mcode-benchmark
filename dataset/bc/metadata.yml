@@ -1,0 +1,23 @@
+id: "018"
+name: bc
+type: cli
+source_language: c
+target_language: rust
+description: POSIX bc arbitrary precision calculator
+complexity:
+  loc: 117429
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 1938
+  test_count_note: Parametrized tests across 28 categories (shift tests sampled from 5325 to 250)
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: "https://github.com/gavinhoward/bc"
+  source_commit: 2014937762888ff7e54d1409bb133477023772c8
+  source_version: "7.1.0"
+  license: "BSD-2-Clause"
+notes: "POSIX bc implementation with GNU and BSD extensions. Arbitrary precision calculator supporting mathematical expressions, variables, functions, and a math library. Tests cover arithmetic, trigonometry, and extended math functions."

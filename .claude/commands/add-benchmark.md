@@ -37,9 +37,18 @@ python3 scripts/init_benchmark.py \
 
 ### 3. Clone source into workspace
 ```bash
-git clone <github-url> dataset/<benchmark-name>/workspace/src --depth 1 --recurse-submodules
+# Clone at specific tag if available, otherwise default branch
+git clone <github-url> dataset/<benchmark-name>/workspace/src --depth 1 --recurse-submodules [--branch <tag>]
+
+# IMPORTANT: Capture commit SHA before deleting .git
+cd dataset/<benchmark-name>/workspace/src
+git rev-parse HEAD  # Record this for metadata.yml source_commit
+cd -
+
 rm -rf dataset/<benchmark-name>/workspace/src/.git
 ```
+
+**Record the commit SHA** - you'll need it for `metadata.yml` provenance section.
 
 ### 4. Convert tests
 - Locate tests in the source repository
@@ -52,6 +61,9 @@ rm -rf dataset/<benchmark-name>/workspace/src/.git
 - Edit `Dockerfile.dev` to install required runtimes
 - Generate prompt: `python3 generate_prompts.py --benchmark <name>`
 - Generate metadata: `python3 scripts/generate_metadata.py --benchmark <name>`
+- **Edit `metadata.yml`** to add provenance fields:
+  - `source_commit`: The commit SHA captured in step 3 (required)
+  - `source_version`: The tag/version if cloned from a release (optional)
 
 ### 6. Verify
 ```bash

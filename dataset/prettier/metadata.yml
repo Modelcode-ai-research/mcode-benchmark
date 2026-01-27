@@ -1,0 +1,30 @@
+id: "016"
+name: prettier
+type: cli
+source_language: javascript
+target_language: rust
+description: Code formatter CLI translation - JavaScript to Rust
+
+complexity:
+  loc: 174946
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 539
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/prettier/prettier"
+  source_commit: 55fc5dbe0737c56ce09ebf4a3c25159374b9c8a1
+  source_version: "3.8.1"
+  license: "MIT"
+
+notes: >
+  Prettier is an opinionated code formatter supporting JavaScript, TypeScript, CSS, HTML,
+  Markdown, YAML, JSON, and GraphQL. This benchmark tests the translation of a large
+  (175k LOC) JavaScript codebase to Rust. No reference implementation exists in Rust -
+  the agent must generate the full implementation from scratch.
