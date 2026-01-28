@@ -21,18 +21,6 @@ benchmarks:
   - "httpie-xh"
   - "toml"
   - "jmespath"
-  - "ledger"
-  - "hugo"
-  - "prettier"
-  - "bc"
-  - "bcal"
-  - "wabt"
-  - "pdfcpu"
-  - "lightningcss"
-  - "qalculate"
-  - "lepton"
-  - "verible"
-  - "uncrustify"
 
 # Prompt template version (v3 uses improved prompt format)
 template_version: "v3"
