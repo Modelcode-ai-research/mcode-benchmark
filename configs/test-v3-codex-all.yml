@@ -1,0 +1,47 @@
+# MCode Experiment Configuration - Test v3 Codex - All Repos
+# Complete set of all 22 benchmarks with Codex CLI agent
+
+name: "test-v3-codex-all"
+description: "Test v3 Codex CLI agent on all available benchmarks"
+
+# Agent configuration
+agent: "codex-cli"  # References agents.yml
+model: "gpt-5.2"  # Can override model from agents.yml
+timeout: 10800  # Per-benchmark timeout in seconds (3 hours)
+
+# Benchmark selection (22 benchmarks)
+benchmarks:
+  # Server benchmarks
+  - "hello-world-api"
+  - "task-management-api"
+  # CLI benchmarks
+  - "bc"
+  - "bcal"
+  - "charcoal-cli"
+  - "gitleaks"
+  - "httpie-xh"
+  - "hugo"
+  - "jmespath"
+  - "jq-gojq"
+  - "ledger"
+  - "lepton"
+  - "lightningcss"
+  - "pdfcpu"
+  - "prettier"
+  - "qalculate"
+  - "taskwarrior"
+  - "tokei"
+  - "toml"
+  - "uncrustify"
+  - "verible"
+  - "wabt"
+
+# Prompt template version (v3 uses improved prompt format)
+template_version: "v3"
+
+# Parallelization
+parallel: 4  # Number of benchmarks to run in parallel
+
+# Iteration settings (for Ralph Wiggum style experiments)
+iterations: 1  # Number of agent iterations per benchmark
+test_each_iteration: false  # Test after each iteration (true) or once at end (false)
