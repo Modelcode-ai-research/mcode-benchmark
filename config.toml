@@ -4,9 +4,11 @@
 [benchmarks]
 # Benchmarks with src tests not passing - verifying failures
 ids = [
-    "008",  # taskwarrior
-    "009",  # tokei
-    "013",  # jmespath
+    # "008",  # taskwarrior
+    # "009",  # tokei
+    # "013",  # jmespath
+    "001"
+
 ]
 
 # Other benchmarks (commented out)

@@ -16,7 +16,7 @@ destination:
   language: go
   description: "Go-based byte calculator with storage unit conversion"
   install_cmd: "go mod download"
-  build_cmd: "go build -o bcal"
+  build_cmd: "go build -buildvcs=false -o bcal"
   run_cmd: "./bcal"
 
 testing:

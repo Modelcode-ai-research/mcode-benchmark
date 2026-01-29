@@ -22,7 +22,7 @@ destination:
 
   # Build phase
   install_cmd: "go mod download"
-  build_cmd: "go build -o qalc ."
+  build_cmd: "go build -buildvcs=false -o qalc ."
 
   # CLI runtime (relative to dst/)
   run_cmd: "./qalc"

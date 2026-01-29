@@ -11,7 +11,7 @@ source:
 
   # Build phase
   install_cmd: null  # Go downloads dependencies during build
-  build_cmd: "go build -o gitleaks"
+  build_cmd: "go build -buildvcs=false -o gitleaks"
 
   # CLI runtime
   run_cmd: "./gitleaks"

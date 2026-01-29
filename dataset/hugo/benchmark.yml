@@ -11,7 +11,7 @@ source:
 
   # Build phase
   install_cmd: null
-  build_cmd: "go build -o hugo ."
+  build_cmd: "go build -buildvcs=false -o hugo ."
 
   # CLI run command (relative to workspace directory)
   run_cmd: "./hugo"

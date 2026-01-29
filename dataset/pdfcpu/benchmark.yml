@@ -11,7 +11,7 @@ source:
 
   # Build phase
   install_cmd: "go mod download"
-  build_cmd: "go build -o pdfcpu ./cmd/pdfcpu"
+  build_cmd: "go build -buildvcs=false -o pdfcpu ./cmd/pdfcpu"
 
   # CLI configuration
   run_cmd: "./pdfcpu"

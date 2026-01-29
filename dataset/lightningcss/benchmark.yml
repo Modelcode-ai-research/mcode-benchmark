@@ -22,7 +22,7 @@ destination:
 
   # Build phase
   install_cmd: "go mod download"
-  build_cmd: "go build -o lightningcss ./cmd/lightningcss"
+  build_cmd: "go build -buildvcs=false -o lightningcss ./cmd/lightningcss"
 
   # CLI command to run (relative to dst dir)
   run_cmd: "./lightningcss"

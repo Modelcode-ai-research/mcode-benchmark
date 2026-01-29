@@ -26,7 +26,7 @@ destination:
 
   # Build phase
   install_cmd: "go mod download"
-  build_cmd: "go build -o ledger ."
+  build_cmd: "go build -buildvcs=false -o ledger ."
 
   # CLI type: run_cmd is the path to the binary
   run_cmd: "./ledger"
