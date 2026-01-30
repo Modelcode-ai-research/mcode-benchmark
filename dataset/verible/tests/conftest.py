@@ -2,8 +2,29 @@
 Pytest configuration and fixtures for Verible CLI testing.
 """
 
+import subprocess
 import pytest
 from pathlib import Path
+
+# Store the original subprocess.run
+_original_subprocess_run = subprocess.run
+
+
+def _subprocess_run_with_timeout(*args, **kwargs):
+    """Wrapper for subprocess.run that adds a default timeout."""
+    if 'timeout' not in kwargs:
+        kwargs['timeout'] = 300  # 5 minute default timeout
+    try:
+        return _original_subprocess_run(*args, **kwargs)
+    except subprocess.TimeoutExpired:
+        cmd = args[0] if args else kwargs.get('args', [])
+        return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr="TIMEOUT")
+
+
+@pytest.fixture(autouse=True)
+def patch_subprocess_timeout(monkeypatch):
+    """Automatically patch subprocess.run to have a default timeout."""
+    monkeypatch.setattr(subprocess, 'run', _subprocess_run_with_timeout)
 
 
 def pytest_addoption(parser):

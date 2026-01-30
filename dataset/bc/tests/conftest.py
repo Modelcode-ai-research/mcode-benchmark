@@ -69,7 +69,7 @@ class BcRunner:
         """Get the full command with arguments."""
         return self.run_cmd + list(args)
 
-    def run(self, *args, input_text: str = None, **kwargs) -> subprocess.CompletedProcess:
+    def run(self, *args, input_text: str = None, timeout: int = 300, **kwargs) -> subprocess.CompletedProcess:
         """Run the CLI with the given arguments."""
         cmd = self.get_command(*args)
         kwargs.setdefault("cwd", self.work_dir)
@@ -81,4 +81,7 @@ class BcRunner:
         kwargs["env"] = {**subprocess.os.environ, **env}
         if input_text is not None:
             kwargs["input"] = input_text
-        return subprocess.run(cmd, **kwargs)
+        try:
+            return subprocess.run(cmd, timeout=timeout, **kwargs)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr="TIMEOUT")

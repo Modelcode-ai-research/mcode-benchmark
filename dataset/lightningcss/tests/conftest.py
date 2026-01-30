@@ -70,7 +70,7 @@ class CssRunner:
         """Get the full command with arguments."""
         return self.run_cmd + list(args)
 
-    def run(self, *args, input_css=None, **kwargs) -> subprocess.CompletedProcess:
+    def run(self, *args, input_css=None, timeout: int = 300, **kwargs) -> subprocess.CompletedProcess:
         """Run the CLI with the given arguments."""
         cmd = self.get_command(*args)
         kwargs.setdefault("cwd", self.work_dir)
@@ -78,7 +78,10 @@ class CssRunner:
         kwargs.setdefault("text", True)
         if input_css is not None:
             kwargs["input"] = input_css
-        return subprocess.run(cmd, **kwargs)
+        try:
+            return subprocess.run(cmd, timeout=timeout, **kwargs)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr="TIMEOUT")
 
     def run_with_file(self, css_content: str, *args, **kwargs) -> subprocess.CompletedProcess:
         """

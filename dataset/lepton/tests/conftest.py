@@ -89,11 +89,14 @@ class LeptonRunner:
         """Get the full command with arguments, including required flags."""
         return self.run_cmd + LEPTON_FLAGS + list(args)
 
-    def run(self, *args, input_data=None, **kwargs) -> subprocess.CompletedProcess:
+    def run(self, *args, input_data=None, timeout: int = 300, **kwargs) -> subprocess.CompletedProcess:
         """Run the CLI with the given arguments."""
         cmd = self.get_command(*args)
         kwargs.setdefault("cwd", self.work_dir)
         kwargs.setdefault("capture_output", True)
         if input_data is not None:
             kwargs["input"] = input_data
-        return subprocess.run(cmd, **kwargs)
+        try:
+            return subprocess.run(cmd, timeout=timeout, **kwargs)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(cmd, returncode=-1, stdout="", stderr="TIMEOUT")
