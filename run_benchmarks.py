@@ -162,6 +162,12 @@ class BenchmarkRunner:
         (self.temp_workspace / "src").mkdir(exist_ok=True)
         (self.temp_workspace / "dst").mkdir(exist_ok=True)
 
+        # Copy existing workspace/dst if it exists (for evaluating pre-generated dst)
+        workspace_dst = self.benchmark_dir / "workspace" / "dst"
+        if workspace_dst.exists() and any(workspace_dst.iterdir()):
+            print(f"  Copying existing workspace/dst...")
+            shutil.copytree(workspace_dst, self.temp_workspace / "dst", dirs_exist_ok=True)
+
         # Generate prompt.md from benchmark.yml (do this before container starts)
         benchmark_config = load_benchmark_config_for_prompt(self.benchmark_dir)
         if benchmark_config:
