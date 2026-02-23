@@ -21,7 +21,7 @@ architecture:
 provenance:
   source_repo: "https://github.com/jmespath/go-jmespath"
   source_version: v0.4.0
-  source_commit: 3d4fd11601ddde3d3fc4b6b23c4e01148bfdf97a
+  source_commit: b0104c826a24d7c202da8e1dbfb9ea4cfa35d774
   license: "Apache-2.0"
 
 notes: "JMESPath query language for JSON. Uses official jmespath.test compliance suite (4 edge cases excluded)."

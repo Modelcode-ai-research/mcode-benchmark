@@ -26,10 +26,14 @@ RUN apt-get update && apt-get install -y \
     libtool \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Go for gojq
-RUN wget https://go.dev/dl/go1.20.14.linux-amd64.tar.gz && \
-    tar -C /usr/local -xzf go1.20.14.linux-amd64.tar.gz && \
-    rm go1.20.14.linux-amd64.tar.gz
+# Install Go for gojq - auto-detect architecture
+RUN ARCH=$(dpkg --print-architecture) && \
+    if [ "$ARCH" = "amd64" ]; then GO_ARCH="amd64"; \
+    elif [ "$ARCH" = "arm64" ]; then GO_ARCH="arm64"; \
+    else GO_ARCH="amd64"; fi && \
+    wget https://go.dev/dl/go1.20.14.linux-${GO_ARCH}.tar.gz && \
+    tar -C /usr/local -xzf go1.20.14.linux-${GO_ARCH}.tar.gz && \
+    rm go1.20.14.linux-${GO_ARCH}.tar.gz
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 # Install Python and pytest for testing

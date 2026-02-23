@@ -16,6 +16,7 @@ from typing import Dict, List, Optional
 
 from run_agent import run_agent_for_benchmark, process_agent_config
 from run_benchmarks import run_tests_for_benchmark
+from generate_prompts import generate_prompt, load_benchmark_config
 
 
 def load_experiment_config(config_path: Path) -> dict:
@@ -102,24 +103,87 @@ def get_agent_config(agents: dict, agent_name: str, model_override: Optional[str
     return process_agent_config(agent_config)
 
 
-def copy_workspace(benchmark_dir: Path, output_dir: Path, benchmark_name: str) -> Path:
+def initialize_workspace(benchmark_dir: Path, output_dir: Path, benchmark_name: str) -> Path:
     """
-    Copy workspace to experiment folder for isolation.
-    Returns path to the copied workspace.
+    Initialize workspace from scratch by cloning src and creating dst with git.
+    Returns path to the initialized workspace.
     """
-    src_workspace = benchmark_dir / "workspace"
+    import subprocess
+
     dest_workspace = output_dir / "workspace"
+    dest_workspace.mkdir(parents=True, exist_ok=True)
 
-    # Copy entire workspace
-    shutil.copytree(src_workspace, dest_workspace)
+    # Load metadata for provenance info
+    metadata_file = benchmark_dir / "metadata.yml"
+    source_repo = None
+    source_commit = None
+    source_subdir = None
+    if metadata_file.exists():
+        with open(metadata_file) as f:
+            metadata = yaml.safe_load(f)
+            provenance = metadata.get("provenance", {})
+            source_repo = provenance.get("source_repo")
+            source_commit = provenance.get("source_commit")
+            source_subdir = provenance.get("source_subdir")  # Optional subdirectory
 
-    # Ensure dst is empty (clean slate for agent)
+    # Clone src/ from remote
+    temp_src = dest_workspace / "src"
+    if source_repo and source_commit:
+        print(f"  [{benchmark_name}] Cloning {source_repo}...")
+        result = subprocess.run(
+            ["git", "clone", "--recurse-submodules", source_repo, str(temp_src)],
+            capture_output=True, text=True
+        )
+        if result.returncode != 0:
+            print(f"  [{benchmark_name}] Clone failed: {result.stderr}")
+            raise RuntimeError(f"Failed to clone {source_repo}")
+
+        # Checkout specific commit
+        result = subprocess.run(
+            ["git", "checkout", source_commit],
+            cwd=temp_src, capture_output=True, text=True
+        )
+        if result.returncode != 0:
+            print(f"  [{benchmark_name}] Checkout failed: {result.stderr}")
+            raise RuntimeError(f"Failed to checkout {source_commit}")
+
+        # Initialize submodules at this commit
+        subprocess.run(
+            ["git", "submodule", "update", "--init", "--recursive"],
+            cwd=temp_src, capture_output=True
+        )
+        print(f"  [{benchmark_name}] Cloned at {source_commit[:8]}")
+    else:
+        # Fallback: copy from workspace/src if it exists
+        workspace_src = benchmark_dir / "workspace" / "src"
+        if workspace_src.exists():
+            shutil.copytree(workspace_src, temp_src)
+            print(f"  [{benchmark_name}] Copied workspace/src (no provenance)")
+        else:
+            raise RuntimeError(f"No source_repo in metadata and no workspace/src")
+
+    # Create dst/ with initialized git repo
     dst_dir = dest_workspace / "dst"
-    if dst_dir.exists():
-        shutil.rmtree(dst_dir)
     dst_dir.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["git", "init"], cwd=dst_dir, capture_output=True)
+    subprocess.run(
+        ["git", "config", "user.email", "agent@benchmark.local"],
+        cwd=dst_dir, capture_output=True
+    )
+    subprocess.run(
+        ["git", "config", "user.name", "Benchmark Agent"],
+        cwd=dst_dir, capture_output=True
+    )
 
-    print(f"  [{benchmark_name}] Copied workspace to experiment folder")
+    # Generate prompt.md from benchmark.yml
+    benchmark_config = load_benchmark_config(benchmark_dir)
+    if benchmark_config:
+        prompt_content = generate_prompt(benchmark_config, "v1")
+        with open(dest_workspace / "prompt.md", 'w') as f:
+            f.write(prompt_content)
+    else:
+        print(f"  [{benchmark_name}] Warning: Could not generate prompt.md")
+
     return dest_workspace
 
 
@@ -155,8 +219,8 @@ def run_single_benchmark(
     # Get benchmark source directory
     benchmark_src_dir = dataset_dir / benchmark_name
 
-    # Copy workspace to experiment folder for isolation
-    workspace_dir = copy_workspace(benchmark_src_dir, benchmark_output_dir, benchmark_name)
+    # Initialize workspace from scratch (clone src, create git-enabled dst)
+    workspace_dir = initialize_workspace(benchmark_src_dir, benchmark_output_dir, benchmark_name)
 
     # Initialize result record
     result = {

@@ -212,6 +212,8 @@ architecture:
 
 provenance:
   source_repo: "https://github.com/..."
+  source_commit: "abc123..."  # Required - exact commit SHA
+  source_version: "v1.0.0"    # Optional - tag if cloned from release
   license: "MIT"
 
 notes: "Brief description of what makes this benchmark notable"
@@ -229,6 +231,21 @@ python3 scripts/generate_metadata.py --all               # All benchmarks
 **Host machine must have:**
 - Docker and Docker Compose
 - Python 3 with dependencies: `pip3 install pyyaml pytest`
+
+### Python Virtual Environment
+
+Always use the `.venv` virtual environment for Python operations:
+
+```bash
+# Activate the virtual environment before running Python commands
+source .venv/bin/activate
+
+# Then run commands
+python3 scripts/init_benchmark.py ...
+python3 test.py --test src
+```
+
+All Python commands in this repository should be run with the virtual environment activated.
 
 ## Testing with pytest
 

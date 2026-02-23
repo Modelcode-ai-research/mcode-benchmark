@@ -127,6 +127,8 @@ def generate_metadata(benchmark_dir: Path, manual_data: dict = None) -> dict:
 
         "provenance": {
             "source_repo": "",  # Manual
+            "source_commit": "",  # Manual - required for reproducibility
+            "source_version": "",  # Manual - optional, tag/version if available
             "license": "",  # Manual
         },
 
@@ -143,6 +145,10 @@ def generate_metadata(benchmark_dir: Path, manual_data: dict = None) -> dict:
             metadata["architecture"]["has_authentication"] = manual_data["has_authentication"]
         if "source_repo" in manual_data:
             metadata["provenance"]["source_repo"] = manual_data["source_repo"]
+        if "source_commit" in manual_data:
+            metadata["provenance"]["source_commit"] = manual_data["source_commit"]
+        if "source_version" in manual_data:
+            metadata["provenance"]["source_version"] = manual_data["source_version"]
         if "license" in manual_data:
             metadata["provenance"]["license"] = manual_data["license"]
         if "notes" in manual_data:

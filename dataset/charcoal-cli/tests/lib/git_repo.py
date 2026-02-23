@@ -135,13 +135,17 @@ class GitRepo:
 
         cmd = cmd_parts + command
 
-        result = subprocess.run(
-            cmd,
-            cwd=cwd or self.dir,  # Run from git repo directory, not work_dir
-            capture_output=True,
-            text=True,
-            env=env,
-        )
+        try:
+            result = subprocess.run(
+                cmd,
+                cwd=cwd or self.dir,  # Run from git repo directory, not work_dir
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=300,  # 5 minute timeout
+            )
+        except subprocess.TimeoutExpired:
+            return CLIResult(stdout="", stderr="TIMEOUT", returncode=-1)
 
         if debug:
             print(f"CLI command: {cmd}")

@@ -1,0 +1,42 @@
+# MCode Experiment Configuration - OpenCode Claude Full
+# Complete set of all 22 benchmarks with OpenCode using Claude Opus 4.5
+
+name: "opencode-claude-full"
+description: "Full experiment with OpenCode using Claude Opus 4.5"
+
+# Agent configuration
+agent: opencode-claude
+timeout: 10800  # Per-benchmark timeout in seconds (3 hours)
+
+# Benchmark selection (22 benchmarks)
+benchmarks:
+  # Server benchmarks
+  - hello-world-api
+  - task-management-api
+  # CLI benchmarks
+  - bc
+  - bcal
+  - charcoal-cli
+  - gitleaks
+  - httpie-xh
+  - hugo
+  - jmespath
+  - jq-gojq
+  - ledger
+  - lepton
+  - lightningcss
+  - pdfcpu
+  - prettier
+  - qalculate
+  - taskwarrior
+  - tokei
+  - toml
+  - uncrustify
+  - verible
+  - wabt
+
+# Prompt template version (v3 uses improved prompt format)
+template_version: v3
+
+# Parallelization
+parallel: 5  # Number of benchmarks to run in parallel

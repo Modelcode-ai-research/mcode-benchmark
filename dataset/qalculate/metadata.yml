@@ -1,0 +1,26 @@
+id: "025"
+name: qalculate
+type: cli
+source_language: cpp
+target_language: go
+description: Mathematical calculator CLI with expression parsing, unit conversion, and symbolic computation
+
+complexity:
+  loc: 211380
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 564
+
+architecture:
+  frameworks:
+    source: ["libqalculate", "GMP", "MPFR"]
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/Qalculate/libqalculate"
+  source_commit: c161135eacc132a2874667ccfc26e0e7ba0e0352
+  source_version: "v5.9.0"
+  license: "GPL-2.0"
+
+notes: "Feature-rich calculator with expression parsing, 400+ functions, unit conversion, symbolic computation, and arbitrary precision arithmetic."

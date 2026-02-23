@@ -22,7 +22,7 @@ destination:
 
   # Build phase (both optional, run in order if present)
   install_cmd: null  # Install dependencies
-  build_cmd: "go build -o tokei ."  # Compile/build step
+  build_cmd: "go build -buildvcs=false -o tokei ."  # Compile/build step
 
   # CLI type: command to run the CLI (relative to dst/ dir)
   run_cmd: "./tokei"

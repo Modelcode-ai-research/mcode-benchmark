@@ -55,6 +55,7 @@ class Task(object):
                 "data.location={0}\n"
                 "hooks=off\n"
                 "news.version=2.6.0\n"
+                "color=off\n"
                 "".format(self.datadir)
             )
 
@@ -83,6 +84,8 @@ class Task(object):
         self.env["TASKDATA"] = self.datadir
         # As well as TASKRC
         self.env["TASKRC"] = self.taskrc
+        # Disable color output by setting TERM to dumb
+        self.env["TERM"] = "dumb"
 
     def config(self, var, value):
         """Run setup `var` as `value` in taskd config"""

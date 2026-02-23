@@ -1,0 +1,22 @@
+id: "028"
+name: uncrustify
+type: cli
+source_language: cpp
+target_language: rust
+description: C/C++/C#/ObjectiveC/Java/Pawn/Vala code beautifier/formatter
+complexity:
+  loc: 162286
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 2024
+architecture:
+  frameworks:
+    source: ["CMake"]
+    target: ["Cargo"]
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: "https://github.com/uncrustify/uncrustify"
+  source_commit: 19d5125c05826c0878473970e15845f6d73c277b
+  source_version: "uncrustify-0.82.0"
+  license: "GPL-2.0"
+notes: "Highly configurable source code beautifier supporting C, C++, C#, Objective-C, Java, D, Pawn, Vala, and ECMAScript. 857+ configuration options for precise formatting control."

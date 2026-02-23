@@ -165,6 +165,18 @@ experiments/
         └── ...
 ```
 
+### Experiment Configs Used in Paper
+
+The following experiment configs in `experiments/` were used to generate paper results:
+
+| Config File | Agent | Description |
+|-------------|-------|-------------|
+| `opencode-claude-full.yml` | OpenCode | All benchmarks with Claude Opus 4.5 |
+| `opencode-openai-full.yml` | OpenCode | All benchmarks with GPT-5.2 |
+| `test-v3-claude.yml` | Claude Code | Test runs with v3 template |
+| `test-v3-codex.yml` | Codex CLI | Test runs with v3 template |
+| `iteration-n5-all-per-iter.yml` | Claude Code | Multi-iteration experiment (5 iterations) |
+
 ---
 
 ## Available Benchmarks
@@ -181,6 +193,24 @@ experiments/
 | 011 | httpie-xh             | CLI    | Python → Rust        | 19,195  | 101   |
 | 012 | toml                  | CLI    | Go → Python          | 13,929  | 647   |
 | 013 | jmespath              | CLI    | Go → Rust            | 19,308  | 888   |
+
+---
+
+## Selecting and Adding New Benchmarks
+
+Use Claude Code commands to streamline the process:
+
+```bash
+# Step 1: Evaluate if a repo meets selection criteria
+/evaluate-benchmark https://github.com/user/repo
+
+# Step 2: If approved, add it as a benchmark
+/add-benchmark https://github.com/user/repo <target-language>
+```
+
+For detailed criteria and manual process, see:
+- [SELECTING_BENCHMARKS.md](SELECTING_BENCHMARKS.md) - Selection criteria
+- [ADDING_BENCHMARKS.md](ADDING_BENCHMARKS.md) - Manual setup instructions
 
 ---
 

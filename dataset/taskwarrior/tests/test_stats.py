@@ -27,12 +27,19 @@
 
 import sys
 import os
+import re
 import unittest
 
 # Ensure python finds the local simpletap module
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from basetest import Task, TestCase
+
+
+def strip_ansi(text):
+    """Remove ANSI escape codes from text."""
+    ansi_escape = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    return ansi_escape.sub('', text)
 
 
 class TestStatisticsCommand(TestCase):
@@ -48,13 +55,15 @@ class TestStatisticsCommand(TestCase):
         self.t("log three")
 
         code, out, err = self.t("stats")
-        self.assertRegex(out, "Pending\\s+1\n")
-        self.assertRegex(out, "Completed\\s+1\n")
-        self.assertRegex(out, "Deleted\\s+1\n")
-        self.assertRegex(out, "Total\\s+3\n")
+        out = strip_ansi(out)
+        self.assertRegex(out, r"Pending\s+1\s*\n")
+        self.assertRegex(out, r"Completed\s+1\s*\n")
+        self.assertRegex(out, r"Deleted\s+1\s*\n")
+        self.assertRegex(out, r"Total\s+3\s*\n")
 
         code, out, err = self.t("stats rc._forcecolor:on")
-        self.assertRegex(out, "Pending\\s+1\n")
+        out = strip_ansi(out)
+        self.assertRegex(out, r"Pending\s+1\s*\n")
 
 
 if __name__ == "__main__":

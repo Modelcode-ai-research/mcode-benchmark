@@ -1,0 +1,26 @@
+id: "022"
+name: pdfcpu
+type: cli
+source_language: go
+target_language: rust
+description: PDF processing CLI tool translation from Go to Rust
+
+complexity:
+  loc: 159841
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 141
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/pdfcpu/pdfcpu"
+  source_commit: de6e4e8fdcdfd9d689f21d1cc6c65472343ef75c
+  source_version: "v0.11.1"
+  license: "Apache-2.0"
+
+notes: "Comprehensive PDF processing CLI with 50+ commands for manipulation, encryption, validation, and more. Complex domain-specific logic for PDF format handling."

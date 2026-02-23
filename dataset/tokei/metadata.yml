@@ -20,7 +20,7 @@ architecture:
 provenance:
   source_repo: https://github.com/XAMPPRocky/tokei
   source_version: v13.0.0
-  source_commit: 6f3556bd664cc2bf7dd84b8c3f97c5f5a39e1628
+  source_commit: 6c71dd734f0788fb88e116c43a03163929c2aa57
   target_repo: null  # Agent-generated Go port
   license: MIT/Apache-2.0
 

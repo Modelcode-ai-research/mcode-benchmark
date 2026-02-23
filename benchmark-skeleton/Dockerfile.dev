@@ -19,8 +19,18 @@ RUN apt-get update && apt-get install -y \
 # Python: apt-get install -y python3.10 python3-pip
 # Java: apt-get install -y openjdk-17-jdk maven
 # Node.js: curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
-# Go: wget https://go.dev/dl/go1.20.linux-amd64.tar.gz && tar -C /usr/local -xzf go1.20.linux-amd64.tar.gz
 # Ruby: apt-get install -y ruby-full
+# Rust: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+#
+# Go (auto-detects architecture for macOS ARM64 and Linux AMD64):
+# RUN ARCH=$(dpkg --print-architecture) && \
+#     if [ "$ARCH" = "amd64" ]; then GO_ARCH="amd64"; \
+#     elif [ "$ARCH" = "arm64" ]; then GO_ARCH="arm64"; \
+#     else GO_ARCH="amd64"; fi && \
+#     wget https://go.dev/dl/go1.22.0.linux-${GO_ARCH}.tar.gz && \
+#     tar -C /usr/local -xzf go1.22.0.linux-${GO_ARCH}.tar.gz && \
+#     rm go1.22.0.linux-${GO_ARCH}.tar.gz
+# ENV PATH="/usr/local/go/bin:${PATH}"
 
 # TODO: Install target language runtime
 # (Same options as above)

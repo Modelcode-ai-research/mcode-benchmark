@@ -20,7 +20,7 @@ architecture:
 provenance:
   source_repo: https://github.com/danerwilliams/charcoal
   source_version: v0.2.4
-  source_commit: 79162a317544091e2de1ebb47a7b10879c5e044f
+  source_commit: fd5edb19f2a27cc75d7b62aebe5269c1a392d191
   license: MIT
 
 notes: Git workflow CLI with complex command structure and Git integration

@@ -1,0 +1,22 @@
+id: "019"
+name: bcal
+type: cli
+source_language: c
+target_language: go
+description: Byte calculator and unit converter CLI
+complexity:
+  loc: 2543
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 73
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+provenance:
+  source_repo: "https://github.com/jarun/bcal"
+  source_commit: 027d5cfbacc326b0758e7ff515cbc3a1bad869ba
+  source_version: v2.4
+  license: "GPL-3.0"
+notes: "Byte calculator with storage unit conversions (KB/KiB/MB/MiB/etc), arithmetic operations, base conversions (binary/decimal/hex), and 128-bit precision. Uses GNU Readline for interactive mode."

@@ -1,0 +1,26 @@
+id: "023"
+name: lightningcss
+type: cli
+source_language: rust
+target_language: go
+description: CSS parser, transformer, and minifier
+
+complexity:
+  loc: 61714
+  loc_note: All code files, excludes build artifacts (node_modules, target, etc.)
+  test_count: 1611
+
+architecture:
+  frameworks:
+    source: ["cssparser", "parcel_selectors"]
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/parcel-bundler/lightningcss"
+  source_commit: b6c24f4a77c90323ea0c59646de648f0a61e2aaf
+  source_version: "v1.14.0"
+  license: "MPL-2.0"
+
+notes: "High-performance CSS parser and minifier. Tests extracted from lib.rs covering minification (994 tests), formatting (203 tests), and vendor prefixing (364 tests). 16 tests excluded due to unsupported browser versions."
