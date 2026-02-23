@@ -1,11 +1,13 @@
-# MCode Benchmark Quick Guide
+# RepoMod-Bench
 
 ## 1. Overview
 
-MCode Benchmark evaluates AI agents' ability to translate software projects between languages/frameworks while maintaining functional equivalence. It supports:
+RepoMod-Bench evaluates AI agents' ability to translate software projects between languages/frameworks while maintaining functional equivalence. It supports:
 
-- CLI tools (jq → gojq)
-- REST APIs (Flask → Gin)
+- **21 benchmarks** across CLI tools and REST APIs
+- **8 programming languages**: C, C++, Go, Java, JavaScript, Python, Rust, TypeScript
+- **1.6M lines of code** total, with repositories ranging from 14 to 211K LOC
+- **11,616 test cases** for implementation-agnostic evaluation
 
 Each benchmark has:
 - `workspace/src/` - Source implementation (given to agent)
@@ -80,7 +82,7 @@ This gives full interactive control inside the dev environment at `/workspace`.
 
 ```bash
 # Configure which benchmarks to run in config.toml
-# Edit the ids array to select benchmarks (001-005)
+# Edit the ids array to select benchmarks (see table below for IDs)
 
 # Test source only (default)
 python3 run_benchmarks.py --test src
@@ -181,18 +183,31 @@ The following experiment configs in `experiments/` were used to generate paper r
 
 ## Available Benchmarks
 
-| ID  | Name                  | Type   | Source → Target      | LOC     | Tests |
-|-----|-----------------------|--------|----------------------|---------|-------|
-| 001 | hello-world-api       | Server | Python → Java        | 14      | 6     |
-| 002 | task-management-api   | Server | Go → Python          | 762     | 10    |
-| 004 | jq-gojq               | CLI    | C → Go               | 147,358 | 430   |
-| 005 | charcoal-cli          | CLI    | TypeScript → Python  | 15,787  | 204   |
-| 007 | gitleaks              | CLI    | Go → Rust            | 22,358  | 35    |
-| 008 | taskwarrior           | CLI    | C++ → Rust           | 55,321  | 915   |
-| 009 | tokei                 | CLI    | Rust → Go            | 10,082  | 196   |
-| 011 | httpie-xh             | CLI    | Python → Rust        | 19,195  | 101   |
-| 012 | toml                  | CLI    | Go → Python          | 13,929  | 647   |
-| 013 | jmespath              | CLI    | Go → Rust            | 19,308  | 888   |
+| Benchmark | Source | Target | LOC | Tests | Description |
+|-----------|--------|--------|-----|-------|-------------|
+| hello-world-api | Python | Java | 14 | 6 | Minimal REST API |
+| task-mgmt-api | Go | Python | 762 | 10 | CRUD task manager |
+| bcal | C | Go | 2.5K | 73 | Byte calculator |
+| tokei | Rust | Go | 10.1K | 196 | Code statistics tool |
+| toml | Go | Python | 13.9K | 647 | TOML parser |
+| charcoal-cli | TypeScript | Python | 15.8K | 195 | Git workflow tool |
+| httpie-xh | Python | Rust | 19.2K | 101 | HTTP client |
+| jmespath | Go | Rust | 19.3K | 888 | JSON query language |
+| gitleaks | Go | Rust | 22.4K | 35 | Secret scanner |
+| ledger | C++ | Go | 50.0K | 483 | Accounting |
+| wabt | C++ | Rust | 54.8K | 433 | WebAssembly toolkit |
+| taskwarrior | C++ | Rust | 55.3K | 912 | Task management |
+| lightningcss | Rust | Go | 61.7K | 1,779 | CSS parser/minifier |
+| bc | C | Rust | 117K | 1,938 | Precision calculator |
+| hugo | Go | Rust | 122K | 74 | Static site generator |
+| jq-gojq | C | Go | 147K | 430 | JSON processor |
+| pdfcpu | Go | Rust | 160K | 141 | PDF processor |
+| uncrustify | C++ | Rust | 162K | 2,024 | Code beautifier |
+| prettier | JavaScript | Rust | 175K | 539 | Code formatter |
+| verible | C++ | Rust | 191K | 148 | SystemVerilog tools |
+| qalculate | C++ | Go | 211K | 564 | Math calculator |
+
+**Total: 1.6M LOC, 11,616 tests**
 
 ---
 
