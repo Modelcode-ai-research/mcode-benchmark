@@ -11,7 +11,7 @@ source:
 
   # Build phase
   install_cmd: null
-  build_cmd: "go build -o jpgo ./cmd/jpgo"
+  build_cmd: "go build -buildvcs=false -o jpgo ./cmd/jpgo"
 
   # CLI runtime - expression as argument, JSON from stdin
   run_cmd: "./jpgo"

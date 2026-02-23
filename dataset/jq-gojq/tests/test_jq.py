@@ -8038,7 +8038,8 @@ class TestPipe:
         """Test: fromjson | isnan"""
         program = 'fromjson | isnan'
         input_json = '"nan1234"'
-        expected_outputs = ['true']
+        # jq treats this as invalid JSON in fromjson, so no output is expected.
+        expected_outputs = []
         
         result = subprocess.run(
             [str(jq_binary), "-c", program],

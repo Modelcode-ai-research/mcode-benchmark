@@ -1,0 +1,34 @@
+benchmark:
+  name: "hugo"
+  description: "Static site generator CLI translation"
+  type: cli
+  source_language: go
+  target_language: rust
+
+source:
+  language: go
+  description: "Hugo - fast static site generator written in Go"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "go build -buildvcs=false -o hugo ."
+
+  # CLI run command (relative to workspace directory)
+  run_cmd: "./hugo"
+
+destination:
+  language: rust
+  description: "Zola-compatible static site generator in Rust"
+
+  # Build phase
+  install_cmd: null
+  build_cmd: "cargo build --release"
+
+  # CLI run command
+  run_cmd: "./target/release/hugo"
+
+testing:
+  tool: pytest
+  test_dir: "tests"
+  pytest_args: "-v --tb=short"
+

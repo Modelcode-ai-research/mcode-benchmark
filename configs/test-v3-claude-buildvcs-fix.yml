@@ -1,0 +1,31 @@
+# MCode Experiment Configuration - Test v3 Claude - Buildvcs Fix Rerun
+# Repos impacted by adding -buildvcs=false to Go build commands
+
+name: "test-v3-claude-buildvcs-fix"
+description: "Rerun benchmarks after fixing Go build commands with -buildvcs=false"
+
+# Agent configuration
+agent: "claude-code"  # References agents.yml
+model: "claude-opus-4-5-20251101"  # Can override model from agents.yml
+timeout: 10800  # Per-benchmark timeout in seconds (3 hours)
+
+# Benchmark selection - repos with Go destination builds that were fixed
+benchmarks:
+  # Failed in rerun due to missing -buildvcs=false
+  - "bcal"
+  - "lightningcss"
+  - "ledger"
+  - "qalculate"
+  # Agent implementation issues (incomplete code) - worth retrying
+  - "jq-gojq"
+  - "verible"
+
+# Prompt template version (v3 uses improved prompt format)
+template_version: "v3"
+
+# Parallelization
+parallel: 4  # Number of benchmarks to run in parallel
+
+# Iteration settings (for Ralph Wiggum style experiments)
+iterations: 1  # Number of agent iterations per benchmark
+test_each_iteration: false  # Test after each iteration (true) or once at end (false)

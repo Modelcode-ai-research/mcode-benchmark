@@ -18,9 +18,9 @@ architecture:
   has_authentication: false
 
 provenance:
-  source_repo: https://github.com/cloudstreet-dev/REST-gRPC-in-33-Languages
-  source_version: null  # Subset of multi-language repo
-  source_commit: null   # workspace/src contains only Go implementation
+  source_repo: https://github.com/xli-modelcode/task-management-api
+  source_version: null
+  source_commit: 3e41cb011e14b138765205fa63794085947ce010
   license: MIT
 
 notes: Medium complexity API with CRUD, pagination, and filtering logic. Source repo contains 33 language implementations; we use only the Go Gin version.

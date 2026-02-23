@@ -1,0 +1,26 @@
+id: "021"
+name: wabt
+type: cli
+source_language: cpp
+target_language: rust
+description: WebAssembly Binary Toolkit - CLI tools for converting, validating, and analyzing WebAssembly binaries
+
+complexity:
+  loc: 54767
+  loc_note: Core source files only (src/*.cc, src/*.c, src/*.h), excludes third_party dependencies
+  test_count: 433
+
+architecture:
+  frameworks:
+    source: []
+    target: []
+  has_database: false
+  has_authentication: false
+
+provenance:
+  source_repo: "https://github.com/WebAssembly/wabt"
+  source_commit: bad0cc87586fa6e81cf7649b1a75e16f27590315
+  source_version: "1.0.36"
+  license: "Apache-2.0"
+
+notes: "WebAssembly Binary Toolkit providing CLI tools for converting between WAT and WASM formats. Tests focus on wat2wasm and roundtrip (wat2wasm -> wasm2wat) functionality."

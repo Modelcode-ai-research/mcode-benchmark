@@ -20,7 +20,7 @@ architecture:
 provenance:
   source_repo: "https://github.com/gitleaks/gitleaks"
   source_version: v8.30.0
-  source_commit: 6eaad039603a0f8ebe08893cbb5816f05b7d2b9e
+  source_commit: ca20267a84aa1fa2c2a9c1a13cdb50cafb48eeb0
   license: "MIT"
 
 notes: "CLI tool that detects secrets/credentials in code. Tests cover directory scanning, stdin, git repo scanning, output formats (JSON, CSV, SARIF, JUnit), allowlists, and baseline comparison."

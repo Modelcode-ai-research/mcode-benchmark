@@ -165,6 +165,18 @@ experiments/
         └── ...
 ```
 
+### Experiment Configs Used in Paper
+
+The following experiment configs in `experiments/` were used to generate paper results:
+
+| Config File | Agent | Description |
+|-------------|-------|-------------|
+| `opencode-claude-full.yml` | OpenCode | All benchmarks with Claude Opus 4.5 |
+| `opencode-openai-full.yml` | OpenCode | All benchmarks with GPT-5.2 |
+| `test-v3-claude.yml` | Claude Code | Test runs with v3 template |
+| `test-v3-codex.yml` | Codex CLI | Test runs with v3 template |
+| `iteration-n5-all-per-iter.yml` | Claude Code | Multi-iteration experiment (5 iterations) |
+
 ---
 
 ## Available Benchmarks
@@ -184,8 +196,36 @@ experiments/
 
 ---
 
+## Selecting and Adding New Benchmarks
+
+Use Claude Code commands to streamline the process:
+
+```bash
+# Step 1: Evaluate if a repo meets selection criteria
+/evaluate-benchmark https://github.com/user/repo
+
+# Step 2: If approved, add it as a benchmark
+/add-benchmark https://github.com/user/repo <target-language>
+```
+
+For detailed criteria and manual process, see:
+- [SELECTING_BENCHMARKS.md](SELECTING_BENCHMARKS.md) - Selection criteria
+- [ADDING_BENCHMARKS.md](ADDING_BENCHMARKS.md) - Manual setup instructions
+
+---
+
 ## Reproducing Results
 
 See [REPRODUCE.md](REPRODUCE.md) for instructions on:
 - Regenerating paper results (Tables 1-3)
 - Verifying benchmark statistics (LOC, test counts)
+
+---
+
+## Citation
+If you use RepoMod-Bench in your research, please cite: Xuefeng Li, Nir Ben-Israel, Yotam Raz, Belal Ahmed, Doron Serebro, and Antoine Raux. 2026. RepoMod-Bench: A Benchmark for Code Repository Modernization via Implementation-Agnostic Testing. In Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '26).
+
+
+## Contributing to RepoMod-Bench
+We welcome contributions to expand the diversity and scale of RepoMod-Bench. By submitting a Pull Request, you agree that your contributions will be licensed under the project's Apache License 2.0.
+When adding repositories, make sure to respect Upstream Licenses.

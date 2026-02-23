@@ -1,0 +1,25 @@
+benchmark:
+  name: "wabt"
+  description: "WebAssembly Binary Toolkit - CLI tools for converting, validating, and analyzing WebAssembly binaries"
+  type: cli
+  source_language: cpp
+  target_language: rust
+
+source:
+  language: cpp
+  description: "C++ implementation of WABT tools (wat2wasm, wasm2wat, wasm-validate, etc.)"
+  build_cmd: "mkdir -p build && cd build && cmake -DBUILD_TESTS=OFF .. && cmake --build . -j4"
+  run_cmd: "./build/wat2wasm"  # Primary binary - tests use fixtures for specific binaries
+
+destination:
+  language: rust
+  description: "Rust implementation of WABT tools"
+  build_cmd: "cargo build --release"
+  run_cmd: "./target/release/wat2wasm"  # Primary binary - tests use fixtures for specific binaries
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_wat2wasm.py"
+    - "test_roundtrip.py"
+  test_dir: "tests"

@@ -22,7 +22,7 @@ destination:
 
   # Build phase
   install_cmd: "go mod download"  # Install dependencies
-  build_cmd: "go build -o gojq ./cmd/gojq"  # Compile Go binary
+  build_cmd: "go build -buildvcs=false -o gojq ./cmd/gojq"  # Compile Go binary
 
   # CLI runtime (relative to dst/)
   run_cmd: "./gojq"

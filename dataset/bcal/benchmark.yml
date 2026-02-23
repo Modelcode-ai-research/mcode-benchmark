@@ -1,0 +1,26 @@
+benchmark:
+  name: "bcal"
+  description: "Byte calculator and unit converter CLI"
+  type: cli
+  source_language: c
+  target_language: go
+
+source:
+  language: c
+  description: "C-based byte calculator with storage unit conversion, arithmetic operations, and base conversions"
+  install_cmd: null
+  build_cmd: "make"
+  run_cmd: "./bcal"
+
+destination:
+  language: go
+  description: "Go-based byte calculator with storage unit conversion"
+  install_cmd: "go mod download"
+  build_cmd: "go build -buildvcs=false -o bcal"
+  run_cmd: "./bcal"
+
+testing:
+  tool: pytest
+  test_files:
+    - "test_bcal.py"
+  test_dir: "tests"

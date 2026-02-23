@@ -2,18 +2,35 @@
 # Specify which benchmark IDs to run. Comment out or remove to skip.
 
 [benchmarks]
+# Benchmarks with src tests not passing - verifying failures
 ids = [
-    # "001",  # hello-world-api
-    # "002",  # task-management-api
-    # "003",  # realworld-api-java-typescript
-    # "004",  # jq-gojq
-    # "005",  # charcoal-cli
-    # "006",  # coreutils-cli
-    # "007",  # gitleaks
     "008",  # taskwarrior
     # "009",  # tokei
-    # "010",  # thumbor
-    # "011",  # httpie-xh
-    # "012",  # toml
     # "013",  # jmespath
+    # "001"
+
 ]
+
+# Other benchmarks (commented out)
+# "001",  # hello-world-api
+# "002",  # task-management-api
+# "003",  # realworld-api-java-typescript
+# "004",  # jq-gojq
+# "005",  # charcoal-cli
+# "006",  # coreutils-cli
+# "007",  # gitleaks
+# "010",  # thumbor
+# "011",  # httpie-xh
+# "012",  # toml
+# "014",  # ledger
+# "015",  # svgo
+# "017",  # zstd
+# "018",  # bc
+# "019",  # bcal
+# "021",  # wabt
+# "022",  # pdfcpu
+# "023",  # lightningcss
+# "024",  # csvq
+# "025",  # qalculate
+# "026",  # lepton
+# "027",  # verible

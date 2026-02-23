@@ -399,7 +399,7 @@ class TestDateFormats(TestCase):
         """Verify due.age formatting"""
         code, out, err = self.t("xxx rc.report.xxx.columns:id,due.age")
         self.assertRegex(out, r"1\s+[0-9.]+d")
-        self.assertRegex(out, r"2\s+-[0-9.]+[hmin]+")
+        self.assertRegex(out, r"2\s+-[0-9.]+[shmind]+")
 
     def test_date_format_remaining(self):
         """Verify due.remaining formatting"""
@@ -411,7 +411,7 @@ class TestDateFormats(TestCase):
         """Verify due.relative formatting"""
         code, out, err = self.t("xxx rc.report.xxx.columns:id,due.relative")
         self.assertRegex(out, r"1\s+-[0-9.]+d")
-        self.assertRegex(out, r"2\s+[0-9.]+[hmin]+")
+        self.assertRegex(out, r"2\s+[0-9.]+[shmind]+")
 
     def test_date_format_countdown(self):
         """Verify due.countdown formatting"""

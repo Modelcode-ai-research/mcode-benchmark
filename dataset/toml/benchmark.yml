@@ -11,7 +11,7 @@ source:
 
   # Build phase
   install_cmd: null  # No deps to install (stdlib only)
-  build_cmd: "go build -o toml-test-decoder ./cmd/toml-test-decoder"
+  build_cmd: "go build -buildvcs=false -o toml-test-decoder ./cmd/toml-test-decoder"
 
   # CLI runtime - decoder reads TOML from stdin, outputs JSON to stdout
   run_cmd: "./toml-test-decoder"

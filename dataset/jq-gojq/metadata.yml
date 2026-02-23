@@ -20,7 +20,7 @@ architecture:
 provenance:
   source_repo: https://github.com/jqlang/jq
   source_version: jq-1.7.1
-  source_commit: 71c2ab509a8628dbbad4bc7b3f98a64aa90d3297
+  source_commit: b33a7634ba34ffa7ce7368cc0ebf5ca40b54c7e6
   license: MIT
 
 notes: Complex CLI tool with extensive JSON query language and parser implementation
