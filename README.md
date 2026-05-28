@@ -236,6 +236,7 @@ See [REPRODUCE.md](REPRODUCE.md) for instructions on:
 - Verifying benchmark statistics (LOC, test counts)
 
 ---
+DOI: 10.5281/zenodo.20420781
 
 ## Citation
 If you use RepoMod-Bench in your research, please cite: Xuefeng Li, Nir Ben-Israel, Yotam Raz, Belal Ahmed, Doron Serebro, and Antoine Raux. 2026. RepoMod-Bench: A Benchmark for Code Repository Modernization via Implementation-Agnostic Testing. In Proceedings of the 32nd ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '26).
